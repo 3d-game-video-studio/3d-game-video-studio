@@ -5,7 +5,6 @@ import {
   Film,
   ImagePlus,
   Lock,
-  Music,
   Play,
   Radio,
   RotateCcw,
@@ -93,8 +92,6 @@ export function GameWorkspace({
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const rafRef = useRef<number | null>(null)
   const startTimeRef = useRef<number>(0)
-  const lastSuspensePulseRef = useRef<number>(0)
-  const lastCountdownStepRef = useRef<number>(-1)
   const revealPlayedRef = useRef<boolean>(false)
   const frameStateRef = useRef<RecorderFrameState>({
     game,
@@ -143,19 +140,22 @@ export function GameWorkspace({
     }
   }, [])
 
-  const triggerPhaseAudio = useCallback((nextPhase: TimelinePhase, prevPhase: TimelinePhase) => {
-    if (nextPhase === prevPhase) return
+  const triggerPhaseAudio = useCallback(
+    (nextPhase: TimelinePhase, prevPhase: TimelinePhase) => {
+      if (nextPhase === prevPhase) return
 
-    if (nextPhase === 'action') {
-      audioEngine.startSpinSound()
-    }
+      // Only play continuous rotor spin sound for wheel/pointer games; cup/dice/lottery use their own physical motion sounds
+      if (nextPhase === 'action' && game.sfxProfile === 'wheel') {
+        audioEngine.startSpinSound()
+      }
 
-    if (nextPhase === 'reveal' && !revealPlayedRef.current) {
-      revealPlayedRef.current = true
-      audioEngine.stopSpinSound()
-      audioEngine.playRevealFanfare()
-    }
-  }, [])
+      if (nextPhase === 'reveal' && !revealPlayedRef.current) {
+        revealPlayedRef.current = true
+        audioEngine.stopSpinSound()
+      }
+    },
+    [game.sfxProfile],
+  )
 
   const handleReset = useCallback(() => {
     if (rafRef.current !== null) {
@@ -182,8 +182,6 @@ export function GameWorkspace({
     setRecordError('')
     setShareFeedback('')
     setShowInlinePreview(false)
-    lastSuspensePulseRef.current = 0
-    lastCountdownStepRef.current = -1
     revealPlayedRef.current = false
     const nextSeed = (Date.now() % 100000) + Math.floor(Math.random() * 500)
     setRoundSeed(nextSeed)
@@ -198,7 +196,8 @@ export function GameWorkspace({
     setElapsedSec(0)
     setPhase('intro')
 
-    audioEngine.startMusic(settings)
+    // Ensure background music never plays (wheel/cup motion SFX only)
+    audioEngine.stopMusic()
 
     if (recordVideo) {
       const started = studioVideoRecorder.start(
@@ -254,23 +253,9 @@ export function GameWorkspace({
         prevPhase = nextPhase
       }
 
-      // 3 - 2 - 1 - GO! countdown sound cues during setup (0.10..0.20)
-      if (nextPhase === 'setup') {
-        const cdStep = Math.min(3, Math.max(0, Math.floor(((p - 0.1) / 0.1) * 4)))
-        if (cdStep !== lastCountdownStepRef.current) {
-          lastCountdownStepRef.current = cdStep
-          audioEngine.playCountdownBeep(cdStep === 3)
-        }
-      }
-
-      // Continuous spinning rotor sound tracking exact speed curve (boost in middle, slow down to stop)
-      if (nextPhase === 'action' || nextPhase === 'suspense') {
+      // Continuous spinning rotor sound for wheel games only (no extra music or beeps)
+      if (game.sfxProfile === 'wheel' && (nextPhase === 'action' || nextPhase === 'suspense')) {
         audioEngine.updateSpinSound(getSpinMotionSpeed(p))
-      }
-
-      if (nextPhase === 'suspense' && now - lastSuspensePulseRef.current > 850) {
-        lastSuspensePulseRef.current = now
-        audioEngine.playSuspensePulse()
       }
 
       if (p < 1) {
@@ -384,8 +369,8 @@ export function GameWorkspace({
             </span>
           </div>
 
-          {/* WebGL 3D Viewport (Bright Authentic Studio Stage) */}
-          <div className="relative h-[370px] w-full overflow-hidden rounded-2xl border border-amber-300/80 bg-[#efe6d8] shadow-md sm:h-[460px] xl:h-[520px]">
+          {/* WebGL 3D Viewport (Seamless Dark Plum-Charcoal Studio) */}
+          <div className="relative h-[370px] w-full overflow-hidden rounded-2xl border border-amber-300/70 bg-[#180f14] shadow-md sm:h-[460px] xl:h-[520px]">
             <GameSceneCanvas
               gameId={game.id}
               targetResult={selectedResult}
@@ -705,36 +690,21 @@ export function GameWorkspace({
           {/* Sound & Speed Controls */}
           <section className="glass-panel space-y-3 rounded-3xl p-5">
             <h3 className="text-xs font-bold tracking-wider text-amber-800 uppercase">
-              Spin Sound, Music &amp; Speed Controls
+              Game Motion Sound &amp; Speed Controls
             </h3>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => onUpdateSettings({ sfxEnabled: !settings.sfxEnabled })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition ${
-                  settings.sfxEnabled
-                    ? 'border-amber-400 bg-amber-100 text-amber-900'
-                    : 'border-stone-200 bg-stone-50 text-stone-500'
-                }`}
-              >
-                {settings.sfxEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                Spin &amp; SFX {settings.sfxEnabled ? 'ON' : 'OFF'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onUpdateSettings({ musicEnabled: !settings.musicEnabled })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition ${
-                  settings.musicEnabled
-                    ? 'border-amber-400 bg-amber-100 text-amber-900'
-                    : 'border-stone-200 bg-stone-50 text-stone-500'
-                }`}
-              >
-                <Music className="h-3.5 w-3.5" />
-                Music {settings.musicEnabled ? 'ON' : 'OFF'}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ sfxEnabled: !settings.sfxEnabled })}
+              className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition ${
+                settings.sfxEnabled
+                  ? 'border-amber-400 bg-amber-100 text-amber-900'
+                  : 'border-stone-200 bg-stone-50 text-stone-500'
+              }`}
+            >
+              {settings.sfxEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              Wheel / Cup Motion Sound {settings.sfxEnabled ? 'ON' : 'OFF'}
+            </button>
 
             <div>
               <label className="mb-1 block text-[10px] font-semibold text-stone-600 uppercase">

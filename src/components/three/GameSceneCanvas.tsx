@@ -116,7 +116,7 @@ export function GameSceneCanvas({
 
   return (
     <WebGLErrorBoundary>
-      <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#0c0805]">
+      <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#180f14]">
         <Canvas
           shadows
           dpr={[1, 2]}

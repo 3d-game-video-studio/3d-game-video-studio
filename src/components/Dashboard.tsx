@@ -140,7 +140,7 @@ export function Dashboard({
             <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
               Audio Track
             </p>
-            <p className="font-display mt-1 text-xl font-bold text-stone-900">Spin SFX + Music</p>
+            <p className="font-display mt-1 text-xl font-bold text-stone-900">Motion SFX Only</p>
           </div>
           <div className="rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5">
             <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">

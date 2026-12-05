@@ -25,8 +25,6 @@ interface SwapStep {
 interface LayoutConfig {
   slots: Array<[number, number]>
   cupScale: number
-  tableW: number
-  tableD: number
   cameraPos: [number, number, number]
 }
 
@@ -50,61 +48,20 @@ function getLayoutConfig(cupCount: SupportedCupCount): LayoutConfig {
 
   switch (cupCount) {
     case 2:
-      return {
-        slots: makeGrid(1, 2, 2.0, 0),
-        cupScale: 1.04,
-        tableW: 5.6,
-        tableD: 3.3,
-        cameraPos: [0, 3.2, 5.8],
-      }
+      return { slots: makeGrid(1, 2, 2.0, 0), cupScale: 1.05, cameraPos: [0, 3.2, 5.8] }
     case 3:
-      return {
-        slots: makeGrid(1, 3, 1.65, 0),
-        cupScale: 0.96,
-        tableW: 6.2,
-        tableD: 3.4,
-        cameraPos: [0, 3.3, 6.2],
-      }
+      return { slots: makeGrid(1, 3, 1.65, 0), cupScale: 0.96, cameraPos: [0, 3.3, 6.2] }
     case 4:
-      return {
-        slots: makeGrid(1, 4, 1.38, 0),
-        cupScale: 0.88,
-        tableW: 6.8,
-        tableD: 3.5,
-        cameraPos: [0, 3.5, 6.5],
-      }
+      return { slots: makeGrid(1, 4, 1.38, 0), cupScale: 0.88, cameraPos: [0, 3.5, 6.5] }
     case 6:
-      return {
-        slots: makeGrid(2, 3, 1.55, 1.45),
-        cupScale: 0.78,
-        tableW: 6.2,
-        tableD: 4.2,
-        cameraPos: [0, 4.3, 6.7],
-      }
+      return { slots: makeGrid(2, 3, 1.55, 1.45), cupScale: 0.8, cameraPos: [0, 4.3, 6.7] }
     case 8:
-      return {
-        slots: makeGrid(2, 4, 1.32, 1.45),
-        cupScale: 0.72,
-        tableW: 6.6,
-        tableD: 4.2,
-        cameraPos: [0, 4.6, 7.1],
-      }
+      return { slots: makeGrid(2, 4, 1.32, 1.45), cupScale: 0.72, cameraPos: [0, 4.6, 7.1] }
     case 10:
-      return {
-        slots: makeGrid(2, 5, 1.18, 1.45),
-        cupScale: 0.65,
-        tableW: 7.1,
-        tableD: 4.2,
-        cameraPos: [0, 4.9, 7.5],
-      }
+      return { slots: makeGrid(2, 5, 1.18, 1.45), cupScale: 0.65, cameraPos: [0, 4.9, 7.5] }
     case 15:
-      return {
-        slots: makeGrid(3, 5, 1.15, 1.25),
-        cupScale: 0.58,
-        tableW: 7.1,
-        tableD: 4.9,
-        cameraPos: [0, 5.5, 8.2],
-      }
+      // 5 rows x 3 cols matches tall 9:16 portrait viral cup-grid look cleanly
+      return { slots: makeGrid(5, 3, 1.68, 1.24), cupScale: 0.68, cameraPos: [0, 6.2, 8.2] }
   }
 }
 
@@ -127,7 +84,6 @@ function buildShufflePlan(cupCount: number, targetIndex: number, roundSeed: numb
     cupAtSlot[b] = tmp
   }
 
-  // Guarantee ballCupId lands cleanly in targetIndex slot
   const currentBallSlot = cupAtSlot.indexOf(ballCupId)
   if (currentBallSlot !== targetIndex) {
     swaps.push({ slotA: currentBallSlot, slotB: targetIndex })
@@ -146,7 +102,6 @@ function buildShufflePlan(cupCount: number, targetIndex: number, roundSeed: numb
     }
   }
 
-  // Map each cup ID to its final physical slot (0..cupCount-1) for post-shuffle numbering
   const finalSlotOfCup = new Array<number>(cupCount)
   cupAtSlot.forEach((cid, slotIdx) => {
     finalSlotOfCup[cid] = slotIdx
@@ -155,7 +110,7 @@ function buildShufflePlan(cupCount: number, targetIndex: number, roundSeed: numb
   return { ballCupId, startBallSlot, swaps, finalSlotOfCup }
 }
 
-const UNIFORM_CUP_COLOR = '#c81e32'
+const UNIFORM_CUP_COLOR = '#b91c2c'
 
 export function CupShuffleStage3D({
   cupCount,
@@ -194,7 +149,6 @@ export function CupShuffleStage3D({
     const cupZ = layout.slots.map(([, z]) => z)
     const cupY = Array.from({ length: cupCount }, () => 0)
 
-    // Intro (0..0.10) & Setup (0.10..0.20): show ball under starting cup, then lower cup cleanly
     if (progress < 0.2) {
       const liftHeight =
         progress < 0.13
@@ -208,7 +162,6 @@ export function CupShuffleStage3D({
     const shuffleEnd = 0.72
 
     if (progress >= 0.2 && progress < shuffleEnd) {
-      // Map 0.20..0.72 into 0.20..0.80 so speed curve boosts mid-shuffle & slows smoothly to a stop
       const mappedP = 0.2 + ((progress - 0.2) / (shuffleEnd - 0.2)) * 0.6
       const floatSwap = getSpinMotionCurve(mappedP) * numSwaps
 
@@ -264,15 +217,12 @@ export function CupShuffleStage3D({
         cupZ[cid] = layout.slots[slot][1]
       }
 
-      // 0.72..0.82: Cups sit still with numbers visible on EVERY cup!
-      // 0.82..1.00: Lift ONLY the target cup to reveal the ball!
       if (progress >= 0.82) {
         const revealLift = easeOutCubic(Math.min(1, (progress - 0.82) / 0.08))
         cupY[plan.ballCupId] = revealLift * 1.15 * layout.cupScale
       }
     }
 
-    // Badge pop-in visibility ONLY after cups finish shuffling (progress >= 0.72)
     const badgeScale =
       progress >= shuffleEnd ? easeOutCubic(Math.min(1, (progress - shuffleEnd) / 0.05)) : 0
 
@@ -291,7 +241,7 @@ export function CupShuffleStage3D({
     if (ballRef.current) {
       ballRef.current.position.set(
         cupX[plan.ballCupId],
-        -0.25 + 0.19 * layout.cupScale,
+        -0.24 + 0.2 * layout.cupScale,
         cupZ[plan.ballCupId],
       )
     }
@@ -303,29 +253,21 @@ export function CupShuffleStage3D({
         phase={phase}
         progress={progress}
         baseCameraPos={layout.cameraPos}
-        lookAtPos={[0, 0.28, 0.1]}
+        lookAtPos={[0, 0.2, 0.15]}
       />
 
-      {/* Classic Emerald Green Casino Baize Table with Mahogany Wood Rail */}
-      <mesh position={[0, -0.5, 0]} receiveShadow>
-        <boxGeometry args={[layout.tableW + 0.45, 0.32, layout.tableD + 0.45]} />
-        <meshStandardMaterial color="#5c2814" metalness={0.14} roughness={0.34} />
-      </mesh>
-      <mesh position={[0, -0.32, 0]} receiveShadow>
-        <boxGeometry args={[layout.tableW, 0.14, layout.tableD]} />
-        <meshStandardMaterial color="#0f6b47" metalness={0.05} roughness={0.82} />
-      </mesh>
-      <mesh position={[0, -0.24, 0]} receiveShadow>
-        <boxGeometry args={[layout.tableW + 0.14, 0.04, layout.tableD + 0.14]} />
-        <meshStandardMaterial color="#d97706" metalness={0.88} roughness={0.22} />
+      {/* Seamless floor shadow plane directly beneath cups */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.25, 0]} receiveShadow>
+        <planeGeometry args={[28, 28]} />
+        <shadowMaterial transparent opacity={0.55} />
       </mesh>
 
-      {/* Bright Gleaming Golden Ball (high contrast against crimson cups & emerald felt) */}
+      {/* Bright Gleaming Golden Ball */}
       <mesh
         ref={ballRef}
         position={[
           layout.slots[plan.startBallSlot][0],
-          -0.25 + 0.19 * layout.cupScale,
+          -0.24 + 0.2 * layout.cupScale,
           layout.slots[plan.startBallSlot][1],
         ]}
         scale={layout.cupScale}
@@ -334,14 +276,14 @@ export function CupShuffleStage3D({
         <sphereGeometry args={[0.21, 32, 32]} />
         <meshStandardMaterial
           color="#fde047"
-          metalness={0.55}
+          metalness={0.45}
           roughness={0.14}
           emissive="#eab308"
-          emissiveIntensity={0.28}
+          emissiveIntensity={0.3}
         />
       </mesh>
 
-      {/* 2..15 Identical Glossy Royal Crimson Cups with Gold Trim */}
+      {/* Identical Ribbed Red Cups with Crisp White Top (matching reference look) */}
       {Array.from({ length: cupCount }, (_, cid) => {
         const finalSlot = plan.finalSlotOfCup[cid]
         return (
@@ -353,28 +295,38 @@ export function CupShuffleStage3D({
             position={[layout.slots[cid][0], 0, layout.slots[cid][1]]}
             scale={layout.cupScale}
           >
-            {/* Cup body */}
+            {/* Main ribbed crimson cup body */}
             <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
               <cylinderGeometry args={[0.36, 0.52, 1.15, 36]} />
               <meshStandardMaterial
                 color={UNIFORM_CUP_COLOR}
-                metalness={0.42}
-                roughness={0.18}
+                metalness={0.22}
+                roughness={0.26}
               />
             </mesh>
-            {/* Top gold cap & ring */}
+
+            {/* Subtle horizontal cup ribs */}
+            {[0.05, 0.26, 0.48, 0.68].map((ry, idx) => {
+              const t = (ry + 0.235) / 1.15
+              const rAtY = THREE.MathUtils.lerp(0.52, 0.36, t)
+              return (
+                <mesh key={idx} position={[0, ry, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                  <torusGeometry args={[rAtY + 0.008, 0.015, 10, 32]} />
+                  <meshStandardMaterial color="#991b1b" metalness={0.2} roughness={0.32} />
+                </mesh>
+              )
+            })}
+
+            {/* Crisp white/ivory top circle */}
             <mesh position={[0, 0.92, 0]} castShadow>
-              <cylinderGeometry args={[0.37, 0.37, 0.08, 32]} />
-              <meshStandardMaterial color="#f59e0b" metalness={0.92} roughness={0.16} />
+              <cylinderGeometry args={[0.365, 0.365, 0.04, 32]} />
+              <meshStandardMaterial color="#f8fafc" metalness={0.05} roughness={0.24} />
             </mesh>
-            <mesh position={[0, 0.99, 0]} castShadow>
-              <sphereGeometry args={[0.1, 20, 20]} />
-              <meshStandardMaterial color="#fde68a" metalness={0.92} roughness={0.14} />
-            </mesh>
-            {/* Bottom rim gold ring */}
-            <mesh position={[0, -0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.51, 0.032, 14, 32]} />
-              <meshStandardMaterial color="#fbbf24" metalness={0.92} roughness={0.18} />
+
+            {/* Crisp white bottom rim */}
+            <mesh position={[0, -0.23, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.515, 0.022, 12, 32]} />
+              <meshStandardMaterial color="#f1f5f9" metalness={0.08} roughness={0.25} />
             </mesh>
 
             {/* Number Badge on Cup (appears after shuffling completes, right before cup lift) */}
@@ -382,16 +334,16 @@ export function CupShuffleStage3D({
               ref={(el) => {
                 badgeRefs.current[cid] = el
               }}
-              position={[0, 0.55, 0.48]}
+              position={[0, 0.52, 0.49]}
               rotation={[-0.38, 0, 0]}
               visible={false}
             >
-              <circleGeometry args={[0.32, 32]} />
+              <circleGeometry args={[0.33, 32]} />
               <meshStandardMaterial
                 map={badgeTextures[finalSlot]}
                 transparent
-                metalness={0.15}
-                roughness={0.3}
+                metalness={0.12}
+                roughness={0.28}
               />
             </mesh>
           </group>

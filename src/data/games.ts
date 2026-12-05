@@ -263,7 +263,7 @@ export const GAMES: GameDefinition[] = [
 
 export const DEFAULT_SETTINGS: StudioSettings = {
   sfxEnabled: true,
-  musicEnabled: true,
+  musicEnabled: false,
   masterVolume: 0.85,
   videoQuality: '1080p',
   videoDurationSec: 45,

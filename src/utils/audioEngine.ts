@@ -253,27 +253,34 @@ class StudioAudioEngine {
     if (!ctx || !this.sfxGain) return
     const now = ctx.currentTime
 
-    const osc = ctx.createOscillator()
+    // Realistic soft felt-slide swish sound when cups move across the table
+    const sampleCount = Math.floor(ctx.sampleRate * 0.22)
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = Math.random() * 2 - 1
+    }
+
+    const src = ctx.createBufferSource()
+    src.buffer = buffer
+
     const filter = ctx.createBiquadFilter()
-    const gain = ctx.createGain()
-
-    osc.type = 'sawtooth'
-    osc.frequency.setValueAtTime(160, now)
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.14)
-
     filter.type = 'bandpass'
-    filter.frequency.setValueAtTime(520, now)
-    filter.Q.setValueAtTime(2.5, now)
+    filter.frequency.setValueAtTime(620, now)
+    filter.frequency.exponentialRampToValueAtTime(1150, now + 0.1)
+    filter.frequency.exponentialRampToValueAtTime(480, now + 0.21)
+    filter.Q.setValueAtTime(1.4, now)
 
+    const gain = ctx.createGain()
     gain.gain.setValueAtTime(0.001, now)
-    gain.gain.linearRampToValueAtTime(0.15, now + 0.04)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18)
+    gain.gain.linearRampToValueAtTime(0.24, now + 0.05)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21)
 
-    osc.connect(filter)
+    src.connect(filter)
     filter.connect(gain)
     gain.connect(this.sfxGain)
-    osc.start(now)
-    osc.stop(now + 0.19)
+    src.start(now)
+    src.stop(now + 0.22)
   }
 
   public playDiceBounce(intensity = 0.7): void {

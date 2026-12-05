@@ -257,19 +257,12 @@ export class StudioVideoRecorder {
     const H = this.dimensions.height
     const s = W / 1080 // scale factor relative to 1080x1920
 
-    // Studio warm royal burgundy-amber backdrop
-    const bg = ctx.createLinearGradient(0, 0, 0, H)
-    bg.addColorStop(0, '#2c110a')
-    bg.addColorStop(0.5, '#471c10')
-    bg.addColorStop(1, '#240d07')
+    // Seamless dark plum-charcoal radial spotlight backdrop (matches viral 9:16 reference)
+    const bg = ctx.createRadialGradient(W / 2, H * 0.46, 60 * s, W / 2, H * 0.48, H * 0.68)
+    bg.addColorStop(0, '#271720')
+    bg.addColorStop(0.55, '#180f14')
+    bg.addColorStop(1, '#0b0709')
     ctx.fillStyle = bg
-    ctx.fillRect(0, 0, W, H)
-
-    // Subtle radial warm amber glow
-    const glow = ctx.createRadialGradient(W / 2, H * 0.48, 30 * s, W / 2, H * 0.48, W * 0.65)
-    glow.addColorStop(0, 'rgba(251, 191, 36, 0.28)')
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)')
-    ctx.fillStyle = glow
     ctx.fillRect(0, 0, W, H)
 
     // Top Logo Slot (replaces top studio pill, title, and subtitle)
@@ -283,18 +276,16 @@ export class StudioVideoRecorder {
       ctx.drawImage(logoImg, (W - lw) / 2, 155 * s - lh / 2, lw, lh)
     }
 
-    // Draw 3D WebGL scene centered inside the middle game box
-    const stageTop = 300 * s
-    const stageH = 1040 * s
-    const stageX = 36 * s
-    const stageW = W - 72 * s
+    // Draw 3D WebGL scene seamlessly into the center (no rectangular box border!)
+    const stageTop = 250 * s
+    const stageH = 1140 * s
+    const stageX = 0
+    const stageW = W
 
     ctx.save()
-    roundRect(ctx, stageX, stageTop, stageW, stageH, 38 * s)
+    ctx.beginPath()
+    ctx.rect(stageX, stageTop, stageW, stageH)
     ctx.clip()
-
-    ctx.fillStyle = '#efe6d8'
-    ctx.fillRect(stageX, stageTop, stageW, stageH)
 
     if (webglCanvas && webglCanvas.width > 0 && webglCanvas.height > 0) {
       const srcRatio = webglCanvas.width / webglCanvas.height
@@ -321,30 +312,19 @@ export class StudioVideoRecorder {
       }
     }
 
-    // Suspense slow-motion vignette
-    if (state.phase === 'suspense') {
-      const pulse = 0.28 + 0.14 * Math.sin(state.elapsedSec * 7)
-      const vig = ctx.createRadialGradient(
-        W / 2,
-        stageTop + stageH / 2,
-        stageW * 0.22,
-        W / 2,
-        stageTop + stageH / 2,
-        stageH * 0.65,
-      )
-      vig.addColorStop(0, 'rgba(0,0,0,0)')
-      vig.addColorStop(1, `rgba(180, 30, 50, ${pulse})`)
-      ctx.fillStyle = vig
-      ctx.fillRect(stageX, stageTop, stageW, stageH)
-    }
-    ctx.restore()
+    // Smooth top/bottom edge feathering so the WebGL frame melts seamlessly into the dark 9:16 studio
+    const topFade = ctx.createLinearGradient(0, stageTop, 0, stageTop + 90 * s)
+    topFade.addColorStop(0, '#180f14')
+    topFade.addColorStop(1, 'rgba(24, 15, 20, 0)')
+    ctx.fillStyle = topFade
+    ctx.fillRect(stageX, stageTop, stageW, 90 * s)
 
-    // Gold border around 3D stage
-    ctx.save()
-    roundRect(ctx, stageX, stageTop, stageW, stageH, 38 * s)
-    ctx.lineWidth = 3 * s
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)'
-    ctx.stroke()
+    const botFade = ctx.createLinearGradient(0, stageTop + stageH - 90 * s, 0, stageTop + stageH)
+    botFade.addColorStop(0, 'rgba(24, 15, 20, 0)')
+    botFade.addColorStop(1, '#150d12')
+    ctx.fillStyle = botFade
+    ctx.fillRect(stageX, stageTop + stageH - 90 * s, stageW, 90 * s)
+
     ctx.restore()
 
     // Phase-specific Overlays inside the middle game box

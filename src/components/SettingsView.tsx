@@ -80,40 +80,27 @@ export function SettingsView({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Sound Effects & Background Music */}
+        {/* Sound Effects Only (No Background Music) */}
         <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-6">
           <h2 className="font-display text-lg font-bold text-amber-800">
-            Spinning Audio, SFX &amp; Background Music
+            Game Motion Sound (Wheel / Cup SFX Only)
           </h2>
 
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => onUpdateSettings({ sfxEnabled: !settings.sfxEnabled })}
-              className={`rounded-xl border py-3 text-xs font-bold transition ${
-                settings.sfxEnabled
-                  ? 'border-amber-400 bg-amber-100 text-amber-900'
-                  : 'border-stone-200 bg-stone-50 text-stone-500'
-              }`}
-            >
-              Spin &amp; SFX: {settings.sfxEnabled ? 'ON' : 'OFF'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onUpdateSettings({ musicEnabled: !settings.musicEnabled })}
-              className={`rounded-xl border py-3 text-xs font-bold transition ${
-                settings.musicEnabled
-                  ? 'border-amber-400 bg-amber-100 text-amber-900'
-                  : 'border-stone-200 bg-stone-50 text-stone-500'
-              }`}
-            >
-              Music: {settings.musicEnabled ? 'ON' : 'OFF'}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onUpdateSettings({ sfxEnabled: !settings.sfxEnabled })}
+            className={`w-full rounded-xl border py-3 text-xs font-bold transition ${
+              settings.sfxEnabled
+                ? 'border-amber-400 bg-amber-100 text-amber-900'
+                : 'border-stone-200 bg-stone-50 text-stone-500'
+            }`}
+          >
+            Wheel / Cup Motion Sound: {settings.sfxEnabled ? 'ON' : 'OFF'}
+          </button>
 
           <div>
             <div className="mb-1 flex justify-between text-xs text-stone-700">
-              <span>Master Volume</span>
+              <span>Master Sound Volume</span>
               <span className="font-bold text-amber-700">
                 {Math.round(settings.masterVolume * 100)}%
               </span>
@@ -130,9 +117,8 @@ export function SettingsView({
           </div>
 
           <p className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-[11px] leading-relaxed text-stone-600">
-            Continuous spinning rotor sound, mechanical peg clicks, countdown tones (3-2-1-GO!),
-            reveal fanfare, and optional background music are mixed directly into the recorded 9:16
-            video audio track.
+            Only realistic game motion sounds (wheel spinning &amp; peg ticks, cup sliding swish,
+            dice bounce, lottery rattle) play and record into your 9:16 video — no background music.
           </p>
         </section>
 
