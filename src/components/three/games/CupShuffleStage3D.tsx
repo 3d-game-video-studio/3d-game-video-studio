@@ -155,7 +155,7 @@ function buildShufflePlan(cupCount: number, targetIndex: number, roundSeed: numb
   return { ballCupId, startBallSlot, swaps, finalSlotOfCup }
 }
 
-const CUP_COLORS = ['#c81e32', '#1d4ed8', '#d97706', '#047857', '#7c3aed']
+const UNIFORM_CUP_COLOR = '#c81e32'
 
 export function CupShuffleStage3D({
   cupCount,
@@ -320,7 +320,7 @@ export function CupShuffleStage3D({
         <meshStandardMaterial color="#d97706" metalness={0.88} roughness={0.22} />
       </mesh>
 
-      {/* Bright Ruby Ball */}
+      {/* Bright Gleaming Golden Ball (high contrast against crimson cups & emerald felt) */}
       <mesh
         ref={ballRef}
         position={[
@@ -333,15 +333,15 @@ export function CupShuffleStage3D({
       >
         <sphereGeometry args={[0.21, 32, 32]} />
         <meshStandardMaterial
-          color="#ef4444"
-          metalness={0.25}
-          roughness={0.12}
-          emissive="#b91c1c"
-          emissiveIntensity={0.2}
+          color="#fde047"
+          metalness={0.55}
+          roughness={0.14}
+          emissive="#eab308"
+          emissiveIntensity={0.28}
         />
       </mesh>
 
-      {/* 2..15 Vibrant Glossy 3D Cups with Post-Shuffle Number Medallions */}
+      {/* 2..15 Identical Glossy Royal Crimson Cups with Gold Trim */}
       {Array.from({ length: cupCount }, (_, cid) => {
         const finalSlot = plan.finalSlotOfCup[cid]
         return (
@@ -357,7 +357,7 @@ export function CupShuffleStage3D({
             <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
               <cylinderGeometry args={[0.36, 0.52, 1.15, 36]} />
               <meshStandardMaterial
-                color={CUP_COLORS[cid % CUP_COLORS.length]}
+                color={UNIFORM_CUP_COLOR}
                 metalness={0.42}
                 roughness={0.18}
               />
