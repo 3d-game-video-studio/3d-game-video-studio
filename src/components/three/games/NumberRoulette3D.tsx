@@ -44,18 +44,22 @@ export function NumberRoulette3D({
       wheelGroupRef.current.rotation.z = angle
     }
 
-    // Orbiting metallic ball dropping from outer rim into winning pocket at -Z (12 o'clock)
+    // Orbiting ball starts spinning in the TRUE OPPOSITE direction (clockwise: negative Y)
+    // and drops off the outer track onto the target pocket at -Z (12 o'clock)
     if (ballOrbitRef.current && ballMeshRef.current) {
       const motion = getSpinMotionCurve(progress)
-      // Ball spins opposite to wheel and settles at angle 0 (-Z pointer pocket)
-      const ballRot = progress < 0.2 ? 0 : -(1 - motion) * Math.PI * 2 * 12
+      const dropT = progress < 0.54 ? 0 : Math.min(1, (progress - 0.54) / 0.26)
+      const rattle =
+        progress >= 0.54 && progress < 0.8
+          ? Math.sin((progress - 0.54) * 52) * (1 - dropT) * 0.06
+          : 0
+      const ballRot = progress < 0.2 ? 0 : -motion * Math.PI * 2 * 11 + rattle
       ballOrbitRef.current.rotation.y = ballRot
 
-      const dropT = progress < 0.55 ? 0 : Math.min(1, (progress - 0.55) / 0.25)
-      const radius = THREE.MathUtils.lerp(2.42, 1.88, dropT)
+      const radius = THREE.MathUtils.lerp(2.48, 1.88, dropT)
       const bounce =
-        progress >= 0.55 && progress < 0.8
-          ? Math.abs(Math.sin((progress - 0.55) * 34)) * (1 - dropT) * 0.14
+        progress >= 0.54 && progress < 0.8
+          ? Math.abs(Math.sin((progress - 0.54) * 38)) * (1 - dropT) * 0.16
           : 0
       ballMeshRef.current.position.set(0, 0.22 + bounce, -radius)
     }

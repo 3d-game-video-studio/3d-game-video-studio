@@ -13,55 +13,32 @@ interface StudioLightingProps {
 
 export function StudioLighting({
   phase,
-  progress,
+  progress: _progress,
   baseCameraPos = [0, 4.2, 6.4],
   lookAtPos = [0, 0.35, 0],
 }: StudioLightingProps) {
-  const { camera } = useThree()
+  const { camera, size } = useThree()
   const targetVec = useRef(new THREE.Vector3(...baseCameraPos))
   const lookVec = useRef(new THREE.Vector3(...lookAtPos))
 
   useFrame((_, delta) => {
     const [bx, by, bz] = baseCameraPos
-    let tx = bx
-    let ty = by
-    let tz = bz
+    // Automatically pull back on narrow/portrait screens so the entire game stays 100% visible
+    const aspect = size.width / Math.max(1, size.height)
+    const portraitScale = aspect < 1 ? Math.min(1.55, 1.05 / Math.max(0.65, aspect)) : 1
+    const fullViewScale = 1.16 * portraitScale
+
+    let tx = bx * fullViewScale
+    let ty = by * fullViewScale
+    let tz = bz * fullViewScale
 
     if (phase === 'idle') {
-      const t = performance.now() * 0.00045
-      tx = bx + Math.sin(t) * 0.45
-      ty = by + Math.cos(t * 0.7) * 0.12
-    } else if (phase === 'intro') {
-      // Close-in dramatic framing before countdown zoom-out
-      const u = Math.min(1, progress / 0.1)
-      const zoom = 0.68 - 0.06 * u
-      tx = bx * zoom + Math.sin(u * Math.PI) * 0.35
-      ty = by * zoom
-      tz = bz * zoom
-    } else if (phase === 'setup') {
-      // 3 - 2 - 1 - GO! smooth camera zoom-out from close-in (0.62x) to wide arena (1.12x)
-      const u = Math.min(1, Math.max(0, (progress - 0.1) / 0.1))
-      const eased = 1 - Math.pow(1 - u, 2)
-      const zoom = 0.62 + 0.5 * eased
-      tx = bx * zoom
-      ty = by * zoom
-      tz = bz * zoom
-    } else if (phase === 'action') {
-      const u = (progress - 0.2) / 0.4
-      const settleZoom = 1.12 - 0.12 * Math.min(1, u * 3)
-      tx = bx * settleZoom + Math.sin(u * Math.PI * 2) * 0.35
-      ty = by * settleZoom + Math.sin(u * Math.PI) * 0.14
-      tz = bz * settleZoom
-    } else if (phase === 'suspense') {
-      const u = (progress - 0.6) / 0.2
-      tx = bx * (1 - 0.2 * u)
-      ty = by * (1 - 0.14 * u)
-      tz = bz * (1 - 0.18 * u)
-    } else if (phase === 'reveal' || phase === 'ending') {
-      tx = bx * 0.84
-      ty = by * 0.86
-      tz = bz * 0.82
+      const t = performance.now() * 0.00035
+      tx = bx * fullViewScale + Math.sin(t) * 0.25
+      ty = by * fullViewScale + Math.cos(t * 0.7) * 0.08
     }
+    // While game is running (intro, setup, action, suspense, reveal, ending):
+    // Keep camera steady with NO zoom-in so the complete game stays fully visible.
 
     targetVec.current.set(tx, ty, tz)
     camera.position.lerp(targetVec.current, Math.min(1, delta * 3.5))

@@ -80,6 +80,8 @@ export interface StudioSettings {
   sundayLiveTitle: string
   sundayLiveMessage: string
   midPromoBannerText: string
+  videoBottomCaption: string
+  logoDataUrl: string
   disclaimerText: string
   endingHeadline: string
   endingSubheadline: string

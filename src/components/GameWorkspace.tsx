@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Clapperboard,
   Film,
+  ImagePlus,
   Lock,
   Music,
   Play,
@@ -15,7 +16,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { GAMES } from '../data/games'
 import type {
   GameDefinition,
@@ -751,6 +752,74 @@ export function GameWorkspace({
                 }
                 className="w-full accent-amber-600 disabled:opacity-50"
               />
+            </div>
+
+            {/* Quick Video Top Logo & Bottom Caption */}
+            <div className="space-y-2 border-t border-stone-200 pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold tracking-wider text-stone-600 uppercase">
+                  Video Top Logo
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100">
+                    <ImagePlus className="h-3 w-3" />
+                    {settings.logoDataUrl ? 'Change Logo' : 'Upload Logo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                        const file = e.target.files?.[0]
+                        if (!file) return
+                        const reader = new FileReader()
+                        reader.onload = () => {
+                          const img = new Image()
+                          img.onload = () => {
+                            const maxDim = 540
+                            const ratio = Math.min(1, maxDim / Math.max(img.width, img.height))
+                            const c = document.createElement('canvas')
+                            c.width = Math.max(1, Math.round(img.width * ratio))
+                            c.height = Math.max(1, Math.round(img.height * ratio))
+                            const ctx = c.getContext('2d')
+                            if (ctx) {
+                              ctx.drawImage(img, 0, 0, c.width, c.height)
+                              onUpdateSettings({ logoDataUrl: c.toDataURL('image/png') })
+                            }
+                          }
+                          if (typeof reader.result === 'string') img.src = reader.result
+                        }
+                        reader.readAsDataURL(file)
+                      }}
+                    />
+                  </label>
+                  {settings.logoDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => onUpdateSettings({ logoDataUrl: '' })}
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-700"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="workspace-bottom-caption"
+                  className="mb-1 block text-[10px] font-bold tracking-wider text-stone-600 uppercase"
+                >
+                  Bottom Video Caption
+                </label>
+                <input
+                  id="workspace-bottom-caption"
+                  type="text"
+                  disabled={isPlaying}
+                  value={settings.videoBottomCaption}
+                  onChange={(e) => onUpdateSettings({ videoBottomCaption: e.target.value })}
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white disabled:opacity-50"
+                />
+              </div>
             </div>
           </section>
         </div>

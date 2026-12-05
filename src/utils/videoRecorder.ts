@@ -73,6 +73,26 @@ export class StudioVideoRecorder {
     extension: 'webm',
   }
   private dimensions = { width: 1080, height: 1920 }
+  private cachedLogoSrc = ''
+  private cachedLogoImg: HTMLImageElement | null = null
+
+  private getLogoImage(src: string): HTMLImageElement | null {
+    if (!src) {
+      this.cachedLogoSrc = ''
+      this.cachedLogoImg = null
+      return null
+    }
+    if (src !== this.cachedLogoSrc) {
+      this.cachedLogoSrc = src
+      const img = new Image()
+      img.src = src
+      this.cachedLogoImg = img
+    }
+    if (this.cachedLogoImg && this.cachedLogoImg.complete && this.cachedLogoImg.naturalWidth > 0) {
+      return this.cachedLogoImg
+    }
+    return null
+  }
 
   public start(
     getWebGLCanvas: () => HTMLCanvasElement | null,
@@ -252,9 +272,20 @@ export class StudioVideoRecorder {
     ctx.fillStyle = glow
     ctx.fillRect(0, 0, W, H)
 
-    // Draw 3D WebGL scene centered inside the 9:16 stage
-    const stageTop = 250 * s
-    const stageH = 1220 * s
+    // Top Logo Slot (replaces top studio pill, title, and subtitle)
+    const logoImg = this.getLogoImage(state.settings.logoDataUrl)
+    if (logoImg) {
+      const maxW = 540 * s
+      const maxH = 190 * s
+      const ratio = Math.min(maxW / logoImg.naturalWidth, maxH / logoImg.naturalHeight)
+      const lw = logoImg.naturalWidth * ratio
+      const lh = logoImg.naturalHeight * ratio
+      ctx.drawImage(logoImg, (W - lw) / 2, 155 * s - lh / 2, lw, lh)
+    }
+
+    // Draw 3D WebGL scene centered inside the middle game box
+    const stageTop = 300 * s
+    const stageH = 1040 * s
     const stageX = 36 * s
     const stageW = W - 72 * s
 
@@ -273,14 +304,15 @@ export class StudioVideoRecorder {
       let dx = stageX
       let dy = stageTop
 
+      // Contain-fit so the entire 3D game stays 100% visible with zero side cropping
       if (srcRatio > dstRatio) {
-        dh = stageH
-        dw = dh * srcRatio
-        dx = stageX - (dw - stageW) / 2
-      } else {
         dw = stageW
         dh = dw / srcRatio
-        dy = stageTop - (dh - stageH) / 2
+        dy = stageTop + (stageH - dh) / 2
+      } else {
+        dh = stageH
+        dw = dh * srcRatio
+        dx = stageX + (stageW - dw) / 2
       }
       try {
         ctx.drawImage(webglCanvas, dx, dy, dw, dh)
@@ -292,7 +324,14 @@ export class StudioVideoRecorder {
     // Suspense slow-motion vignette
     if (state.phase === 'suspense') {
       const pulse = 0.28 + 0.14 * Math.sin(state.elapsedSec * 7)
-      const vig = ctx.createRadialGradient(W / 2, stageTop + stageH / 2, stageW * 0.22, W / 2, stageTop + stageH / 2, stageH * 0.65)
+      const vig = ctx.createRadialGradient(
+        W / 2,
+        stageTop + stageH / 2,
+        stageW * 0.22,
+        W / 2,
+        stageTop + stageH / 2,
+        stageH * 0.65,
+      )
       vig.addColorStop(0, 'rgba(0,0,0,0)')
       vig.addColorStop(1, `rgba(180, 30, 50, ${pulse})`)
       ctx.fillStyle = vig
@@ -308,46 +347,14 @@ export class StudioVideoRecorder {
     ctx.stroke()
     ctx.restore()
 
-    // Top Header Bar
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.16)'
-    roundRectFill(ctx, W / 2 - 220 * s, 56 * s, 440 * s, 48 * s, 24 * s)
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)'
-    ctx.lineWidth = 2 * s
-    roundRectStroke(ctx, W / 2 - 220 * s, 56 * s, 440 * s, 48 * s, 24 * s)
-
-    ctx.fillStyle = '#f6dc88'
-    ctx.font = `700 ${22 * s}px "Plus Jakarta Sans", sans-serif`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('3D GAME & VIDEO STUDIO', W / 2, 81 * s)
-
-    // Game Title
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `800 ${52 * s}px "Cinzel", serif`
-    ctx.fillText(state.game.title.toUpperCase(), W / 2, 165 * s)
-
-    // Phase pill & Progress Bar
-    const phaseMap: Record<TimelinePhase, string> = {
-      idle: 'READY',
-      intro: 'CHOOSE ONE NUMBER OR COLOR!',
-      setup: 'GET READY • 3 - 2 - 1 - GO!',
-      action: 'GAME IN MOTION',
-      suspense: 'SUSPENSE SLOW-MOTION',
-      reveal: 'FINAL RESULT REVEALED',
-      ending: 'COMMENT YOUR ANSWER!',
-    }
-    ctx.fillStyle = state.phase === 'suspense' ? '#fb7185' : '#fde68a'
-    ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
-    ctx.fillText(phaseMap[state.phase], W / 2, 218 * s)
-
-    // Phase-specific Overlays
+    // Phase-specific Overlays inside the middle game box
     if (state.phase === 'intro') {
       drawBannerCard(
         ctx,
         W / 2,
-        stageTop + stageH - 180 * s,
+        stageTop + stageH - 150 * s,
         900 * s,
-        155 * s,
+        145 * s,
         s,
         'CHOOSE ONE NUMBER OR COLOR!',
         'Lock in your guess right now before the countdown!',
@@ -379,9 +386,9 @@ export class StudioVideoRecorder {
       drawBannerCard(
         ctx,
         W / 2,
-        stageTop + stageH - 175 * s,
+        stageTop + stageH - 150 * s,
         920 * s,
-        155 * s,
+        145 * s,
         s,
         'JOIN TELEGRAM IN BIO FOR GIFT GAMES!',
         truncateText(state.settings.midPromoBannerText, 76),
@@ -390,72 +397,113 @@ export class StudioVideoRecorder {
       drawBannerCard(
         ctx,
         W / 2,
-        stageTop + stageH - 170 * s,
+        stageTop + stageH - 145 * s,
         840 * s,
-        130 * s,
+        125 * s,
         s,
         'SLOW MOTION SUSPENSE...',
         'Drop your guess in the comments right now!',
       )
     } else if (state.phase === 'reveal' || state.phase === 'ending') {
       // Bold Actual Result Badge (always visible in reveal & ending)
-      drawResultBadge(ctx, W / 2, stageTop + stageH - 175 * s, 780 * s, 185 * s, s, state.resultLabel)
+      drawResultBadge(
+        ctx,
+        W / 2,
+        stageTop + stageH - 150 * s,
+        780 * s,
+        175 * s,
+        s,
+        state.resultLabel,
+      )
     }
 
-    // Bottom Ending CTA & Disclaimer Area
-    if (state.phase === 'ending') {
-      ctx.fillStyle = 'rgba(10, 12, 16, 0.94)'
-      roundRectFill(ctx, 48 * s, 1500 * s, W - 96 * s, 320 * s, 30 * s)
-      ctx.strokeStyle = '#d4af37'
-      ctx.lineWidth = 3 * s
-      roundRectStroke(ctx, 48 * s, 1500 * s, W - 96 * s, 320 * s, 30 * s)
+    // Clean Bottom Caption Area (NO progress bar, NO timer text, NO tiny grey footer)
+    const capX = 48 * s
+    const capY = 1405 * s
+    const capW = W - 96 * s
+    const capH = 425 * s
 
-      ctx.fillStyle = '#f6dc88'
+    ctx.fillStyle = 'rgba(20, 10, 6, 0.88)'
+    roundRectFill(ctx, capX, capY, capW, capH, 32 * s)
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)'
+    ctx.lineWidth = 3 * s
+    roundRectStroke(ctx, capX, capY, capW, capH, 32 * s)
+
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+
+    if (state.phase === 'ending') {
+      ctx.fillStyle = '#fde68a'
       ctx.font = `800 ${42 * s}px "Cinzel", serif`
-      ctx.fillText(state.settings.endingHeadline, W / 2, 1572 * s)
+      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 88 * s)
+
+      ctx.fillStyle = '#ffffff'
+      ctx.font = `700 ${32 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(state.settings.endingSubheadline, W / 2, capY + 158 * s)
+
+      ctx.fillStyle = '#fbbf24'
+      ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(state.settings.endingCta, W / 2, capY + 226 * s)
+
+      if (state.settings.videoBottomCaption.trim()) {
+        ctx.fillStyle = '#fef3c7'
+        ctx.font = `600 ${25 * s}px "Plus Jakarta Sans", sans-serif`
+        drawWrappedText(ctx, state.settings.videoBottomCaption, W / 2, capY + 312 * s, capW - 90 * s, 36 * s, 2)
+      }
+    } else {
+      ctx.fillStyle = '#fbbf24'
+      ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 95 * s)
 
       ctx.fillStyle = '#ffffff'
       ctx.font = `700 ${34 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingSubheadline, W / 2, 1638 * s)
-
-      ctx.fillStyle = '#d4af37'
-      ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingCta, W / 2, 1702 * s)
-
-      ctx.fillStyle = '#94a3b8'
-      ctx.font = `500 ${19 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(truncateText(state.settings.disclaimerText, 92), W / 2, 1775 * s)
-    } else {
-      // Live timeline progress bar + disclaimer footer
-      const barW = W - 140 * s
-      const barX = 70 * s
-      const barY = 1545 * s
-      ctx.fillStyle = 'rgba(255,255,255,0.12)'
-      roundRectFill(ctx, barX, barY, barW, 14 * s, 7 * s)
-
-      const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0)
-      grad.addColorStop(0, '#f6dc88')
-      grad.addColorStop(1, '#d4af37')
-      ctx.fillStyle = grad
-      roundRectFill(ctx, barX, barY, Math.max(14 * s, barW * state.progress), 14 * s, 7 * s)
-
-      ctx.fillStyle = '#cbd5e1'
-      ctx.font = `600 ${24 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(
-        `${Math.min(state.totalDurationSec, Math.floor(state.elapsedSec))}s / ${state.totalDurationSec}s  •  ENTERTAINMENT REEL`,
+      drawWrappedText(
+        ctx,
+        state.settings.videoBottomCaption || state.settings.endingCta,
         W / 2,
-        1608 * s,
+        capY + 185 * s,
+        capW - 96 * s,
+        48 * s,
+        3,
       )
-
-      ctx.fillStyle = '#64748b'
-      ctx.font = `500 ${19 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(truncateText(state.settings.disclaimerText, 92), W / 2, 1795 * s)
     }
   }
 }
 
 function truncateText(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  startY: number,
+  maxWidth: number,
+  lineHeight: number,
+  maxLines: number,
+) {
+  const words = text.trim().split(/\s+/)
+  const lines: string[] = []
+  let line = ''
+
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line)
+      line = w
+      if (lines.length === maxLines - 1) break
+    } else {
+      line = test
+    }
+  }
+  if (line && lines.length < maxLines) {
+    lines.push(line)
+  }
+
+  lines.forEach((ln, idx) => {
+    ctx.fillText(ln, cx, startY + idx * lineHeight)
+  })
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

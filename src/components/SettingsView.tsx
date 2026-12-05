@@ -1,7 +1,30 @@
-import { Check, RotateCcw, Shield, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { Check, ImagePlus, RotateCcw, Shield, Trash2 } from 'lucide-react'
+import { useState, type ChangeEvent } from 'react'
 import { DEFAULT_SETTINGS } from '../data/games'
 import type { StudioSettings } from '../types/studio'
+
+function readLogoAsDataUrl(file: File, onDone: (dataUrl: string) => void) {
+  const reader = new FileReader()
+  reader.onload = () => {
+    const img = new Image()
+    img.onload = () => {
+      const maxDim = 540
+      const ratio = Math.min(1, maxDim / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.width * ratio))
+      canvas.height = Math.max(1, Math.round(img.height * ratio))
+      const ctx = canvas.getContext('2d')
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        onDone(canvas.toDataURL('image/png'))
+      }
+    }
+    if (typeof reader.result === 'string') {
+      img.src = reader.result
+    }
+  }
+  reader.readAsDataURL(file)
+}
 
 interface SettingsViewProps {
   settings: StudioSettings
@@ -235,13 +258,78 @@ export function SettingsView({
           </div>
         </section>
 
-        {/* On-Screen Video Banners & Disclaimers */}
+        {/* Video Top Logo, Bottom Caption & Disclaimers */}
         <section className="glass-panel space-y-3.5 rounded-3xl p-5 sm:p-6 lg:col-span-2">
           <h2 className="font-display text-lg font-bold text-amber-800">
-            Video Banners, Sunday LIVE &amp; Disclaimers
+            Video Logo, Bottom Caption, Sunday LIVE &amp; Disclaimers
           </h2>
 
+          {/* Top Logo Uploader */}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
+            <div className="flex items-center gap-3">
+              {settings.logoDataUrl ? (
+                <img
+                  src={settings.logoDataUrl}
+                  alt="Video Top Logo"
+                  className="h-14 w-auto max-w-[160px] rounded-xl border border-amber-300 bg-[#2c110a] p-1.5 object-contain"
+                />
+              ) : (
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-dashed border-amber-400 bg-white text-amber-600">
+                  <ImagePlus className="h-6 w-6" />
+                </div>
+              )}
+              <div>
+                <p className="text-xs font-bold text-stone-900 uppercase">
+                  Top Video Logo (Replaces Header Text)
+                </p>
+                <p className="mt-0.5 text-[11px] text-stone-600">
+                  Upload your PNG/JPG logo to display cleanly above the 3D game box in recorded Reels.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="btn-gold cursor-pointer rounded-xl px-4 py-2 text-xs uppercase">
+                {settings.logoDataUrl ? 'Change Logo' : 'Upload Logo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                    const file = e.target.files?.[0]
+                    if (file) {
+                      readLogoAsDataUrl(file, (url) => {
+                        onUpdateSettings({ logoDataUrl: url })
+                        flashSaved()
+                      })
+                    }
+                  }}
+                />
+              </label>
+              {settings.logoDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ logoDataUrl: '' })}
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
+                Bottom Video Caption (Shown Below Game Box)
+              </label>
+              <textarea
+                rows={2}
+                value={settings.videoBottomCaption}
+                onChange={(e) => onUpdateSettings({ videoBottomCaption: e.target.value })}
+                className="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
+              />
+            </div>
+
             <div>
               <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
                 Mid-Video Telegram Bio Promo Text (On-Screen Banner)

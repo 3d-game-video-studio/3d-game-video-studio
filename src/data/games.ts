@@ -275,6 +275,9 @@ export const DEFAULT_SETTINGS: StudioSettings = {
     'Want to win exciting gifts?\n\nJoin our official Telegram Channel and participate in our separate Sunday LIVE Gift Game.\n\nNew Live Game Every Sunday!',
   midPromoBannerText:
     'Want to play games like this & win gifts? Join our Telegram Channel in Bio!',
+  videoBottomCaption:
+    'Comment your guess below! Join our Telegram Channel in Bio for Sunday LIVE Gift Games!',
+  logoDataUrl: '',
   disclaimerText:
     'This game is created purely for entertainment purposes only. No gifts, prizes, or monetary rewards are offered through these daily games.',
   endingHeadline: 'WHAT WAS YOUR GUESS?',
