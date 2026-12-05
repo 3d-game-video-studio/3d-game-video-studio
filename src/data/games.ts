@@ -309,7 +309,7 @@ export const DEFAULT_SETTINGS: StudioSettings = {
     'Comment your guess below! Join our Telegram Channel in Bio for Sunday LIVE Gift Games!',
   logoDataUrl: './youth-games-logo.jpg',
   disclaimerText:
-    'This game is created purely for entertainment purposes only. No gifts, prizes, or monetary rewards are offered through these daily games.',
+    'All games on Youth Games are strictly for entertainment purposes only; no improper or unfair activities are conducted here. Those who wish to play similar games and win gifts can click the Telegram link in our page bio and join now.',
   endingHeadline: 'WHAT WAS YOUR GUESS?',
   endingSubheadline: 'COMMENT YOUR ANSWER!',
   endingCta: 'FOLLOW FOR DAILY ENTERTAINMENT GAMES!',

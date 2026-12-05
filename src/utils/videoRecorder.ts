@@ -318,12 +318,23 @@ export class StudioVideoRecorder {
 
     ctx.restore()
 
-    // Top-Right Circular YOUTH GAMES Logo (cropped cleanly into a circle with gold ring)
+    // Top Safe-Zone: Active Game Name (left-aligned) + Inward Circular YOUTH GAMES Logo (top-right)
+    const headerY = 175 * s
+    ctx.save()
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#fde68a'
+    ctx.font = `800 ${42 * s}px "Cinzel", serif`
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
+    ctx.shadowBlur = 10 * s
+    ctx.fillText(state.game.title.toUpperCase(), 72 * s, headerY, W - 330 * s)
+    ctx.restore()
+
     const logoImg = this.getLogoImage(state.settings.logoDataUrl || './youth-games-logo.jpg')
     if (logoImg) {
-      const lr = 82 * s
-      const lcx = W - 122 * s
-      const lcy = 122 * s
+      const lr = 70 * s
+      const lcx = W - 155 * s
+      const lcy = headerY
       ctx.save()
       ctx.beginPath()
       ctx.arc(lcx, lcy, lr, 0, Math.PI * 2)
@@ -413,11 +424,11 @@ export class StudioVideoRecorder {
       )
     }
 
-    // Clean Bottom Caption Area (NO progress bar, NO timer text, NO tiny grey footer)
-    const capX = 48 * s
-    const capY = 1405 * s
-    const capW = W - 96 * s
-    const capH = 425 * s
+    // Clean Bottom Caption Area + Very Small English Notice Below
+    const capX = 52 * s
+    const capY = 1390 * s
+    const capW = W - 104 * s
+    const capH = 385 * s
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.14)'
     roundRectFill(ctx, capX, capY, capW, capH, 32 * s)
@@ -430,36 +441,51 @@ export class StudioVideoRecorder {
 
     if (state.phase === 'ending') {
       ctx.fillStyle = '#fde68a'
-      ctx.font = `800 ${42 * s}px "Cinzel", serif`
-      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 88 * s)
+      ctx.font = `800 ${40 * s}px "Cinzel", serif`
+      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 78 * s)
 
       ctx.fillStyle = '#ffffff'
-      ctx.font = `700 ${32 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingSubheadline, W / 2, capY + 158 * s)
+      ctx.font = `700 ${30 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(state.settings.endingSubheadline, W / 2, capY + 142 * s)
 
       ctx.fillStyle = '#fbbf24'
-      ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingCta, W / 2, capY + 226 * s)
+      ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(state.settings.endingCta, W / 2, capY + 204 * s)
 
       if (state.settings.videoBottomCaption.trim()) {
         ctx.fillStyle = '#fef3c7'
-        ctx.font = `600 ${25 * s}px "Plus Jakarta Sans", sans-serif`
-        drawWrappedText(ctx, state.settings.videoBottomCaption, W / 2, capY + 312 * s, capW - 90 * s, 36 * s, 2)
+        ctx.font = `600 ${23 * s}px "Plus Jakarta Sans", sans-serif`
+        drawWrappedText(ctx, state.settings.videoBottomCaption, W / 2, capY + 278 * s, capW - 90 * s, 34 * s, 2)
       }
     } else {
       ctx.fillStyle = '#fbbf24'
       ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 95 * s)
+      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 86 * s)
 
       ctx.fillStyle = '#ffffff'
-      ctx.font = `700 ${34 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.font = `700 ${32 * s}px "Plus Jakarta Sans", sans-serif`
       drawWrappedText(
         ctx,
         state.settings.videoBottomCaption || state.settings.endingCta,
         W / 2,
-        capY + 185 * s,
+        capY + 168 * s,
         capW - 96 * s,
-        48 * s,
+        46 * s,
+        3,
+      )
+    }
+
+    // Very small English disclaimer & Telegram bio notice at the very bottom
+    if (state.settings.disclaimerText.trim()) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
+      ctx.font = `500 ${17 * s}px "Plus Jakarta Sans", sans-serif`
+      drawWrappedText(
+        ctx,
+        state.settings.disclaimerText,
+        W / 2,
+        1814 * s,
+        W - 120 * s,
+        24 * s,
         3,
       )
     }

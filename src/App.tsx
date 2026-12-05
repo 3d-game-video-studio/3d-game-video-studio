@@ -25,10 +25,16 @@ function loadInitialSettings(): StudioSettings {
     const raw = localStorage.getItem(TEMP_SETTINGS_KEY)
     if (!raw) return DEFAULT_SETTINGS
     const parsed = JSON.parse(raw) as Partial<StudioSettings>
+    const legacyDisclaimer =
+      'This game is created purely for entertainment purposes only. No gifts, prizes, or monetary rewards are offered through these daily games.'
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
       logoDataUrl: parsed.logoDataUrl || DEFAULT_SETTINGS.logoDataUrl,
+      disclaimerText:
+        !parsed.disclaimerText || parsed.disclaimerText === legacyDisclaimer
+          ? DEFAULT_SETTINGS.disclaimerText
+          : parsed.disclaimerText,
     }
   } catch {
     return DEFAULT_SETTINGS

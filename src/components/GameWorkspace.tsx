@@ -391,12 +391,17 @@ export function GameWorkspace({
               onCue={handleCue}
             />
 
-            {/* Top-Right Corner YOUTH GAMES Logo on Every Game */}
-            <div className="pointer-events-none absolute top-3 right-3 z-20">
+            {/* Top-Left Running Game Name + Top-Right Inward YOUTH GAMES Logo */}
+            <div className="pointer-events-none absolute top-4 left-4 z-20 rounded-full border border-amber-300/60 bg-black/35 px-3.5 py-1.5 backdrop-blur-sm sm:top-5 sm:left-5">
+              <span className="font-display text-xs font-bold tracking-wider text-amber-200 uppercase sm:text-sm">
+                {game.title}
+              </span>
+            </div>
+            <div className="pointer-events-none absolute top-4 right-5 z-20 sm:top-5 sm:right-6">
               <img
                 src={settings.logoDataUrl || './youth-games-logo.jpg'}
                 alt="Youth Games Logo"
-                className="h-14 w-14 rounded-full border-2 border-amber-300 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.4)] sm:h-16 sm:w-16"
+                className="h-12 w-12 rounded-full border-2 border-amber-300 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.4)] sm:h-14 sm:w-14"
               />
             </div>
 
