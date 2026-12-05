@@ -26,8 +26,8 @@ export function StudioLighting({
   useFrame((_, delta) => {
     const [bx, by, bz] = baseCameraPos
     const aspect = size.width / Math.max(1, size.height)
-    const portraitScale = aspect < 1 ? Math.min(1.55, 1.05 / Math.max(0.65, aspect)) : 1
-    const fullViewScale = 1.16 * portraitScale
+    const portraitScale = aspect < 1 ? Math.min(1.62, 1.04 / Math.max(0.55, aspect)) : 1
+    const fullViewScale = 1.15 * portraitScale
 
     let tx = bx * fullViewScale
     let ty = by * fullViewScale

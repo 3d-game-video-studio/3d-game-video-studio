@@ -291,6 +291,10 @@ export const GAMES: GameDefinition[] = [
   },
 ]
 
+export function getOriginalGameName(title: string): string {
+  return title.replace(/^3D\s+/i, '').trim()
+}
+
 export const DEFAULT_SETTINGS: StudioSettings = {
   sfxEnabled: true,
   musicEnabled: false,
@@ -304,12 +308,12 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   sundayLiveMessage:
     'Want to win exciting gifts?\n\nJoin our official Telegram Channel and participate in our separate Sunday LIVE Gift Game.\n\nNew Live Game Every Sunday!',
   midPromoBannerText:
-    'Want to play games like this & win gifts? Join our Telegram Channel in Bio!',
+    'If you want to play similar games and win gifts, click the link in our page bio and join Telegram!',
   videoBottomCaption:
-    'Comment your guess below! Join our Telegram Channel in Bio for Sunday LIVE Gift Games!',
+    'If you want to play similar games and win gifts, click the link in our page bio and join our Telegram channel!',
   logoDataUrl: './youth-games-logo.jpg',
   disclaimerText:
-    'All games on Youth Games are strictly for entertainment purposes only; no improper or unfair activities are conducted here. Those who wish to play similar games and win gifts can click the Telegram link in our page bio and join now.',
+    'Rules: All games on Youth Games are strictly for entertainment purposes only. No improper or unfair activities are conducted here. Daily Reels are for entertainment only.',
   endingHeadline: 'WHAT WAS YOUR GUESS?',
   endingSubheadline: 'COMMENT YOUR ANSWER!',
   endingCta: 'FOLLOW FOR DAILY ENTERTAINMENT GAMES!',

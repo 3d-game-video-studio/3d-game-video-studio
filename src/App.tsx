@@ -27,12 +27,22 @@ function loadInitialSettings(): StudioSettings {
     const parsed = JSON.parse(raw) as Partial<StudioSettings>
     const legacyDisclaimer =
       'This game is created purely for entertainment purposes only. No gifts, prizes, or monetary rewards are offered through these daily games.'
+    const prevDisclaimer =
+      'All games on Youth Games are strictly for entertainment purposes only; no improper or unfair activities are conducted here. Those who wish to play similar games and win gifts can click the Telegram link in our page bio and join now.'
+    const legacyCaption =
+      'Comment your guess below! Join our Telegram Channel in Bio for Sunday LIVE Gift Games!'
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
       logoDataUrl: parsed.logoDataUrl || DEFAULT_SETTINGS.logoDataUrl,
+      videoBottomCaption:
+        !parsed.videoBottomCaption || parsed.videoBottomCaption === legacyCaption
+          ? DEFAULT_SETTINGS.videoBottomCaption
+          : parsed.videoBottomCaption,
       disclaimerText:
-        !parsed.disclaimerText || parsed.disclaimerText === legacyDisclaimer
+        !parsed.disclaimerText ||
+        parsed.disclaimerText === legacyDisclaimer ||
+        parsed.disclaimerText === prevDisclaimer
           ? DEFAULT_SETTINGS.disclaimerText
           : parsed.disclaimerText,
     }

@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { GAMES } from '../data/games'
+import { GAMES, getOriginalGameName } from '../data/games'
 import type {
   GameDefinition,
   GameId,
@@ -369,104 +369,98 @@ export function GameWorkspace({
             </span>
           </div>
 
-          {/* WebGL 3D Viewport (Unique Non-Black Color Per Game + Top-Right Logo) */}
+          {/* 9:16 Vertical Reel Stage (Logo Top-Center -> Game Name -> 3D Game -> Promo -> Small Rules) */}
           <div
-            className="relative h-[370px] w-full overflow-hidden rounded-2xl border border-amber-300/70 shadow-md sm:h-[460px] xl:h-[520px]"
+            className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-3xl border border-amber-300/70 shadow-xl sm:max-w-[390px]"
             style={{
-              background: `radial-gradient(circle, ${game.stageBgCenter}, ${game.stageBgEdge})`,
+              background: `radial-gradient(circle at 50% 45%, ${game.stageBgCenter}, ${game.stageBgEdge})`,
             }}
           >
-            <GameSceneCanvas
-              gameId={game.id}
-              stageBgCenter={game.stageBgCenter}
-              targetResult={selectedResult}
-              progress={progress}
-              phase={phase}
-              isPlaying={isPlaying}
-              roundSeed={roundSeed}
-              onCanvasReady={(canvas) => {
-                webglCanvasRef.current = canvas
-              }}
-              onWheelTick={handleWheelTick}
-              onCue={handleCue}
-            />
-
-            {/* Top-Left Running Game Name + Top-Right Inward YOUTH GAMES Logo */}
-            <div className="pointer-events-none absolute top-4 left-4 z-20 rounded-full border border-amber-300/60 bg-black/35 px-3.5 py-1.5 backdrop-blur-sm sm:top-5 sm:left-5">
-              <span className="font-display text-xs font-bold tracking-wider text-amber-200 uppercase sm:text-sm">
-                {game.title}
-              </span>
-            </div>
-            <div className="pointer-events-none absolute top-4 right-5 z-20 sm:top-5 sm:right-6">
-              <img
-                src={settings.logoDataUrl || './youth-games-logo.jpg'}
-                alt="Youth Games Logo"
-                className="h-12 w-12 rounded-full border-2 border-amber-300 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.4)] sm:h-14 sm:w-14"
+            {/* Full-height WebGL 3D Canvas */}
+            <div className="absolute inset-x-0 top-20 bottom-24">
+              <GameSceneCanvas
+                gameId={game.id}
+                stageBgCenter={game.stageBgCenter}
+                targetResult={selectedResult}
+                progress={progress}
+                phase={phase}
+                isPlaying={isPlaying}
+                roundSeed={roundSeed}
+                onCanvasReady={(canvas) => {
+                  webglCanvasRef.current = canvas
+                }}
+                onWheelTick={handleWheelTick}
+                onCue={handleCue}
               />
             </div>
 
+            {/* Top Center Logo + Original Game Name Below (No "3D") */}
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col items-center text-center">
+              <img
+                src={settings.logoDataUrl || './youth-games-logo.jpg'}
+                alt="Youth Games Logo"
+                className="h-12 w-12 rounded-full border-2 border-amber-300 object-cover shadow-[0_6px_18px_rgba(0,0,0,0.4)] sm:h-14 sm:w-14"
+              />
+              <h2 className="font-display mt-1.5 text-sm font-extrabold tracking-wider text-amber-200 uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] sm:text-base">
+                {getOriginalGameName(game.title)}
+              </h2>
+            </div>
+
             {phase === 'intro' && (
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">
-                <div className="rounded-2xl border border-amber-400/70 bg-[#1c0f09]/90 px-5 py-3 text-center shadow-xl backdrop-blur-md">
-                  <p className="font-display text-sm font-bold text-amber-300 sm:text-base">
+              <div className="pointer-events-none absolute inset-x-4 bottom-28 z-20 flex flex-col items-center">
+                <div className="rounded-2xl border border-amber-300/60 bg-black/45 px-4 py-2 text-center backdrop-blur-sm">
+                  <p className="font-display text-xs font-bold text-amber-200 sm:text-sm">
                     CHOOSE ONE NUMBER OR COLOR!
-                  </p>
-                  <p className="mt-0.5 text-xs text-amber-100">
-                    Lock in your guess before the 3-2-1 countdown starts!
                   </p>
                 </div>
               </div>
             )}
 
+            {/* Classic Game-Style 3-2-1-GO Countdown (No Box, Clean Big Centered Typography) */}
             {phase === 'setup' && (() => {
               const rawCd = ((progress - 0.1) / 0.1) * 4
               const cdIdx = Math.min(3, Math.max(0, Math.floor(rawCd)))
               const cdBeat = rawCd - cdIdx
-              const zoomScale = 1.42 - Math.min(1, cdBeat) * 0.46
+              const zoomScale = 1.45 - Math.min(1, cdBeat) * 0.45
               return (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div
+                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                  <span
                     style={{ transform: `scale(${zoomScale.toFixed(3)})` }}
-                    className="flex h-28 w-28 items-center justify-center rounded-3xl border-2 border-amber-300 bg-[#1c0f09]/90 shadow-[0_0_50px_rgba(245,158,11,0.5)] backdrop-blur-md sm:h-36 sm:w-36"
+                    className={`font-display text-7xl font-extrabold drop-shadow-[0_6px_24px_rgba(0,0,0,0.85)] sm:text-8xl ${
+                      cdIdx === 3 ? 'text-amber-300' : 'text-white'
+                    }`}
                   >
-                    <span className="font-display text-5xl font-extrabold text-amber-300 sm:text-6xl">
-                      {['3', '2', '1', 'GO!'][cdIdx]}
-                    </span>
-                  </div>
+                    {['3', '2', '1', 'GO!'][cdIdx]}
+                  </span>
                 </div>
               )
             })()}
 
-            {phase === 'action' && progress >= 0.32 && progress < 0.58 && (
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">
-                <div className="rounded-2xl border border-amber-400/70 bg-[#1c0f09]/90 px-5 py-2.5 text-center shadow-xl backdrop-blur-md">
-                  <p className="text-[10px] font-bold tracking-widest text-amber-300 uppercase">
-                    Telegram Gift Channel In Bio
+            {/* Huge Centered Winning Number / Color Overlay */}
+            {(phase === 'reveal' || phase === 'ending') && (
+              <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-4 text-center">
+                <div className="rounded-3xl bg-black/35 px-6 py-4 backdrop-blur-[2px]">
+                  <p className="text-[10px] font-bold tracking-[0.28em] text-amber-300 uppercase drop-shadow">
+                    Winner
                   </p>
-                  <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">
-                    {settings.midPromoBannerText}
+                  <p className="font-display mt-1 text-5xl font-black tracking-wide text-white uppercase drop-shadow-[0_6px_26px_rgba(0,0,0,0.9)] sm:text-6xl">
+                    {selectedOption.label}
                   </p>
                 </div>
               </div>
             )}
 
-            {(phase === 'reveal' || phase === 'ending') && (
-              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">
-                <div className="rounded-2xl border border-amber-400/70 bg-[#140d08]/92 px-6 py-3 text-center shadow-[0_0_40px_rgba(245,158,11,0.35)] backdrop-blur-md">
-                  <p className="text-[10px] font-bold tracking-[0.25em] text-amber-300 uppercase">
-                    Final Verified Result
-                  </p>
-                  <p className="font-display mt-0.5 text-2xl font-extrabold text-white sm:text-3xl">
-                    {selectedOption.label}
-                  </p>
-                  {phase === 'ending' && (
-                    <p className="mt-1 text-[11px] font-semibold text-amber-200">
-                      {settings.endingHeadline} • {settings.endingSubheadline}
-                    </p>
-                  )}
-                </div>
+            {/* Bottom Telegram Bio Promo + Very Small Rules */}
+            <div className="pointer-events-none absolute inset-x-3 bottom-2.5 z-20 flex flex-col items-center gap-1.5 text-center">
+              <div className="w-full rounded-xl border border-amber-300/50 bg-black/35 px-3 py-2 backdrop-blur-sm">
+                <p className="text-[11px] leading-snug font-semibold text-amber-100">
+                  {settings.videoBottomCaption}
+                </p>
               </div>
-            )}
+              <p className="px-1 text-[8px] leading-tight text-white/75">
+                {settings.disclaimerText}
+              </p>
+            </div>
           </div>
 
           {/* Timeline Progress Bar */}

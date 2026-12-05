@@ -6,6 +6,7 @@ import type {
   GameDefinition,
 } from '../types/studio'
 import { audioEngine } from './audioEngine'
+import { getOriginalGameName } from '../data/games'
 
 export interface RecorderFrameState {
   game: GameDefinition
@@ -268,8 +269,8 @@ export class StudioVideoRecorder {
     ctx.fillRect(0, 0, W, H)
 
     // Draw 3D WebGL scene seamlessly into the center (no rectangular box border!)
-    const stageTop = 230 * s
-    const stageH = 1160 * s
+    const stageTop = 255 * s
+    const stageH = 1140 * s
     const stageX = 0
     const stageW = W
 
@@ -318,23 +319,12 @@ export class StudioVideoRecorder {
 
     ctx.restore()
 
-    // Top Safe-Zone: Active Game Name (left-aligned) + Inward Circular YOUTH GAMES Logo (top-right)
-    const headerY = 175 * s
-    ctx.save()
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'middle'
-    ctx.fillStyle = '#fde68a'
-    ctx.font = `800 ${42 * s}px "Cinzel", serif`
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
-    ctx.shadowBlur = 10 * s
-    ctx.fillText(state.game.title.toUpperCase(), 72 * s, headerY, W - 330 * s)
-    ctx.restore()
-
+    // Top Safe-Zone: Dead-center Circular YOUTH GAMES Logo + Original Game Name directly below (without "3D")
     const logoImg = this.getLogoImage(state.settings.logoDataUrl || './youth-games-logo.jpg')
     if (logoImg) {
-      const lr = 70 * s
-      const lcx = W - 155 * s
-      const lcy = headerY
+      const lr = 66 * s
+      const lcx = W / 2
+      const lcy = 115 * s
       ctx.save()
       ctx.beginPath()
       ctx.arc(lcx, lcy, lr, 0, Math.PI * 2)
@@ -354,81 +344,62 @@ export class StudioVideoRecorder {
       ctx.restore()
     }
 
-    // Phase-specific Overlays inside the middle game box
-    if (state.phase === 'intro') {
-      drawBannerCard(
-        ctx,
-        W / 2,
-        stageTop + stageH - 150 * s,
-        900 * s,
-        145 * s,
-        s,
-        'CHOOSE ONE NUMBER OR COLOR!',
-        'Lock in your guess right now before the countdown!',
-      )
-    } else if (state.phase === 'setup') {
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#fde68a'
+    ctx.font = `800 ${42 * s}px "Cinzel", serif`
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
+    ctx.shadowBlur = 12 * s
+    ctx.fillText(getOriginalGameName(state.game.title).toUpperCase(), W / 2, 216 * s, W - 120 * s)
+    ctx.restore()
+
+    // Phase-specific Overlays inside the middle game area
+    if (state.phase === 'setup') {
       const rawCd = ((state.progress - 0.1) / 0.1) * 4
       const cdIdx = Math.min(3, Math.max(0, Math.floor(rawCd)))
       const cdBeat = Math.min(1, Math.max(0, rawCd - cdIdx))
-      const zoomScale = 1.42 - cdBeat * 0.46
+      const zoomScale = 1.38 - cdBeat * 0.42
       const cdLabel = ['3', '2', '1', 'GO!'][cdIdx]
 
-      // Big centered golden countdown badge with smooth zoom-out per beat
+      // Clean box-free centered countdown text with crisp drop shadow
       ctx.save()
       ctx.translate(W / 2, stageTop + stageH / 2)
       ctx.scale(zoomScale, zoomScale)
-      ctx.fillStyle = 'rgba(28, 14, 8, 0.88)'
-      roundRectFill(ctx, -170 * s, -170 * s, 340 * s, 340 * s, 60 * s)
-      ctx.strokeStyle = cdIdx === 3 ? '#fbbf24' : '#fde68a'
-      ctx.lineWidth = 6 * s
-      roundRectStroke(ctx, -170 * s, -170 * s, 340 * s, 340 * s, 60 * s)
-
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'
+      ctx.shadowBlur = 24 * s
+      ctx.shadowOffsetY = 6 * s
       ctx.fillStyle = cdIdx === 3 ? '#fbbf24' : '#ffffff'
-      ctx.font = `800 ${cdIdx === 3 ? 115 * s : 165 * s}px "Cinzel", serif`
+      ctx.font = `900 ${cdIdx === 3 ? 150 * s : 210 * s}px "Cinzel", serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText(cdLabel, 0, 8 * s)
+      ctx.fillText(cdLabel, 0, 0)
       ctx.restore()
-    } else if (state.phase === 'action' && state.progress >= 0.32 && state.progress < 0.58) {
-      drawBannerCard(
-        ctx,
-        W / 2,
-        stageTop + stageH - 150 * s,
-        920 * s,
-        145 * s,
-        s,
-        'JOIN TELEGRAM IN BIO FOR GIFT GAMES!',
-        truncateText(state.settings.midPromoBannerText, 76),
-      )
-    } else if (state.phase === 'suspense') {
-      drawBannerCard(
-        ctx,
-        W / 2,
-        stageTop + stageH - 145 * s,
-        840 * s,
-        125 * s,
-        s,
-        'SLOW MOTION SUSPENSE...',
-        'Drop your guess in the comments right now!',
-      )
     } else if (state.phase === 'reveal' || state.phase === 'ending') {
-      // Bold Actual Result Badge (always visible in reveal & ending)
-      drawResultBadge(
-        ctx,
-        W / 2,
-        stageTop + stageH - 150 * s,
-        780 * s,
-        175 * s,
-        s,
-        state.resultLabel,
-      )
+      // Huge bold centered winning result directly over the center of the game
+      ctx.save()
+      const centerY = stageTop + stageH / 2
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
+      ctx.shadowBlur = 28 * s
+      ctx.shadowOffsetY = 6 * s
+
+      ctx.fillStyle = '#fde68a'
+      ctx.font = `800 ${36 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText('WINNER', W / 2, centerY - 96 * s)
+
+      ctx.fillStyle = '#ffffff'
+      ctx.font = `900 ${136 * s}px "Cinzel", serif`
+      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, centerY + 14 * s, W - 120 * s)
+      ctx.restore()
     }
 
-    // Clean Bottom Caption Area + Very Small English Notice Below
+    // Bottom English Telegram-Bio Gift Promo + Very Small English Rules Notice Below
     const capX = 52 * s
-    const capY = 1390 * s
+    const capY = 1435 * s
     const capW = W - 104 * s
-    const capH = 385 * s
+    const capH = 295 * s
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.14)'
     roundRectFill(ctx, capX, capY, capW, capH, 32 * s)
@@ -439,52 +410,32 @@ export class StudioVideoRecorder {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
-    if (state.phase === 'ending') {
-      ctx.fillStyle = '#fde68a'
-      ctx.font = `800 ${40 * s}px "Cinzel", serif`
-      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 78 * s)
+    ctx.fillStyle = '#fbbf24'
+    ctx.font = `800 ${26 * s}px "Plus Jakarta Sans", sans-serif`
+    ctx.fillText(state.settings.endingHeadline, W / 2, capY + 62 * s)
 
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `700 ${30 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingSubheadline, W / 2, capY + 142 * s)
+    ctx.fillStyle = '#ffffff'
+    ctx.font = `700 ${31 * s}px "Plus Jakarta Sans", sans-serif`
+    drawWrappedText(
+      ctx,
+      state.settings.videoBottomCaption || state.settings.midPromoBannerText || state.settings.endingCta,
+      W / 2,
+      capY + 132 * s,
+      capW - 88 * s,
+      44 * s,
+      3,
+    )
 
-      ctx.fillStyle = '#fbbf24'
-      ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingCta, W / 2, capY + 204 * s)
-
-      if (state.settings.videoBottomCaption.trim()) {
-        ctx.fillStyle = '#fef3c7'
-        ctx.font = `600 ${23 * s}px "Plus Jakarta Sans", sans-serif`
-        drawWrappedText(ctx, state.settings.videoBottomCaption, W / 2, capY + 278 * s, capW - 90 * s, 34 * s, 2)
-      }
-    } else {
-      ctx.fillStyle = '#fbbf24'
-      ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(state.settings.endingHeadline, W / 2, capY + 86 * s)
-
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `700 ${32 * s}px "Plus Jakarta Sans", sans-serif`
-      drawWrappedText(
-        ctx,
-        state.settings.videoBottomCaption || state.settings.endingCta,
-        W / 2,
-        capY + 168 * s,
-        capW - 96 * s,
-        46 * s,
-        3,
-      )
-    }
-
-    // Very small English disclaimer & Telegram bio notice at the very bottom
+    // Very small English entertainment rules at the very bottom
     if (state.settings.disclaimerText.trim()) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.76)'
       ctx.font = `500 ${17 * s}px "Plus Jakarta Sans", sans-serif`
       drawWrappedText(
         ctx,
         state.settings.disclaimerText,
         W / 2,
-        1814 * s,
-        W - 120 * s,
+        1775 * s,
+        W - 110 * s,
         24 * s,
         3,
       )
@@ -499,10 +450,6 @@ function hexToRgba(hex: string, alpha: number): string {
   const g = parseInt(clean.slice(2, 4), 16)
   const b = parseInt(clean.slice(4, 6), 16)
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
-
-function truncateText(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
 function drawWrappedText(
@@ -555,59 +502,6 @@ function roundRectFill(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
 function roundRectStroke(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   roundRect(ctx, x, y, w, h, r)
   ctx.stroke()
-}
-
-function drawBannerCard(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  w: number,
-  h: number,
-  s: number,
-  title: string,
-  subtitle: string,
-) {
-  ctx.fillStyle = 'rgba(8, 10, 14, 0.86)'
-  roundRectFill(ctx, cx - w / 2, cy - h / 2, w, h, 24 * s)
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.7)'
-  ctx.lineWidth = 2.5 * s
-  roundRectStroke(ctx, cx - w / 2, cy - h / 2, w, h, 24 * s)
-
-  ctx.fillStyle = '#f6dc88'
-  ctx.font = `800 ${32 * s}px "Cinzel", serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(title, cx, cy - 22 * s)
-
-  ctx.fillStyle = '#e2e8f0'
-  ctx.font = `500 ${24 * s}px "Plus Jakarta Sans", sans-serif`
-  ctx.fillText(subtitle, cx, cy + 28 * s)
-}
-
-function drawResultBadge(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  w: number,
-  h: number,
-  s: number,
-  resultLabel: string,
-) {
-  ctx.fillStyle = 'rgba(12, 14, 20, 0.92)'
-  roundRectFill(ctx, cx - w / 2, cy - h / 2, w, h, 28 * s)
-  ctx.strokeStyle = '#f6dc88'
-  ctx.lineWidth = 4 * s
-  roundRectStroke(ctx, cx - w / 2, cy - h / 2, w, h, 28 * s)
-
-  ctx.fillStyle = '#d4af37'
-  ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('FINAL VERIFIED RESULT', cx, cy - 42 * s)
-
-  ctx.fillStyle = '#ffffff'
-  ctx.font = `800 ${62 * s}px "Cinzel", serif`
-  ctx.fillText(resultLabel.toUpperCase(), cx, cy + 24 * s)
 }
 
 export const studioVideoRecorder = new StudioVideoRecorder()
