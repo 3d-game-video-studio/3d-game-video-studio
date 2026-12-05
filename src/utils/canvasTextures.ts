@@ -303,3 +303,41 @@ export function createLotteryBallTexture(num: number, baseColor: string): THREE.
   tex.needsUpdate = true
   return tex
 }
+
+export function createCupNumberBadgeTexture(num: number): THREE.CanvasTexture {
+  const size = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const cx = size / 2
+  const cy = size / 2
+
+  ctx.clearRect(0, 0, size, size)
+
+  // Outer gold medal rim
+  ctx.beginPath()
+  ctx.arc(cx, cy, 114, 0, Math.PI * 2)
+  ctx.fillStyle = '#f59e0b'
+  ctx.fill()
+
+  // Warm ivory center disc
+  ctx.beginPath()
+  ctx.arc(cx, cy, 98, 0, Math.PI * 2)
+  ctx.fillStyle = '#fffbeb'
+  ctx.fill()
+  ctx.lineWidth = 6
+  ctx.strokeStyle = '#92400e'
+  ctx.stroke()
+
+  ctx.fillStyle = '#1c1917'
+  ctx.font = '800 112px "Cinzel", serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(String(num), cx, cy + 6)
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.needsUpdate = true
+  return tex
+}

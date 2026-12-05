@@ -1,8 +1,13 @@
 export type GameId =
   | 'number-roulette'
   | 'color-wheel'
+  | 'two-cup-ball'
   | 'three-cup-ball'
   | 'four-cup-challenge'
+  | 'six-cup-challenge'
+  | 'eight-cup-challenge'
+  | 'ten-cup-challenge'
+  | 'fifteen-cup-challenge'
   | 'dice-roll'
   | 'lucky-number-wheel'
   | 'ball-lottery-machine'

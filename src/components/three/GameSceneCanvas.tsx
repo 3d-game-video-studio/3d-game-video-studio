@@ -4,6 +4,13 @@ import type { GameId, TimelinePhase } from '../../types/studio'
 import { BallLotteryMachine3D } from './games/BallLotteryMachine3D'
 import { ColorDice3D } from './games/ColorDice3D'
 import { ColorWheel3D } from './games/ColorWheel3D'
+import {
+  EightCupChallenge3D,
+  FifteenCupChallenge3D,
+  SixCupChallenge3D,
+  TenCupChallenge3D,
+  TwoCupBall3D,
+} from './games/CupVariants3D'
 import { DiceRoll3D } from './games/DiceRoll3D'
 import { FourCupChallenge3D } from './games/FourCupChallenge3D'
 import { LuckyNumberWheel3D } from './games/LuckyNumberWheel3D'
@@ -78,10 +85,20 @@ export function GameSceneCanvas({
         return <NumberRoulette3D {...sceneProps} />
       case 'color-wheel':
         return <ColorWheel3D {...sceneProps} />
+      case 'two-cup-ball':
+        return <TwoCupBall3D {...sceneProps} />
       case 'three-cup-ball':
         return <ThreeCupBall3D {...sceneProps} />
       case 'four-cup-challenge':
         return <FourCupChallenge3D {...sceneProps} />
+      case 'six-cup-challenge':
+        return <SixCupChallenge3D {...sceneProps} />
+      case 'eight-cup-challenge':
+        return <EightCupChallenge3D {...sceneProps} />
+      case 'ten-cup-challenge':
+        return <TenCupChallenge3D {...sceneProps} />
+      case 'fifteen-cup-challenge':
+        return <FifteenCupChallenge3D {...sceneProps} />
       case 'dice-roll':
         return <DiceRoll3D {...sceneProps} />
       case 'lucky-number-wheel':

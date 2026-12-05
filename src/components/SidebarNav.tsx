@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { GAMES } from '../data/games'
 import type { NavSection } from '../types/studio'
 
 interface SidebarNavProps {
@@ -25,7 +26,7 @@ interface SidebarNavProps {
 }
 
 const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: ReactNode; badge?: string }> = [
-  { id: 'dashboard', label: 'Total Games (10)', icon: <LayoutDashboard className="h-4 w-4" /> },
+  { id: 'dashboard', label: `Total Games (${GAMES.length})`, icon: <LayoutDashboard className="h-4 w-4" /> },
   { id: 'wheel', label: '3D Wheel Games', icon: <Disc3 className="h-4 w-4" /> },
   { id: 'number', label: 'Number Games', icon: <Hash className="h-4 w-4" /> },
   { id: 'color', label: 'Color Games', icon: <Palette className="h-4 w-4" /> },

@@ -41,6 +41,13 @@ const rangeOptions = (max: number, prefix = '#'): ResultOption[] =>
     }
   })
 
+const cupOptions = (count: number): ResultOption[] =>
+  Array.from({ length: count }, (_, idx) => ({
+    value: `Cup ${idx + 1}`,
+    label: `Cup ${idx + 1}`,
+    colorHex: '#D4AF37',
+  }))
+
 export const GAMES: GameDefinition[] = [
   {
     id: 'number-roulette',
@@ -71,6 +78,20 @@ export const GAMES: GameDefinition[] = [
     sfxProfile: 'wheel',
   },
   {
+    id: 'two-cup-ball',
+    number: 11,
+    title: 'Two Cup Ball Game',
+    shortTitle: 'Two Cup Shuffle',
+    category: 'cup',
+    categoryLabel: 'Cup Games',
+    description:
+      'Fast head-to-head 2-cup duel: shuffle completes, numbers 1–2 appear on the cups, then the target cup lifts.',
+    accentColor: '#EF4444',
+    options: cupOptions(2),
+    defaultResult: 'Cup 1',
+    sfxProfile: 'cup',
+  },
+  {
     id: 'three-cup-ball',
     number: 3,
     title: 'Three Cup Ball Game',
@@ -78,13 +99,9 @@ export const GAMES: GameDefinition[] = [
     category: 'cup',
     categoryLabel: 'Cup Games',
     description:
-      'Three gilded casino cups perform smooth 3D orbital shuffles over a glowing sphere before the dramatic reveal.',
+      'Three gilded casino cups perform smooth 3D orbital shuffles, display numbers 1–3, then lift to reveal the ball.',
     accentColor: '#F59E0B',
-    options: [
-      { value: 'Cup 1', label: 'Cup 1 (Left)', colorHex: '#D4AF37' },
-      { value: 'Cup 2', label: 'Cup 2 (Center)', colorHex: '#D4AF37' },
-      { value: 'Cup 3', label: 'Cup 3 (Right)', colorHex: '#D4AF37' },
-    ],
+    options: cupOptions(3),
     defaultResult: 'Cup 2',
     sfxProfile: 'cup',
   },
@@ -96,15 +113,66 @@ export const GAMES: GameDefinition[] = [
     category: 'cup',
     categoryLabel: 'Cup Games',
     description:
-      'High-intensity 4-cup crossover and figure-eight shuffle choreography designed to test viewer focus.',
+      'High-intensity 4-cup crossover shuffle followed by numbered cup reveal (Cup 1–4).',
     accentColor: '#10B981',
-    options: [
-      { value: 'Cup 1', label: 'Cup 1', colorHex: '#D4AF37' },
-      { value: 'Cup 2', label: 'Cup 2', colorHex: '#D4AF37' },
-      { value: 'Cup 3', label: 'Cup 3', colorHex: '#D4AF37' },
-      { value: 'Cup 4', label: 'Cup 4', colorHex: '#D4AF37' },
-    ],
+    options: cupOptions(4),
     defaultResult: 'Cup 3',
+    sfxProfile: 'cup',
+  },
+  {
+    id: 'six-cup-challenge',
+    number: 12,
+    title: 'Six Cup Challenge',
+    shortTitle: 'Six Cup Challenge',
+    category: 'cup',
+    categoryLabel: 'Cup Games',
+    description:
+      'Two-row 6-cup arena with 2D orbital swaps, numbered badges 1–6 after shuffle, and final cup lift.',
+    accentColor: '#3B82F6',
+    options: cupOptions(6),
+    defaultResult: 'Cup 4',
+    sfxProfile: 'cup',
+  },
+  {
+    id: 'eight-cup-challenge',
+    number: 13,
+    title: 'Eight Cup Arena',
+    shortTitle: 'Eight Cup Arena',
+    category: 'cup',
+    categoryLabel: 'Cup Games',
+    description:
+      'Eight glossy casino cups shuffling across two rows before numbers 1–8 appear and the chosen cup lifts.',
+    accentColor: '#8B5CF6',
+    options: cupOptions(8),
+    defaultResult: 'Cup 5',
+    sfxProfile: 'cup',
+  },
+  {
+    id: 'ten-cup-challenge',
+    number: 14,
+    title: 'Ten Cup Master',
+    shortTitle: 'Ten Cup Master',
+    category: 'cup',
+    categoryLabel: 'Cup Games',
+    description:
+      'Ten-cup master challenge in a 2×5 emerald felt arena with numbered reveal (1–10) after shuffling.',
+    accentColor: '#EC4899',
+    options: cupOptions(10),
+    defaultResult: 'Cup 7',
+    sfxProfile: 'cup',
+  },
+  {
+    id: 'fifteen-cup-challenge',
+    number: 15,
+    title: 'Fifteen Cup Mega',
+    shortTitle: 'Fifteen Cup Mega',
+    category: 'cup',
+    categoryLabel: 'Cup Games',
+    description:
+      'Grand 15-cup 3×5 mega grid shuffle — numbers 1–15 appear on every cup once stopped, then the winning cup lifts.',
+    accentColor: '#D97706',
+    options: cupOptions(15),
+    defaultResult: 'Cup 9',
     sfxProfile: 'cup',
   },
   {
@@ -219,7 +287,7 @@ export const CATEGORY_META: Array<{
   id: 'all' | 'wheel' | 'number' | 'color' | 'cup' | 'dice' | 'lottery'
   label: string
 }> = [
-  { id: 'all', label: 'All 10 Games' },
+  { id: 'all', label: 'All Games' },
   { id: 'wheel', label: '3D Wheel Games' },
   { id: 'number', label: 'Number Games' },
   { id: 'color', label: 'Color Games' },

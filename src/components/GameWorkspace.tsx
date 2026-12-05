@@ -525,7 +525,7 @@ export function GameWorkspace({
               </select>
             </div>
 
-            {game.options.length <= 12 && (
+            {game.options.length <= 15 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {game.options.map((opt) => {
                   const active = opt.value === selectedResult

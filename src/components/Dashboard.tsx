@@ -97,9 +97,9 @@ export function Dashboard({
               Personal 3D Game &amp; Video Dashboard
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-stone-600">
-              Select any of the 10 realistic 3D games, lock your predetermined entertainment result
-              before starting, record a customizable 9:16 vertical Reel with realistic spinning
-              sound effects and music, and share directly on mobile apps.
+              Select any of the {GAMES.length} realistic 3D games, lock your predetermined
+              entertainment result before starting, record a customizable 9:16 vertical Reel with
+              realistic spinning sound effects and music, and share directly on mobile apps.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -128,7 +128,7 @@ export function Dashboard({
             <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
               Total 3D Games
             </p>
-            <p className="font-display mt-1 text-2xl font-bold text-amber-700">10</p>
+            <p className="font-display mt-1 text-2xl font-bold text-amber-700">{GAMES.length}</p>
           </div>
           <div className="rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5">
             <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
