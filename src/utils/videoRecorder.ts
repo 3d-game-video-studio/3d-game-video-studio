@@ -353,22 +353,27 @@ export class StudioVideoRecorder {
         'Lock in your guess right now before the countdown!',
       )
     } else if (state.phase === 'setup') {
-      const cdIdx = Math.min(3, Math.max(0, Math.floor(((state.progress - 0.1) / 0.1) * 4)))
+      const rawCd = ((state.progress - 0.1) / 0.1) * 4
+      const cdIdx = Math.min(3, Math.max(0, Math.floor(rawCd)))
+      const cdBeat = Math.min(1, Math.max(0, rawCd - cdIdx))
+      const zoomScale = 1.42 - cdBeat * 0.46
       const cdLabel = ['3', '2', '1', 'GO!'][cdIdx]
 
-      // Big centered golden countdown badge
+      // Big centered golden countdown badge with smooth zoom-out per beat
       ctx.save()
+      ctx.translate(W / 2, stageTop + stageH / 2)
+      ctx.scale(zoomScale, zoomScale)
       ctx.fillStyle = 'rgba(28, 14, 8, 0.88)'
-      roundRectFill(ctx, W / 2 - 170 * s, stageTop + stageH / 2 - 170 * s, 340 * s, 340 * s, 60 * s)
+      roundRectFill(ctx, -170 * s, -170 * s, 340 * s, 340 * s, 60 * s)
       ctx.strokeStyle = cdIdx === 3 ? '#fbbf24' : '#fde68a'
       ctx.lineWidth = 6 * s
-      roundRectStroke(ctx, W / 2 - 170 * s, stageTop + stageH / 2 - 170 * s, 340 * s, 340 * s, 60 * s)
+      roundRectStroke(ctx, -170 * s, -170 * s, 340 * s, 340 * s, 60 * s)
 
       ctx.fillStyle = cdIdx === 3 ? '#fbbf24' : '#ffffff'
       ctx.font = `800 ${cdIdx === 3 ? 115 * s : 165 * s}px "Cinzel", serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText(cdLabel, W / 2, stageTop + stageH / 2 + 8 * s)
+      ctx.fillText(cdLabel, 0, 8 * s)
       ctx.restore()
     } else if (state.phase === 'action' && state.progress >= 0.32 && state.progress < 0.58) {
       drawBannerCard(

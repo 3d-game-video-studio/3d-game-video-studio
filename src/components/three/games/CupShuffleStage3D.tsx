@@ -1,7 +1,13 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { easeInOutCubic, easeOutCubic, seededRandom, type GameSceneProps } from '../../../utils/timeline'
+import {
+  easeInOutCubic,
+  easeOutCubic,
+  getSpinMotionCurve,
+  seededRandom,
+  type GameSceneProps,
+} from '../../../utils/timeline'
 import { StudioLighting } from '../StudioLighting'
 
 interface CupShuffleStage3DProps extends GameSceneProps {
@@ -93,18 +99,8 @@ export function CupShuffleStage3D({
     const numSwaps = plan.swaps.length
 
     if (progress >= 0.2 && progress < 0.8) {
-      // First N-3 swaps in 0.20..0.60 (fast), final 3 swaps in 0.60..0.80 (suspense slow-mo)
-      const slowCount = 3
-      const fastCount = Math.max(1, numSwaps - slowCount)
-
-      let floatSwap = 0
-      if (progress < 0.6) {
-        const u = (progress - 0.2) / 0.4
-        floatSwap = u * fastCount
-      } else {
-        const v = (progress - 0.6) / 0.2
-        floatSwap = fastCount + v * slowCount
-      }
+      // Smooth start -> fast mid-game shuffle -> gradual slow-down -> clean stop
+      const floatSwap = getSpinMotionCurve(progress) * numSwaps
 
       const completed = Math.min(numSwaps, Math.floor(floatSwap))
       for (let i = 0; i < completed; i++) {

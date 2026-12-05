@@ -26,7 +26,7 @@ import type {
 } from '../types/studio'
 import { audioEngine } from '../utils/audioEngine'
 import { shareClipDirectlyToApp } from '../utils/shareVideo'
-import { getPhaseFromProgress } from '../utils/timeline'
+import { getPhaseFromProgress, getSpinMotionSpeed } from '../utils/timeline'
 import { studioVideoRecorder, type RecorderFrameState } from '../utils/videoRecorder'
 import { GameSceneCanvas } from './three/GameSceneCanvas'
 
@@ -262,14 +262,9 @@ export function GameWorkspace({
         }
       }
 
-      // Continuous spinning rotor sound modulated by current phase speed
-      if (nextPhase === 'action') {
-        const u = (p - 0.2) / 0.4
-        const ramp = u < 0.15 ? 0.4 + (u / 0.15) * 0.6 : 1 - u * 0.12
-        audioEngine.updateSpinSound(ramp)
-      } else if (nextPhase === 'suspense') {
-        const v = (p - 0.6) / 0.2
-        audioEngine.updateSpinSound(Math.max(0.05, 0.85 * (1 - v)))
+      // Continuous spinning rotor sound tracking exact speed curve (boost in middle, slow down to stop)
+      if (nextPhase === 'action' || nextPhase === 'suspense') {
+        audioEngine.updateSpinSound(getSpinMotionSpeed(p))
       }
 
       if (nextPhase === 'suspense' && now - lastSuspensePulseRef.current > 850) {
@@ -417,15 +412,24 @@ export function GameWorkspace({
               </div>
             )}
 
-            {phase === 'setup' && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="flex h-28 w-28 items-center justify-center rounded-3xl border-2 border-amber-300 bg-[#1c0f09]/90 shadow-[0_0_50px_rgba(245,158,11,0.5)] backdrop-blur-md sm:h-36 sm:w-36">
-                  <span className="font-display text-5xl font-extrabold text-amber-300 sm:text-6xl">
-                    {['3', '2', '1', 'GO!'][Math.min(3, Math.max(0, Math.floor(((progress - 0.1) / 0.1) * 4)))]}
-                  </span>
+            {phase === 'setup' && (() => {
+              const rawCd = ((progress - 0.1) / 0.1) * 4
+              const cdIdx = Math.min(3, Math.max(0, Math.floor(rawCd)))
+              const cdBeat = rawCd - cdIdx
+              const zoomScale = 1.42 - Math.min(1, cdBeat) * 0.46
+              return (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div
+                    style={{ transform: `scale(${zoomScale.toFixed(3)})` }}
+                    className="flex h-28 w-28 items-center justify-center rounded-3xl border-2 border-amber-300 bg-[#1c0f09]/90 shadow-[0_0_50px_rgba(245,158,11,0.5)] backdrop-blur-md sm:h-36 sm:w-36"
+                  >
+                    <span className="font-display text-5xl font-extrabold text-amber-300 sm:text-6xl">
+                      {['3', '2', '1', 'GO!'][cdIdx]}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            )}
+              )
+            })()}
 
             {phase === 'action' && progress >= 0.32 && progress < 0.58 && (
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">

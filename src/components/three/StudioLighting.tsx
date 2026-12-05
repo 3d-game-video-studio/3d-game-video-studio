@@ -32,27 +32,35 @@ export function StudioLighting({
       tx = bx + Math.sin(t) * 0.45
       ty = by + Math.cos(t * 0.7) * 0.12
     } else if (phase === 'intro') {
+      // Close-in dramatic framing before countdown zoom-out
       const u = Math.min(1, progress / 0.1)
-      tx = bx + Math.sin(u * Math.PI) * 1.15
-      ty = by + 0.75 * (1 - u)
-      tz = bz + 0.9 * (1 - u)
+      const zoom = 0.68 - 0.06 * u
+      tx = bx * zoom + Math.sin(u * Math.PI) * 0.35
+      ty = by * zoom
+      tz = bz * zoom
     } else if (phase === 'setup') {
-      tx = bx - 0.35
-      ty = by + 0.25
-      tz = bz - 0.2
+      // 3 - 2 - 1 - GO! smooth camera zoom-out from close-in (0.62x) to wide arena (1.12x)
+      const u = Math.min(1, Math.max(0, (progress - 0.1) / 0.1))
+      const eased = 1 - Math.pow(1 - u, 2)
+      const zoom = 0.62 + 0.5 * eased
+      tx = bx * zoom
+      ty = by * zoom
+      tz = bz * zoom
     } else if (phase === 'action') {
       const u = (progress - 0.2) / 0.4
-      tx = bx + Math.sin(u * Math.PI * 2) * 0.4
-      ty = by + Math.sin(u * Math.PI) * 0.18
+      const settleZoom = 1.12 - 0.12 * Math.min(1, u * 3)
+      tx = bx * settleZoom + Math.sin(u * Math.PI * 2) * 0.35
+      ty = by * settleZoom + Math.sin(u * Math.PI) * 0.14
+      tz = bz * settleZoom
     } else if (phase === 'suspense') {
       const u = (progress - 0.6) / 0.2
-      tx = bx * (1 - 0.22 * u)
+      tx = bx * (1 - 0.2 * u)
       ty = by * (1 - 0.14 * u)
       tz = bz * (1 - 0.18 * u)
     } else if (phase === 'reveal' || phase === 'ending') {
-      tx = bx * 0.85
-      ty = by * 0.88
-      tz = bz * 0.84
+      tx = bx * 0.84
+      ty = by * 0.86
+      tz = bz * 0.82
     }
 
     targetVec.current.set(tx, ty, tz)

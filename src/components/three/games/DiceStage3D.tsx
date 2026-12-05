@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { easeOutCubic, type GameSceneProps } from '../../../utils/timeline'
+import { getSpinMotionCurve, type GameSceneProps } from '../../../utils/timeline'
 import { StudioLighting } from '../StudioLighting'
 
 interface DiceStage3DProps extends GameSceneProps {
@@ -82,14 +82,13 @@ export function DiceStage3D({
       return
     }
 
-    // Active tumble 0.20..0.60 + Slow-motion settle 0.60..0.80
-    const u = (progress - 0.2) / 0.6 // 0..1 across roll+suspense
-    const slowPhase = progress >= 0.6
+    // Active tumble: start -> mid-game speed boost -> gradual slow-down -> clean stop
+    const u = getSpinMotionCurve(progress)
 
     // Multi-arc bounce height
     let bounceY = 0
-    if (u < 0.72) {
-      const b = u / 0.72
+    if (u < 0.78) {
+      const b = u / 0.78
       const wave = Math.abs(Math.sin(b * Math.PI * 5))
       bounceY = wave * (1 - b * 0.65) * 1.85
       const bucket = Math.floor(b * 5)
@@ -98,11 +97,11 @@ export function DiceStage3D({
         onCue?.('bounce')
       }
     } else {
-      const settle = (u - 0.72) / 0.28
+      const settle = (u - 0.78) / 0.22
       bounceY = Math.abs(Math.sin(settle * Math.PI * 2)) * (1 - settle) * 0.22
     }
 
-    // Lateral roll across velvet arena returning to center (0, 0)
+    // Lateral roll across emerald tray returning cleanly to center (0, 0)
     const dir = roundSeed % 2 === 0 ? 1 : -1
     const envelope = Math.sin(u * Math.PI) * (1 - u)
     const px = Math.sin(u * Math.PI * 3) * 1.45 * envelope * dir
@@ -111,12 +110,8 @@ export function DiceStage3D({
     die.position.set(px, 0.2 + bounceY, pz)
 
     // Multi-axis rotation converging smoothly to exact targetQuat
-    const totalSpins = 6 * Math.PI * 2
-    const spinCurve = slowPhase
-      ? 0.85 + 0.15 * easeOutCubic((progress - 0.6) / 0.2)
-      : (u / 0.67) * 0.85
-
-    const rem = Math.max(0, 1 - spinCurve)
+    const totalSpins = 7 * Math.PI * 2
+    const rem = Math.max(0, 1 - u)
     spinEuler.set(
       rem * totalSpins * 1.25,
       rem * totalSpins * 0.9,

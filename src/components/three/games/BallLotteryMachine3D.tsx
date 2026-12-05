@@ -2,7 +2,14 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { createLotteryBallTexture } from '../../../utils/canvasTextures'
-import { easeInOutCubic, easeOutCubic, seededRandom, type GameSceneProps } from '../../../utils/timeline'
+import {
+  easeInOutCubic,
+  easeOutCubic,
+  getSpinMotionCurve,
+  getSpinMotionSpeed,
+  seededRandom,
+  type GameSceneProps,
+} from '../../../utils/timeline'
 import { StudioLighting } from '../StudioLighting'
 
 const BALL_COUNT = 15
@@ -114,14 +121,10 @@ export function BallLotteryMachine3D({
         return
       }
 
-      // Swirl all remaining balls inside glass sphere
-      const swirlIntensity =
-        progress < 0.6
-          ? 1
-          : progress < 0.8
-            ? 1 - (progress - 0.6) / 0.25
-            : 0.12
-      const t = progress * 22 * seed.speed
+      // Swirl balls inside glass sphere: start -> fast mid-game boost -> slow down -> stop
+      const speed = getSpinMotionSpeed(progress)
+      const swirlIntensity = progress < 0.8 ? 0.2 + speed * 0.95 : 0.08
+      const t = getSpinMotionCurve(progress) * 18 * seed.speed
 
       if (progress >= 0.8) {
         // Settled back down inside drum
