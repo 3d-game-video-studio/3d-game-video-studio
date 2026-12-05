@@ -269,8 +269,8 @@ export class StudioVideoRecorder {
     ctx.fillRect(0, 0, W, H)
 
     // Draw 3D WebGL scene seamlessly into the center (no rectangular box border!)
-    const stageTop = 255 * s
-    const stageH = 1140 * s
+    const stageTop = 450 * s
+    const stageH = 975 * s
     const stageX = 0
     const stageW = W
 
@@ -322,9 +322,9 @@ export class StudioVideoRecorder {
     // Top Safe-Zone: Dead-center Circular YOUTH GAMES Logo + Original Game Name directly below (without "3D")
     const logoImg = this.getLogoImage(state.settings.logoDataUrl || './youth-games-logo.jpg')
     if (logoImg) {
-      const lr = 66 * s
+      const lr = 62 * s
       const lcx = W / 2
-      const lcy = 115 * s
+      const lcy = 330 * s
       ctx.save()
       ctx.beginPath()
       ctx.arc(lcx, lcy, lr, 0, Math.PI * 2)
@@ -351,7 +351,7 @@ export class StudioVideoRecorder {
     ctx.font = `800 ${42 * s}px "Cinzel", serif`
     ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
     ctx.shadowBlur = 12 * s
-    ctx.fillText(getOriginalGameName(state.game.title).toUpperCase(), W / 2, 216 * s, W - 120 * s)
+    ctx.fillText(getOriginalGameName(state.game.title).toUpperCase(), W / 2, 428 * s, W - 120 * s)
     ctx.restore()
 
     // Phase-specific Overlays inside the middle game area

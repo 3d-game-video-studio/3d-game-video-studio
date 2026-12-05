@@ -377,7 +377,7 @@ export function GameWorkspace({
             }}
           >
             {/* Full-height WebGL 3D Canvas */}
-            <div className="absolute inset-x-0 top-20 bottom-24">
+            <div className="absolute inset-x-0 top-32 bottom-24">
               <GameSceneCanvas
                 gameId={game.id}
                 stageBgCenter={game.stageBgCenter}
@@ -394,12 +394,12 @@ export function GameWorkspace({
               />
             </div>
 
-            {/* Top Center Logo + Original Game Name Below (No "3D") */}
-            <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-col items-center text-center">
+            {/* Top Center Logo + Original Game Name Below (No "3D") positioned comfortably above 3D stage */}
+            <div className="pointer-events-none absolute inset-x-3 top-20 z-20 flex flex-col items-center text-center sm:top-24">
               <img
                 src={settings.logoDataUrl || './youth-games-logo.jpg'}
                 alt="Youth Games Logo"
-                className="h-12 w-12 rounded-full border-2 border-amber-300 object-cover shadow-[0_6px_18px_rgba(0,0,0,0.4)] sm:h-14 sm:w-14"
+                className="h-11 w-11 rounded-full border-2 border-amber-300 object-cover shadow-[0_6px_18px_rgba(0,0,0,0.4)] sm:h-13 sm:w-13"
               />
               <h2 className="font-display mt-1.5 text-sm font-extrabold tracking-wider text-amber-200 uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] sm:text-base">
                 {getOriginalGameName(game.title)}

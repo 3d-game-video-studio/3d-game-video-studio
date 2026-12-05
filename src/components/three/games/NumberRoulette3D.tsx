@@ -3,9 +3,9 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { GAMES } from '../../../data/games'
 import { createWheelTexture } from '../../../utils/canvasTextures'
-import { getSpinMotionCurve, type GameSceneProps } from '../../../utils/timeline'
+import { getSpinMotionCurve, seededRandom, type GameSceneProps } from '../../../utils/timeline'
 import { StudioLighting } from '../StudioLighting'
-import { computeWheelAngle, usePegTick } from './wheelMath'
+import { usePegTick } from './wheelMath'
 
 const ROULETTE_GAME = GAMES.find((g) => g.id === 'number-roulette')!
 
@@ -14,64 +14,66 @@ export function NumberRoulette3D({
   progress,
   phase,
   isPlaying,
+  roundSeed,
   onWheelTick,
 }: GameSceneProps) {
   const wheelGroupRef = useRef<THREE.Group>(null)
   const ballOrbitRef = useRef<THREE.Group>(null)
   const ballMeshRef = useRef<THREE.Mesh>(null)
-  const pointerRef = useRef<THREE.Group>(null)
 
   const checkPegTick = usePegTick(onWheelTick)
 
   const wheelTexture = useMemo(() => createWheelTexture(ROULETTE_GAME.options, 'roulette'), [])
   useEffect(() => () => wheelTexture.dispose(), [wheelTexture])
 
+  const totalSlices = ROULETTE_GAME.options.length
+  const arc = (Math.PI * 2) / totalSlices
   const targetIndex = Math.max(
     0,
     ROULETTE_GAME.options.findIndex((o) => o.value === targetResult),
   )
 
+  // Seeded random final resting angle around the full 360° roulette circle
+  // so the selected target number can land on ANY side (left, right, front, back), not stuck at center
+  const stopPocketClockAngle = useMemo(() => {
+    const rand = seededRandom(roundSeed + 17)
+    return rand() * Math.PI * 2
+  }, [roundSeed])
+
   useFrame(() => {
-    const { angle, wedgeIndex } = computeWheelAngle(
-      progress,
-      targetIndex,
-      ROULETTE_GAME.options.length,
-      9,
-    )
+    const motion = getSpinMotionCurve(progress)
+    const finalWheelRot = 9 * Math.PI * 2 + (targetIndex * arc - stopPocketClockAngle)
+    const wheelRot = finalWheelRot * motion
+    const wedgeIndex = Math.floor((((wheelRot + arc / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / arc)
+
     checkPegTick(wedgeIndex, progress, isPlaying)
 
     if (wheelGroupRef.current) {
-      wheelGroupRef.current.rotation.z = angle
+      wheelGroupRef.current.rotation.z = wheelRot
     }
 
-    // Orbiting ball starts spinning in the TRUE OPPOSITE direction (clockwise: negative Y)
-    // and drops off the outer track onto the target pocket at -Z (12 o'clock)
+    // Ball spins inside the wheel track in the TRUE OPPOSITE direction (clockwise, -ballOrbitRef.rotation.y)
+    // and drops cleanly into the exact pocket of targetIndex wherever stopPocketClockAngle rests
     if (ballOrbitRef.current && ballMeshRef.current) {
-      const motion = getSpinMotionCurve(progress)
-      const dropT = progress < 0.54 ? 0 : Math.min(1, (progress - 0.54) / 0.26)
+      const ballStartClock = (targetIndex * arc + Math.PI) % (Math.PI * 2)
+      const ballEndClock = 10 * Math.PI * 2 + stopPocketClockAngle
+      const dropT = progress < 0.54 ? 0 : Math.min(1, (progress - 0.54) / 0.24)
       const rattle =
-        progress >= 0.54 && progress < 0.8
-          ? Math.sin((progress - 0.54) * 52) * (1 - dropT) * 0.06
+        progress >= 0.54 && progress < 0.78
+          ? Math.sin((progress - 0.54) * 52) * (1 - dropT) * 0.055
           : 0
-      const ballRot = progress < 0.2 ? 0 : -motion * Math.PI * 2 * 11 + rattle
-      ballOrbitRef.current.rotation.y = ballRot
 
-      const radius = THREE.MathUtils.lerp(2.48, 1.88, dropT)
+      const ballClockAngle = ballStartClock + (ballEndClock - ballStartClock) * motion + rattle
+      ballOrbitRef.current.rotation.y = -ballClockAngle
+
+      const radius = THREE.MathUtils.lerp(2.52, 2.02, dropT)
+      const rimHop = progress >= 0.54 && progress < 0.78 ? Math.sin(dropT * Math.PI) * 0.08 : 0
       const bounce =
-        progress >= 0.54 && progress < 0.8
-          ? Math.abs(Math.sin((progress - 0.54) * 38)) * (1 - dropT) * 0.16
+        progress >= 0.54 && progress < 0.78
+          ? Math.abs(Math.sin((progress - 0.54) * 38)) * (1 - dropT) * 0.14
           : 0
-      ballMeshRef.current.position.set(0, 0.22 + bounce, -radius)
-    }
-
-    // Subtle pointer vibration while wheel spins
-    if (pointerRef.current) {
-      if (isPlaying && progress >= 0.2 && progress < 0.8) {
-        const speedFactor = progress < 0.6 ? 1 : 0.35
-        pointerRef.current.rotation.x = Math.sin(progress * 180) * 0.14 * speedFactor
-      } else {
-        pointerRef.current.rotation.x = 0
-      }
+      const restY = THREE.MathUtils.lerp(0.18, 0.15, dropT)
+      ballMeshRef.current.position.set(0, restY + rimHop + bounce, -radius)
     }
   })
 
@@ -152,29 +154,11 @@ export function NumberRoulette3D({
           ))}
         </group>
 
-        {/* Orbiting steel/ivory ball */}
+        {/* Orbiting steel/ivory ball inside the roulette bowl */}
         <group ref={ballOrbitRef}>
-          <mesh ref={ballMeshRef} position={[0, 0.22, -2.42]} castShadow>
+          <mesh ref={ballMeshRef} position={[0, 0.18, -2.52]} castShadow>
             <sphereGeometry args={[0.11, 28, 28]} />
             <meshStandardMaterial color="#f8fafc" metalness={0.85} roughness={0.1} />
-          </mesh>
-        </group>
-
-        {/* Fixed 12 o'clock golden pointer at -Z */}
-        <group ref={pointerRef} position={[0, 0.42, -2.86]}>
-          <mesh position={[0, 0.06, -0.08]} castShadow>
-            <boxGeometry args={[0.26, 0.16, 0.28]} />
-            <meshStandardMaterial color="#b48619" metalness={0.94} roughness={0.18} />
-          </mesh>
-          <mesh position={[0, -0.05, 0.18]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <coneGeometry args={[0.13, 0.42, 24]} />
-            <meshStandardMaterial
-              color="#ffe58f"
-              metalness={0.96}
-              roughness={0.14}
-              emissive="#d4af37"
-              emissiveIntensity={phase === 'reveal' ? 0.45 : 0.15}
-            />
           </mesh>
         </group>
       </group>
