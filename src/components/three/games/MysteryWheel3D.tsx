@@ -60,11 +60,11 @@ export function MysteryWheel3D({
       <group position={[0, -0.8, -0.25]}>
         <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[1.4, 1.7, 0.28, 48]} />
-          <meshStandardMaterial color="#0d1018" metalness={0.8} roughness={0.22} />
+          <meshStandardMaterial color="#6b2d16" metalness={0.2} roughness={0.28} />
         </mesh>
         <mesh position={[0, 1.2, 0]} castShadow>
           <cylinderGeometry args={[0.2, 0.3, 2.2, 24]} />
-          <meshStandardMaterial color="#a67c18" metalness={0.94} roughness={0.18} />
+          <meshStandardMaterial color="#d97706" metalness={0.9} roughness={0.18} />
         </mesh>
       </group>
 
@@ -84,7 +84,7 @@ export function MysteryWheel3D({
         <group ref={wheelRef}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[2.12, 2.12, 0.24, 64]} />
-            <meshStandardMaterial color="#0b0d13" metalness={0.85} roughness={0.2} />
+            <meshStandardMaterial color="#581c87" metalness={0.45} roughness={0.22} />
           </mesh>
           <mesh position={[0, 0, 0.09]}>
             <torusGeometry args={[2.06, 0.095, 20, 64]} />

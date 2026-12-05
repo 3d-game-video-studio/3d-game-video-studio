@@ -347,8 +347,8 @@ export function GameWorkspace({
             </span>
           </div>
 
-          {/* WebGL 3D Viewport (Warm Dark Casino Stage framed on White Page) */}
-          <div className="relative h-[370px] w-full overflow-hidden rounded-2xl border border-amber-300/60 bg-[#0c0805] shadow-md sm:h-[460px] xl:h-[520px]">
+          {/* WebGL 3D Viewport (Bright Authentic Studio Stage) */}
+          <div className="relative h-[370px] w-full overflow-hidden rounded-2xl border border-amber-300/80 bg-[#efe6d8] shadow-md sm:h-[460px] xl:h-[520px]">
             <GameSceneCanvas
               gameId={game.id}
               targetResult={selectedResult}

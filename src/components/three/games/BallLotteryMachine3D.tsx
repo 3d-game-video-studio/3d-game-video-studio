@@ -148,15 +148,15 @@ export function BallLotteryMachine3D({
     <>
       <StudioLighting phase={phase} progress={progress} baseCameraPos={[0, 2.5, 6.8]} lookAtPos={[0, 1.3, 0.4]} />
 
-      {/* Metallic Gold & Obsidian Pedestal Base */}
+      {/* Metallic Gold & Mahogany Pedestal Base */}
       <group position={[0, -0.52, 0]}>
         <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[1.45, 1.75, 0.5, 48]} />
-          <meshStandardMaterial color="#121621" metalness={0.78} roughness={0.25} />
+          <meshStandardMaterial color="#6b2d16" metalness={0.22} roughness={0.28} />
         </mesh>
         <mesh position={[0, 0.54, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[1.38, 0.07, 16, 48]} />
-          <meshStandardMaterial color="#d4af37" metalness={0.95} roughness={0.16} />
+          <meshStandardMaterial color="#f59e0b" metalness={0.92} roughness={0.16} />
         </mesh>
       </group>
 
@@ -205,7 +205,7 @@ export function BallLotteryMachine3D({
       <group position={[0, 0, 2.35]}>
         <mesh position={[0, -0.34, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[0.52, 0.68, 0.9, 32]} />
-          <meshStandardMaterial color="#141822" metalness={0.75} roughness={0.25} />
+          <meshStandardMaterial color="#0f6b47" metalness={0.15} roughness={0.55} />
         </mesh>
         <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.45, 0.06, 16, 36]} />

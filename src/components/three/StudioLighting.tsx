@@ -1,3 +1,4 @@
+import { Environment, Lightformer } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as THREE from 'three'
@@ -62,44 +63,78 @@ export function StudioLighting({
 
   return (
     <>
-      <color attach="background" args={['#0c0805']} />
-      <fog attach="fog" args={['#0c0805', 10, 26]} />
+      {/* Bright warm champagne-pearl studio backdrop */}
+      <color attach="background" args={['#efe6d8']} />
+      <fog attach="fog" args={['#efe6d8', 13, 28]} />
 
-      <ambientLight intensity={0.5} color="#fff2d6" />
-      <hemisphereLight args={['#fde68a', '#160c07', 0.55]} />
+      {/* Procedural Studio IBL Environment so metallic gold, glass & glossy plastics reflect brightly */}
+      <Environment resolution={256} frames={1}>
+        <Lightformer
+          form="rect"
+          intensity={2.8}
+          color="#fffaf0"
+          scale={[10, 6, 1]}
+          position={[0, 7, 2]}
+          rotation={[Math.PI / 2, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={2.2}
+          color="#fde68a"
+          scale={[8, 4, 1]}
+          position={[-6, 3, 4]}
+          rotation={[0, Math.PI / 3, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.9}
+          color="#ffedd5"
+          scale={[8, 4, 1]}
+          position={[6, 3, 4]}
+          rotation={[0, -Math.PI / 3, 0]}
+        />
+        <Lightformer
+          form="ring"
+          intensity={1.6}
+          color="#ffffff"
+          scale={5}
+          position={[0, 2, -6]}
+        />
+      </Environment>
+
+      <ambientLight intensity={0.78} color="#fff9ee" />
+      <hemisphereLight args={['#fffdf8', '#c9b79c', 0.72]} />
 
       {/* Main studio key spotlight */}
       <spotLight
         position={[4.5, 9.5, 5.5]}
-        angle={0.48}
+        angle={0.5}
         penumbra={0.65}
-        intensity={98}
-        color="#ffedd5"
+        intensity={105}
+        color="#fffaf0"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
         shadow-bias={-0.0004}
       />
 
-      {/* Warm gold & copper rim lights */}
-      <pointLight position={[-5, 4.5, -3.5]} intensity={34} color="#f59e0b" distance={16} />
-      <pointLight position={[5, 3, -4]} intensity={28} color="#ea580c" distance={16} />
+      {/* Warm golden & soft fill lights */}
+      <pointLight position={[-5, 4.5, 3.5]} intensity={28} color="#fbbf24" distance={18} />
+      <pointLight position={[5, 3.5, 3]} intensity={24} color="#fff7ed" distance={18} />
 
-      {/* Luxury warm espresso studio floor */}
+      {/* Bright warm travertine / champagne studio floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.82, 0]} receiveShadow>
-        <circleGeometry args={[16, 64]} />
-        <meshStandardMaterial color="#140d09" metalness={0.48} roughness={0.35} />
+        <circleGeometry args={[18, 64]} />
+        <meshStandardMaterial color="#dfd3c0" metalness={0.08} roughness={0.55} />
       </mesh>
 
-      {/* Subtle golden stage ring on floor */}
+      {/* Polished brass stage ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.81, 0]}>
-        <ringGeometry args={[3.15, 3.24, 64]} />
+        <ringGeometry args={[3.15, 3.28, 64]} />
         <meshStandardMaterial
-          color="#d4af37"
-          metalness={0.92}
+          color="#d97706"
+          metalness={0.88}
           roughness={0.2}
-          emissive="#8a6810"
-          emissiveIntensity={0.35}
         />
       </mesh>
     </>

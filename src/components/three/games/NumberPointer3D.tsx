@@ -53,7 +53,7 @@ export function NumberPointer3D({
       <group position={[0, 0, 0]}>
         <mesh position={[0, -0.22, 0]} receiveShadow castShadow>
           <cylinderGeometry args={[2.9, 3.1, 0.4, 64]} />
-          <meshStandardMaterial color="#10131b" metalness={0.75} roughness={0.25} />
+          <meshStandardMaterial color="#6b2d16" metalness={0.2} roughness={0.28} />
         </mesh>
         <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[2.76, 0.1, 18, 64]} />

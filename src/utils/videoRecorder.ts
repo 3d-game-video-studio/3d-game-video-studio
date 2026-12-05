@@ -237,17 +237,17 @@ export class StudioVideoRecorder {
     const H = this.dimensions.height
     const s = W / 1080 // scale factor relative to 1080x1920
 
-    // Studio warm espresso-gold backdrop
+    // Studio warm royal burgundy-amber backdrop
     const bg = ctx.createLinearGradient(0, 0, 0, H)
-    bg.addColorStop(0, '#0b0705')
-    bg.addColorStop(0.5, '#1b110b')
-    bg.addColorStop(1, '#0b0705')
+    bg.addColorStop(0, '#2c110a')
+    bg.addColorStop(0.5, '#471c10')
+    bg.addColorStop(1, '#240d07')
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, W, H)
 
     // Subtle radial warm amber glow
     const glow = ctx.createRadialGradient(W / 2, H * 0.48, 30 * s, W / 2, H * 0.48, W * 0.65)
-    glow.addColorStop(0, 'rgba(245, 158, 11, 0.2)')
+    glow.addColorStop(0, 'rgba(251, 191, 36, 0.28)')
     glow.addColorStop(1, 'rgba(0, 0, 0, 0)')
     ctx.fillStyle = glow
     ctx.fillRect(0, 0, W, H)
@@ -262,7 +262,7 @@ export class StudioVideoRecorder {
     roundRect(ctx, stageX, stageTop, stageW, stageH, 38 * s)
     ctx.clip()
 
-    ctx.fillStyle = '#0e0906'
+    ctx.fillStyle = '#efe6d8'
     ctx.fillRect(stageX, stageTop, stageW, stageH)
 
     if (webglCanvas && webglCanvas.width > 0 && webglCanvas.height > 0) {

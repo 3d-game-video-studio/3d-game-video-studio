@@ -59,21 +59,21 @@ export function ColorWheel3D({
       <group position={[0, -0.8, -0.25]}>
         <mesh position={[0, 0.15, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[1.35, 1.65, 0.3, 48]} />
-          <meshStandardMaterial color="#141822" metalness={0.7} roughness={0.26} />
+          <meshStandardMaterial color="#6b2d16" metalness={0.22} roughness={0.3} />
         </mesh>
         <mesh position={[0, 1.25, 0]} castShadow>
           <cylinderGeometry args={[0.18, 0.26, 2.2, 24]} />
-          <meshStandardMaterial color="#b98a1c" metalness={0.92} roughness={0.2} />
+          <meshStandardMaterial color="#d97706" metalness={0.88} roughness={0.2} />
         </mesh>
       </group>
 
       {/* Upright 3D Color Wheel */}
       <group position={[0, 1.22, 0]}>
         <group ref={wheelRef}>
-          {/* Heavy metallic backing */}
+          {/* Heavy mahogany & brass backing */}
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[2.12, 2.12, 0.22, 64]} />
-            <meshStandardMaterial color="#11141c" metalness={0.85} roughness={0.22} />
+            <meshStandardMaterial color="#78350f" metalness={0.35} roughness={0.26} />
           </mesh>
 
           {/* Outer gold bezel torus */}

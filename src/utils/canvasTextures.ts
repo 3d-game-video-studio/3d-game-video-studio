@@ -18,18 +18,17 @@ export function createWheelTexture(
 
   ctx.clearRect(0, 0, size, size)
 
-  // Outer metallic backing
+  // Outer polished gold rim backing
   ctx.beginPath()
   ctx.arc(cx, cy, radius + 22, 0, Math.PI * 2)
   const rimGrad = ctx.createRadialGradient(cx, cy, radius - 30, cx, cy, radius + 22)
-  rimGrad.addColorStop(0, '#4f3a0b')
-  rimGrad.addColorStop(0.5, '#f4d675')
-  rimGrad.addColorStop(1, '#7c580f')
+  rimGrad.addColorStop(0, '#92400e')
+  rimGrad.addColorStop(0.5, '#fde68a')
+  rimGrad.addColorStop(1, '#b45309')
   ctx.fillStyle = rimGrad
   ctx.fill()
 
   options.forEach((opt, i) => {
-    // Center slice i at angle = -PI/2 + i*arc (top 12 o'clock when rotation=0 is index 0)
     const startAngle = -Math.PI / 2 - arc / 2 + i * arc
     const endAngle = startAngle + arc
     const midAngle = startAngle + arc / 2
@@ -40,21 +39,22 @@ export function createWheelTexture(
     ctx.closePath()
 
     if (mode === 'roulette') {
-      ctx.fillStyle = i % 2 === 0 ? '#0d1016' : '#8b1628'
+      // Classic authentic roulette pockets: Crimson Red, Rich Obsidian & Emerald on #20
+      if (i === count - 1) ctx.fillStyle = '#059669'
+      else ctx.fillStyle = i % 2 === 0 ? '#c81e32' : '#1e293b'
     } else if (mode === 'lucky') {
-      const palette = ['#111827', '#9f1239', '#065f46', '#1e3a8a', '#78350f']
+      const palette = ['#dc2626', '#0284c7', '#059669', '#d97706', '#7c3aed']
       ctx.fillStyle = palette[i % palette.length]
     } else {
-      ctx.fillStyle = opt.colorHex ?? (i % 2 === 0 ? '#111827' : '#b45309')
+      ctx.fillStyle = opt.colorHex ?? (i % 2 === 0 ? '#b91c1c' : '#d97706')
     }
     ctx.fill()
 
-    // Gold wedge border
+    // Polished gold wedge divider
     ctx.lineWidth = 4
-    ctx.strokeStyle = '#d4af37'
+    ctx.strokeStyle = '#fde68a'
     ctx.stroke()
 
-    // Text label
     ctx.save()
     ctx.translate(cx, cy)
     ctx.rotate(midAngle + Math.PI / 2)
@@ -62,8 +62,11 @@ export function createWheelTexture(
     ctx.textBaseline = 'middle'
 
     const isLight =
-      opt.value === 'Pearl' || opt.value === 'Gold' || opt.colorHex === '#CBD5E1' || opt.colorHex === '#D4AF37'
-    ctx.fillStyle = mode === 'color' && isLight ? '#0b0d12' : '#f8fafc'
+      opt.value === 'Pearl' ||
+      opt.value === 'Gold' ||
+      opt.colorHex === '#CBD5E1' ||
+      opt.colorHex === '#D4AF37'
+    ctx.fillStyle = mode === 'color' && isLight ? '#1c1917' : '#ffffff'
 
     if (mode === 'roulette') {
       ctx.font = 'bold 40px "Plus Jakarta Sans", sans-serif'
@@ -81,13 +84,13 @@ export function createWheelTexture(
     ctx.restore()
   })
 
-  // Inner concentric gold ring
+  // Inner concentric warm mahogany & gold ring
   ctx.beginPath()
   ctx.arc(cx, cy, radius * 0.34, 0, Math.PI * 2)
-  ctx.fillStyle = '#0c0e14'
+  ctx.fillStyle = '#451a03'
   ctx.fill()
   ctx.lineWidth = 8
-  ctx.strokeStyle = '#d4af37'
+  ctx.strokeStyle = '#fde68a'
   ctx.stroke()
 
   const tex = new THREE.CanvasTexture(canvas)
@@ -108,43 +111,49 @@ export function createNumberBoardTexture(count = 12): THREE.CanvasTexture {
   const radius = size * 0.46
   const arc = (Math.PI * 2) / count
 
+  // Warm cream & ivory luxury board
   const bgGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, radius + 30)
-  bgGrad.addColorStop(0, '#181c26')
-  bgGrad.addColorStop(0.75, '#0b0d12')
-  bgGrad.addColorStop(1, '#060709')
+  bgGrad.addColorStop(0, '#fffdf7')
+  bgGrad.addColorStop(0.75, '#f5ebd6')
+  bgGrad.addColorStop(1, '#e6d5b8')
   ctx.fillStyle = bgGrad
   ctx.fillRect(0, 0, size, size)
 
-  // Outer gold rings
   ctx.beginPath()
   ctx.arc(cx, cy, radius, 0, Math.PI * 2)
-  ctx.lineWidth = 10
-  ctx.strokeStyle = '#d4af37'
+  ctx.lineWidth = 12
+  ctx.strokeStyle = '#b45309'
   ctx.stroke()
+
+  const medallionColors = ['#991b1b', '#065f46', '#1e40af', '#92400e']
 
   for (let i = 0; i < count; i++) {
     const angle = -Math.PI / 2 + i * arc
     const x = cx + Math.cos(angle) * (radius * 0.77)
     const y = cy + Math.sin(angle) * (radius * 0.77)
 
-    // Divider line
     ctx.beginPath()
-    ctx.moveTo(cx + Math.cos(angle + arc / 2) * (radius * 0.32), cy + Math.sin(angle + arc / 2) * (radius * 0.32))
-    ctx.lineTo(cx + Math.cos(angle + arc / 2) * radius, cy + Math.sin(angle + arc / 2) * radius)
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)'
+    ctx.moveTo(
+      cx + Math.cos(angle + arc / 2) * (radius * 0.32),
+      cy + Math.sin(angle + arc / 2) * (radius * 0.32),
+    )
+    ctx.lineTo(
+      cx + Math.cos(angle + arc / 2) * radius,
+      cy + Math.sin(angle + arc / 2) * radius,
+    )
+    ctx.strokeStyle = 'rgba(180, 83, 9, 0.35)'
     ctx.lineWidth = 3
     ctx.stroke()
 
-    // Medallion
     ctx.beginPath()
     ctx.arc(x, y, 56, 0, Math.PI * 2)
-    ctx.fillStyle = i % 2 === 0 ? '#161b26' : '#261d0b'
+    ctx.fillStyle = medallionColors[i % medallionColors.length]
     ctx.fill()
     ctx.lineWidth = 4
-    ctx.strokeStyle = '#d4af37'
+    ctx.strokeStyle = '#f59e0b'
     ctx.stroke()
 
-    ctx.fillStyle = '#f8fafc'
+    ctx.fillStyle = '#ffffff'
     ctx.font = 'bold 46px "Cinzel", serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -165,12 +174,16 @@ export function createDiceFaceTexture(pips: number): THREE.CanvasTexture {
   canvas.height = size
   const ctx = canvas.getContext('2d')!
 
-  // Dark obsidian face with gold border
-  ctx.fillStyle = '#11141c'
+  // Classic authentic ivory-cream die face
+  const faceGrad = ctx.createRadialGradient(size / 2, size / 2, 16, size / 2, size / 2, size * 0.72)
+  faceGrad.addColorStop(0, '#fffefb')
+  faceGrad.addColorStop(1, '#ede3ce')
+  ctx.fillStyle = faceGrad
   ctx.fillRect(0, 0, size, size)
-  ctx.strokeStyle = '#d4af37'
-  ctx.lineWidth = 14
-  ctx.strokeRect(10, 10, size - 20, size - 20)
+
+  ctx.strokeStyle = '#d6c4a3'
+  ctx.lineWidth = 10
+  ctx.strokeRect(6, 6, size - 12, size - 12)
 
   const coords: Record<number, Array<[number, number]>> = {
     1: [[0.5, 0.5]],
@@ -207,15 +220,22 @@ export function createDiceFaceTexture(pips: number): THREE.CanvasTexture {
   }
 
   const pts = coords[pips] ?? coords[1]
+  const pipRadius = pips === 1 ? 30 : 22
+
   pts.forEach(([nx, ny]) => {
     const cx = nx * size
     const cy = ny * size
-    const grad = ctx.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, 24)
-    grad.addColorStop(0, '#fff4c4')
-    grad.addColorStop(0.55, '#d4af37')
-    grad.addColorStop(1, '#856010')
+    const grad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, pipRadius)
+    if (pips === 1) {
+      // Classic red center pip
+      grad.addColorStop(0, '#ef4444')
+      grad.addColorStop(1, '#991b1b')
+    } else {
+      grad.addColorStop(0, '#292524')
+      grad.addColorStop(1, '#09090b')
+    }
     ctx.beginPath()
-    ctx.arc(cx, cy, 22, 0, Math.PI * 2)
+    ctx.arc(cx, cy, pipRadius, 0, Math.PI * 2)
     ctx.fillStyle = grad
     ctx.fill()
   })
@@ -236,12 +256,12 @@ export function createColorDiceFaceTexture(label: string, colorHex: string): THR
   ctx.fillStyle = colorHex
   ctx.fillRect(0, 0, size, size)
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)'
-  ctx.lineWidth = 12
-  ctx.strokeRect(12, 12, size - 24, size - 24)
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)'
+  ctx.lineWidth = 14
+  ctx.strokeRect(10, 10, size - 20, size - 20)
 
   const isLight = label === 'Pearl' || label === 'Gold'
-  ctx.fillStyle = isLight ? '#0b0d12' : '#ffffff'
+  ctx.fillStyle = isLight ? '#1c1917' : '#ffffff'
   ctx.font = 'bold 38px "Cinzel", serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -264,17 +284,16 @@ export function createLotteryBallTexture(num: number, baseColor: string): THREE.
   ctx.fillStyle = baseColor
   ctx.fillRect(0, 0, w, h)
 
-  // White band + circle
   ctx.beginPath()
-  ctx.arc(w / 2, h / 2, 34, 0, Math.PI * 2)
-  ctx.fillStyle = '#f8fafc'
+  ctx.arc(w / 2, h / 2, 36, 0, Math.PI * 2)
+  ctx.fillStyle = '#ffffff'
   ctx.fill()
   ctx.lineWidth = 4
-  ctx.strokeStyle = '#d4af37'
+  ctx.strokeStyle = '#f59e0b'
   ctx.stroke()
 
-  ctx.fillStyle = '#090b10'
-  ctx.font = 'bold 34px "Plus Jakarta Sans", sans-serif'
+  ctx.fillStyle = '#111827'
+  ctx.font = 'bold 36px "Plus Jakarta Sans", sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(String(num), w / 2, h / 2 + 2)

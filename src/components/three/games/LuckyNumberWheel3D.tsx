@@ -56,12 +56,12 @@ export function LuckyNumberWheel3D({
       <group position={[0, -0.8, -0.25]}>
         <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
           <boxGeometry args={[2.9, 0.28, 1.3]} />
-          <meshStandardMaterial color="#121620" metalness={0.75} roughness={0.25} />
+          <meshStandardMaterial color="#6b2d16" metalness={0.2} roughness={0.3} />
         </mesh>
         {[-1.15, 1.15].map((x, idx) => (
           <mesh key={idx} position={[x, 1.2, 0]} castShadow>
             <cylinderGeometry args={[0.1, 0.13, 2.25, 20]} />
-            <meshStandardMaterial color="#c89a24" metalness={0.94} roughness={0.18} />
+            <meshStandardMaterial color="#e5a922" metalness={0.9} roughness={0.18} />
           </mesh>
         ))}
       </group>
@@ -71,7 +71,7 @@ export function LuckyNumberWheel3D({
         <group ref={wheelRef}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[2.1, 2.1, 0.2, 64]} />
-            <meshStandardMaterial color="#18120c" metalness={0.6} roughness={0.28} />
+            <meshStandardMaterial color="#78350f" metalness={0.32} roughness={0.28} />
           </mesh>
           <mesh position={[0, 0, 0.08]}>
             <torusGeometry args={[2.04, 0.09, 18, 64]} />

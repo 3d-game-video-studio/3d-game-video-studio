@@ -130,15 +130,19 @@ export function DiceStage3D({
     <>
       <StudioLighting phase={phase} progress={progress} baseCameraPos={[0, 4.4, 5.2]} lookAtPos={[0, 0.2, 0]} />
 
-      {/* Luxury octagonal dice tray */}
+      {/* Classic Emerald Baize & Mahogany Octagonal Dice Tray */}
       <group position={[0, -0.55, 0]}>
         <mesh receiveShadow>
           <cylinderGeometry args={[3.15, 3.35, 0.28, 8]} />
-          <meshStandardMaterial color="#0d131c" metalness={0.3} roughness={0.68} />
+          <meshStandardMaterial color="#0f6b47" metalness={0.08} roughness={0.78} />
         </mesh>
         <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, Math.PI / 8]}>
-          <torusGeometry args={[3.05, 0.14, 16, 8]} />
-          <meshStandardMaterial color={trimColor} metalness={0.93} roughness={0.18} />
+          <torusGeometry args={[3.05, 0.17, 16, 8]} />
+          <meshStandardMaterial color="#6b2d16" metalness={0.18} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, Math.PI / 8]}>
+          <torusGeometry args={[2.92, 0.045, 12, 8]} />
+          <meshStandardMaterial color={trimColor} metalness={0.9} roughness={0.2} />
         </mesh>
       </group>
 

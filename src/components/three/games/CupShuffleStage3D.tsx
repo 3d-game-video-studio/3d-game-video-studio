@@ -175,30 +175,36 @@ export function CupShuffleStage3D({
     <>
       <StudioLighting phase={phase} progress={progress} baseCameraPos={[0, 3.3, 6.2]} lookAtPos={[0, 0.35, 0]} />
 
-      {/* Luxury dark velvet casino table surface */}
-      <mesh position={[0, -0.45, 0]} receiveShadow>
-        <boxGeometry args={[cupCount === 3 ? 6.2 : 6.8, 0.36, 3.6]} />
-        <meshStandardMaterial color="#11161f" metalness={0.25} roughness={0.62} />
+      {/* Classic Emerald Green Casino Baize Table with Mahogany Wood Rail */}
+      <mesh position={[0, -0.5, 0]} receiveShadow>
+        <boxGeometry args={[cupCount === 3 ? 6.5 : 7.1, 0.32, 3.9]} />
+        <meshStandardMaterial color="#5c2814" metalness={0.14} roughness={0.34} />
       </mesh>
-      <mesh position={[0, -0.27, 0]} receiveShadow>
-        <boxGeometry args={[cupCount === 3 ? 6.32 : 6.92, 0.04, 3.72]} />
-        <meshStandardMaterial color="#b4881b" metalness={0.92} roughness={0.22} />
+      <mesh position={[0, -0.32, 0]} receiveShadow>
+        <boxGeometry args={[cupCount === 3 ? 6.05 : 6.65, 0.14, 3.45]} />
+        <meshStandardMaterial color="#0f6b47" metalness={0.05} roughness={0.82} />
+      </mesh>
+      <mesh position={[0, -0.24, 0]} receiveShadow>
+        <boxGeometry args={[cupCount === 3 ? 6.18 : 6.78, 0.04, 3.58]} />
+        <meshStandardMaterial color="#d97706" metalness={0.88} roughness={0.22} />
       </mesh>
 
-      {/* Glowing golden ball */}
+      {/* Bright Ruby-Gold Ball */}
       <mesh ref={ballRef} position={[slotXs[plan.startBallSlot], -0.15, 0]} castShadow>
-        <sphereGeometry args={[0.2, 32, 32]} />
+        <sphereGeometry args={[0.21, 32, 32]} />
         <meshStandardMaterial
-          color="#ffe066"
-          metalness={0.9}
-          roughness={0.14}
-          emissive="#d4af37"
-          emissiveIntensity={0.45}
+          color="#ef4444"
+          metalness={0.25}
+          roughness={0.12}
+          emissive="#b91c1c"
+          emissiveIntensity={0.2}
         />
       </mesh>
 
-      {/* 3 or 4 3D Metallic Cups */}
-      {Array.from({ length: cupCount }, (_, cid) => (
+      {/* 3 or 4 Vibrant Glossy 3D Cups */}
+      {Array.from({ length: cupCount }, (_, cid) => {
+        const cupColors = ['#c81e32', '#1d4ed8', '#d97706', '#047857']
+        return (
         <group
           key={cid}
           ref={(el) => {
@@ -206,31 +212,32 @@ export function CupShuffleStage3D({
           }}
           position={[slotXs[cid], 0, 0]}
         >
-          {/* Cup body (hollow-look tapered cylinder) */}
+          {/* Cup body */}
           <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[0.36, 0.52, 1.15, 40]} />
             <meshStandardMaterial
-              color={cid % 2 === 0 ? '#9f1239' : '#181c28'}
-              metalness={0.78}
-              roughness={0.22}
+              color={cupColors[cid % cupColors.length]}
+              metalness={0.42}
+              roughness={0.18}
             />
           </mesh>
           {/* Top gold cap & ring */}
           <mesh position={[0, 0.92, 0]} castShadow>
             <cylinderGeometry args={[0.37, 0.37, 0.08, 36]} />
-            <meshStandardMaterial color="#d4af37" metalness={0.95} roughness={0.16} />
+            <meshStandardMaterial color="#f59e0b" metalness={0.92} roughness={0.16} />
           </mesh>
           <mesh position={[0, 0.99, 0]} castShadow>
             <sphereGeometry args={[0.1, 20, 20]} />
-            <meshStandardMaterial color="#f6dc88" metalness={0.95} roughness={0.14} />
+            <meshStandardMaterial color="#fde68a" metalness={0.92} roughness={0.14} />
           </mesh>
           {/* Bottom rim gold ring */}
           <mesh position={[0, -0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.51, 0.032, 14, 36]} />
-            <meshStandardMaterial color="#e5be53" metalness={0.94} roughness={0.18} />
+            <meshStandardMaterial color="#fbbf24" metalness={0.92} roughness={0.18} />
           </mesh>
         </group>
-      ))}
+        )
+      })}
     </>
   )
 }
