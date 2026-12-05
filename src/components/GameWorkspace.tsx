@@ -369,10 +369,16 @@ export function GameWorkspace({
             </span>
           </div>
 
-          {/* WebGL 3D Viewport (Seamless Dark Plum-Charcoal Studio) */}
-          <div className="relative h-[370px] w-full overflow-hidden rounded-2xl border border-amber-300/70 bg-[#180f14] shadow-md sm:h-[460px] xl:h-[520px]">
+          {/* WebGL 3D Viewport (Unique Non-Black Color Per Game + Top-Right Logo) */}
+          <div
+            className="relative h-[370px] w-full overflow-hidden rounded-2xl border border-amber-300/70 shadow-md sm:h-[460px] xl:h-[520px]"
+            style={{
+              background: `radial-gradient(circle, ${game.stageBgCenter}, ${game.stageBgEdge})`,
+            }}
+          >
             <GameSceneCanvas
               gameId={game.id}
+              stageBgCenter={game.stageBgCenter}
               targetResult={selectedResult}
               progress={progress}
               phase={phase}
@@ -384,6 +390,15 @@ export function GameWorkspace({
               onWheelTick={handleWheelTick}
               onCue={handleCue}
             />
+
+            {/* Top-Right Corner YOUTH GAMES Logo on Every Game */}
+            <div className="pointer-events-none absolute top-3 right-3 z-20">
+              <img
+                src={settings.logoDataUrl || './youth-games-logo.jpg'}
+                alt="Youth Games Logo"
+                className="h-14 w-14 rounded-full border-2 border-amber-300 object-cover shadow-[0_6px_20px_rgba(0,0,0,0.4)] sm:h-16 sm:w-16"
+              />
+            </div>
 
             {phase === 'intro' && (
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">

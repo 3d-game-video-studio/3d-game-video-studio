@@ -63,6 +63,8 @@ export interface GameDefinition {
   categoryLabel: string
   description: string
   accentColor: string
+  stageBgCenter: string
+  stageBgEdge: string
   options: ResultOption[]
   defaultResult: string
   sfxProfile: 'wheel' | 'cup' | 'dice' | 'lottery'

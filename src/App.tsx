@@ -28,6 +28,7 @@ function loadInitialSettings(): StudioSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      logoDataUrl: parsed.logoDataUrl || DEFAULT_SETTINGS.logoDataUrl,
     }
   } catch {
     return DEFAULT_SETTINGS

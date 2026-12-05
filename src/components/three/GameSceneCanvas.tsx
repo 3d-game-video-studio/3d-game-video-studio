@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber'
 import { Component, Suspense, type ReactNode } from 'react'
 import type { GameId, TimelinePhase } from '../../types/studio'
 import { BallLotteryMachine3D } from './games/BallLotteryMachine3D'
+import { StageBgContext } from './stageContext'
 import { ColorDice3D } from './games/ColorDice3D'
 import { ColorWheel3D } from './games/ColorWheel3D'
 import {
@@ -48,6 +49,7 @@ class WebGLErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundar
 
 interface GameSceneCanvasProps {
   gameId: GameId
+  stageBgCenter: string
   targetResult: string
   progress: number
   phase: TimelinePhase
@@ -60,6 +62,7 @@ interface GameSceneCanvasProps {
 
 export function GameSceneCanvas({
   gameId,
+  stageBgCenter,
   targetResult,
   progress,
   phase,
@@ -116,7 +119,10 @@ export function GameSceneCanvas({
 
   return (
     <WebGLErrorBoundary>
-      <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#180f14]">
+      <div
+        className="relative h-full w-full overflow-hidden rounded-2xl"
+        style={{ backgroundColor: stageBgCenter }}
+      >
         <Canvas
           shadows
           dpr={[1, 2]}
@@ -130,7 +136,11 @@ export function GameSceneCanvas({
             onCanvasReady(gl.domElement)
           }}
         >
-          <Suspense fallback={null}>{renderGameScene()}</Suspense>
+          <Suspense fallback={null}>
+            <StageBgContext.Provider value={stageBgCenter}>
+              {renderGameScene()}
+            </StageBgContext.Provider>
+          </Suspense>
         </Canvas>
       </div>
     </WebGLErrorBoundary>

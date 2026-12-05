@@ -257,28 +257,19 @@ export class StudioVideoRecorder {
     const H = this.dimensions.height
     const s = W / 1080 // scale factor relative to 1080x1920
 
-    // Seamless dark plum-charcoal radial spotlight backdrop (matches viral 9:16 reference)
-    const bg = ctx.createRadialGradient(W / 2, H * 0.46, 60 * s, W / 2, H * 0.48, H * 0.68)
-    bg.addColorStop(0, '#271720')
-    bg.addColorStop(0.55, '#180f14')
-    bg.addColorStop(1, '#0b0709')
+    // Seamless vibrant non-black radial backdrop unique to each game
+    const centerHex = state.game.stageBgCenter || '#0f6b47'
+    const edgeHex = state.game.stageBgEdge || '#064e3b'
+    const bg = ctx.createRadialGradient(W / 2, H * 0.45, 80 * s, W / 2, H * 0.48, H * 0.68)
+    bg.addColorStop(0, centerHex)
+    bg.addColorStop(0.55, centerHex)
+    bg.addColorStop(1, edgeHex)
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, W, H)
 
-    // Top Logo Slot (replaces top studio pill, title, and subtitle)
-    const logoImg = this.getLogoImage(state.settings.logoDataUrl)
-    if (logoImg) {
-      const maxW = 540 * s
-      const maxH = 190 * s
-      const ratio = Math.min(maxW / logoImg.naturalWidth, maxH / logoImg.naturalHeight)
-      const lw = logoImg.naturalWidth * ratio
-      const lh = logoImg.naturalHeight * ratio
-      ctx.drawImage(logoImg, (W - lw) / 2, 155 * s - lh / 2, lw, lh)
-    }
-
     // Draw 3D WebGL scene seamlessly into the center (no rectangular box border!)
-    const stageTop = 250 * s
-    const stageH = 1140 * s
+    const stageTop = 230 * s
+    const stageH = 1160 * s
     const stageX = 0
     const stageW = W
 
@@ -312,20 +303,45 @@ export class StudioVideoRecorder {
       }
     }
 
-    // Smooth top/bottom edge feathering so the WebGL frame melts seamlessly into the dark 9:16 studio
-    const topFade = ctx.createLinearGradient(0, stageTop, 0, stageTop + 90 * s)
-    topFade.addColorStop(0, '#180f14')
-    topFade.addColorStop(1, 'rgba(24, 15, 20, 0)')
+    // Smooth edge feathering into the game's unique stageBgCenter color
+    const topFade = ctx.createLinearGradient(0, stageTop, 0, stageTop + 80 * s)
+    topFade.addColorStop(0, centerHex)
+    topFade.addColorStop(1, hexToRgba(centerHex, 0))
     ctx.fillStyle = topFade
-    ctx.fillRect(stageX, stageTop, stageW, 90 * s)
+    ctx.fillRect(stageX, stageTop, stageW, 80 * s)
 
-    const botFade = ctx.createLinearGradient(0, stageTop + stageH - 90 * s, 0, stageTop + stageH)
-    botFade.addColorStop(0, 'rgba(24, 15, 20, 0)')
-    botFade.addColorStop(1, '#150d12')
+    const botFade = ctx.createLinearGradient(0, stageTop + stageH - 80 * s, 0, stageTop + stageH)
+    botFade.addColorStop(0, hexToRgba(centerHex, 0))
+    botFade.addColorStop(1, centerHex)
     ctx.fillStyle = botFade
-    ctx.fillRect(stageX, stageTop + stageH - 90 * s, stageW, 90 * s)
+    ctx.fillRect(stageX, stageTop + stageH - 80 * s, stageW, 80 * s)
 
     ctx.restore()
+
+    // Top-Right Circular YOUTH GAMES Logo (cropped cleanly into a circle with gold ring)
+    const logoImg = this.getLogoImage(state.settings.logoDataUrl || './youth-games-logo.jpg')
+    if (logoImg) {
+      const lr = 82 * s
+      const lcx = W - 122 * s
+      const lcy = 122 * s
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(lcx, lcy, lr, 0, Math.PI * 2)
+      ctx.clip()
+      const minSide = Math.min(logoImg.naturalWidth, logoImg.naturalHeight)
+      const sx = (logoImg.naturalWidth - minSide) / 2
+      const sy = (logoImg.naturalHeight - minSide) / 2
+      ctx.drawImage(logoImg, sx, sy, minSide, minSide, lcx - lr, lcy - lr, lr * 2, lr * 2)
+      ctx.restore()
+
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(lcx, lcy, lr + 2 * s, 0, Math.PI * 2)
+      ctx.lineWidth = 4 * s
+      ctx.strokeStyle = '#fbbf24'
+      ctx.stroke()
+      ctx.restore()
+    }
 
     // Phase-specific Overlays inside the middle game box
     if (state.phase === 'intro') {
@@ -403,9 +419,9 @@ export class StudioVideoRecorder {
     const capW = W - 96 * s
     const capH = 425 * s
 
-    ctx.fillStyle = 'rgba(20, 10, 6, 0.88)'
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)'
     roundRectFill(ctx, capX, capY, capW, capH, 32 * s)
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)'
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.7)'
     ctx.lineWidth = 3 * s
     roundRectStroke(ctx, capX, capY, capW, capH, 32 * s)
 
@@ -448,6 +464,15 @@ export class StudioVideoRecorder {
       )
     }
   }
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '')
+  if (clean.length !== 6) return `rgba(15, 107, 71, ${alpha})`
+  const r = parseInt(clean.slice(0, 2), 16)
+  const g = parseInt(clean.slice(2, 4), 16)
+  const b = parseInt(clean.slice(4, 6), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 function truncateText(text: string, max: number): string {

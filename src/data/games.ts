@@ -59,6 +59,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Precision 20-pocket metallic gold & obsidian roulette wheel with orbiting ball drop and exact target lock.',
     accentColor: '#D4AF37',
+    stageBgCenter: '#0f6b47',
+    stageBgEdge: '#064e3b',
     options: rangeOptions(20),
     defaultResult: '7',
     sfxProfile: 'wheel',
@@ -73,6 +75,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Grand bevelled 8-color studio prize wheel with gleaming rim pegs, realistic inertia, and fixed gold pointer.',
     accentColor: '#E11D48',
+    stageBgCenter: '#1e40af',
+    stageBgEdge: '#172554',
     options: COLOR_WHEEL_OPTIONS,
     defaultResult: 'Gold',
     sfxProfile: 'wheel',
@@ -87,6 +91,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Fast head-to-head 2-cup duel: shuffle completes, numbers 1–2 appear on the cups, then the target cup lifts.',
     accentColor: '#EF4444',
+    stageBgCenter: '#b45309',
+    stageBgEdge: '#78350f',
     options: cupOptions(2),
     defaultResult: 'Cup 1',
     sfxProfile: 'cup',
@@ -101,6 +107,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Three gilded casino cups perform smooth 3D orbital shuffles, display numbers 1–3, then lift to reveal the ball.',
     accentColor: '#F59E0B',
+    stageBgCenter: '#0f766e',
+    stageBgEdge: '#134e4a',
     options: cupOptions(3),
     defaultResult: 'Cup 2',
     sfxProfile: 'cup',
@@ -115,6 +123,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'High-intensity 4-cup crossover shuffle followed by numbered cup reveal (Cup 1–4).',
     accentColor: '#10B981',
+    stageBgCenter: '#6d28d9',
+    stageBgEdge: '#4c1d95',
     options: cupOptions(4),
     defaultResult: 'Cup 3',
     sfxProfile: 'cup',
@@ -129,6 +139,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Two-row 6-cup arena with 2D orbital swaps, numbered badges 1–6 after shuffle, and final cup lift.',
     accentColor: '#3B82F6',
+    stageBgCenter: '#0369a1',
+    stageBgEdge: '#0c4a6e',
     options: cupOptions(6),
     defaultResult: 'Cup 4',
     sfxProfile: 'cup',
@@ -143,6 +155,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Eight glossy casino cups shuffling across two rows before numbers 1–8 appear and the chosen cup lifts.',
     accentColor: '#8B5CF6',
+    stageBgCenter: '#7e22ce',
+    stageBgEdge: '#581c87',
     options: cupOptions(8),
     defaultResult: 'Cup 5',
     sfxProfile: 'cup',
@@ -157,6 +171,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Ten-cup master challenge in a 2×5 emerald felt arena with numbered reveal (1–10) after shuffling.',
     accentColor: '#EC4899',
+    stageBgCenter: '#047857',
+    stageBgEdge: '#065f46',
     options: cupOptions(10),
     defaultResult: 'Cup 7',
     sfxProfile: 'cup',
@@ -171,6 +187,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Grand 15-cup 3×5 mega grid shuffle — numbers 1–15 appear on every cup once stopped, then the winning cup lifts.',
     accentColor: '#D97706',
+    stageBgCenter: '#9d174d',
+    stageBgEdge: '#500724',
     options: cupOptions(15),
     defaultResult: 'Cup 9',
     sfxProfile: 'cup',
@@ -185,6 +203,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Weighted metallic-pip luxury die tumbling across a dark velvet arena with multi-axis spin and exact face lock.',
     accentColor: '#F8FAFC',
+    stageBgCenter: '#15803d',
+    stageBgEdge: '#14532d',
     options: rangeOptions(6, 'Face '),
     defaultResult: '6',
     sfxProfile: 'dice',
@@ -199,6 +219,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Vertical 10-number golden spoke wheel with spring-loaded pointer ticks and suspense slow-motion crawl.',
     accentColor: '#FBBF24',
+    stageBgCenter: '#c2410c',
+    stageBgEdge: '#7c2d12',
     options: rangeOptions(10),
     defaultResult: '8',
     sfxProfile: 'wheel',
@@ -213,6 +235,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Transparent glass blower chamber swirling 15 numbered spheres before extracting the target ball onto the pedestal.',
     accentColor: '#38BDF8',
+    stageBgCenter: '#0284c7',
+    stageBgEdge: '#075985',
     options: rangeOptions(15, 'Ball '),
     defaultResult: '9',
     sfxProfile: 'lottery',
@@ -227,6 +251,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Sculpted metallic arrow rotating above an illuminated 1–12 luxury dial board with crisp angular deceleration.',
     accentColor: '#A855F7',
+    stageBgCenter: '#4338ca',
+    stageBgEdge: '#312e81',
     options: rangeOptions(12),
     defaultResult: '5',
     sfxProfile: 'wheel',
@@ -241,6 +267,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Jewel-toned 6-color beveled 3D die tumbling under studio spotlights before landing cleanly on the chosen color.',
     accentColor: '#EC4899',
+    stageBgCenter: '#be123c',
+    stageBgEdge: '#881337',
     options: COLOR_DICE_OPTIONS,
     defaultResult: 'Emerald',
     sfxProfile: 'dice',
@@ -255,6 +283,8 @@ export const GAMES: GameDefinition[] = [
     description:
       'Eight signature entertainment emblems arranged on a dramatic rotating obsidian-and-gold wheel with theatrical reveal.',
     accentColor: '#D4AF37',
+    stageBgCenter: '#0e7490',
+    stageBgEdge: '#164e63',
     options: MYSTERY_WHEEL_OPTIONS,
     defaultResult: 'GOLD 7',
     sfxProfile: 'wheel',
@@ -277,7 +307,7 @@ export const DEFAULT_SETTINGS: StudioSettings = {
     'Want to play games like this & win gifts? Join our Telegram Channel in Bio!',
   videoBottomCaption:
     'Comment your guess below! Join our Telegram Channel in Bio for Sunday LIVE Gift Games!',
-  logoDataUrl: '',
+  logoDataUrl: './youth-games-logo.jpg',
   disclaimerText:
     'This game is created purely for entertainment purposes only. No gifts, prizes, or monetary rewards are offered through these daily games.',
   endingHeadline: 'WHAT WAS YOUR GUESS?',
