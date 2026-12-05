@@ -377,7 +377,15 @@ export function GameWorkspace({
             }}
           >
             {/* Full-height WebGL 3D Canvas */}
-            <div className="absolute inset-x-0 top-32 bottom-24">
+            <div
+              className="absolute inset-x-0 top-32 bottom-24"
+              style={{
+                WebkitMaskImage:
+                  'linear-gradient(to bottom, transparent 0%, black 14%, black 88%, transparent 100%)',
+                maskImage:
+                  'linear-gradient(to bottom, transparent 0%, black 14%, black 88%, transparent 100%)',
+              }}
+            >
               <GameSceneCanvas
                 gameId={game.id}
                 stageBgCenter={game.stageBgCenter}
