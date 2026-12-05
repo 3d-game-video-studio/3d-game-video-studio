@@ -4,8 +4,6 @@ import {
   Clapperboard,
   Film,
   Lock,
-  Mic,
-  MicOff,
   Music,
   Play,
   Radio,
@@ -25,7 +23,6 @@ import type {
   RecordedVideoAsset,
   StudioSettings,
   TimelinePhase,
-  VoiceLanguage,
 } from '../types/studio'
 import { audioEngine } from '../utils/audioEngine'
 import { shareClipDirectlyToApp } from '../utils/shareVideo'
@@ -95,10 +92,9 @@ export function GameWorkspace({
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const rafRef = useRef<number | null>(null)
   const startTimeRef = useRef<number>(0)
-  const spokePhasesRef = useRef<Set<TimelinePhase>>(new Set())
   const lastSuspensePulseRef = useRef<number>(0)
   const lastCountdownStepRef = useRef<number>(-1)
-  const midPromoSpokenRef = useRef<boolean>(false)
+  const revealPlayedRef = useRef<boolean>(false)
   const frameStateRef = useRef<RecorderFrameState>({
     game,
     resultLabel: game.defaultResult,
@@ -141,50 +137,24 @@ export function GameWorkspace({
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
       studioVideoRecorder.abort()
+      audioEngine.stopSpinSound()
       audioEngine.stopMusic()
-      audioEngine.stopSpeech()
     }
   }, [])
 
-  const triggerPhaseAudio = useCallback(
-    (nextPhase: TimelinePhase, prevPhase: TimelinePhase) => {
-      if (nextPhase === prevPhase) return
+  const triggerPhaseAudio = useCallback((nextPhase: TimelinePhase, prevPhase: TimelinePhase) => {
+    if (nextPhase === prevPhase) return
 
-      if (nextPhase === 'intro' && !spokePhasesRef.current.has('intro')) {
-        spokePhasesRef.current.add('intro')
-        const line = settings.scripts.intro[settings.language]
-          .replace('{game}', game.title)
-          .replace('{result}', selectedOption.label)
-        audioEngine.speak(line, settings)
-      }
+    if (nextPhase === 'action') {
+      audioEngine.startSpinSound()
+    }
 
-      if (nextPhase === 'setup' && !spokePhasesRef.current.has('setup')) {
-        spokePhasesRef.current.add('setup')
-        const line = settings.scripts.countdown[settings.language]
-          .replace('{game}', game.title)
-          .replace('{result}', selectedOption.label)
-        audioEngine.speak(line, settings)
-      }
-
-      if (nextPhase === 'suspense' && !spokePhasesRef.current.has('suspense')) {
-        spokePhasesRef.current.add('suspense')
-        const line = settings.scripts.suspense[settings.language]
-          .replace('{game}', game.title)
-          .replace('{result}', selectedOption.label)
-        audioEngine.speak(line, settings)
-      }
-
-      if (nextPhase === 'reveal' && !spokePhasesRef.current.has('reveal')) {
-        spokePhasesRef.current.add('reveal')
-        audioEngine.playRevealFanfare()
-        const line = settings.scripts.reveal[settings.language]
-          .replace('{game}', game.title)
-          .replace('{result}', selectedOption.label)
-        audioEngine.speak(line, settings)
-      }
-    },
-    [game.title, selectedOption.label, settings],
-  )
+    if (nextPhase === 'reveal' && !revealPlayedRef.current) {
+      revealPlayedRef.current = true
+      audioEngine.stopSpinSound()
+      audioEngine.playRevealFanfare()
+    }
+  }, [])
 
   const handleReset = useCallback(() => {
     if (rafRef.current !== null) {
@@ -192,8 +162,8 @@ export function GameWorkspace({
       rafRef.current = null
     }
     studioVideoRecorder.abort()
+    audioEngine.stopSpinSound()
     audioEngine.stopMusic()
-    audioEngine.stopSpeech()
     setIsPlaying(false)
     setIsRecording(false)
     setIsLocked(false)
@@ -211,10 +181,9 @@ export function GameWorkspace({
     setRecordError('')
     setShareFeedback('')
     setShowInlinePreview(false)
-    spokePhasesRef.current = new Set()
     lastSuspensePulseRef.current = 0
     lastCountdownStepRef.current = -1
-    midPromoSpokenRef.current = false
+    revealPlayedRef.current = false
     const nextSeed = (Date.now() % 100000) + Math.floor(Math.random() * 500)
     setRoundSeed(nextSeed)
 
@@ -293,13 +262,14 @@ export function GameWorkspace({
         }
       }
 
-      // Mid-video Telegram Gift Promo voice-over while game is running (~34% mark)
-      if (nextPhase === 'action' && p >= 0.34 && !midPromoSpokenRef.current) {
-        midPromoSpokenRef.current = true
-        const promoLine = settings.scripts.midPromo[settings.language]
-          .replace('{game}', game.title)
-          .replace('{result}', selectedOption.label)
-        audioEngine.speak(promoLine, settings)
+      // Continuous spinning rotor sound modulated by current phase speed
+      if (nextPhase === 'action') {
+        const u = (p - 0.2) / 0.4
+        const ramp = u < 0.15 ? 0.4 + (u / 0.15) * 0.6 : 1 - u * 0.12
+        audioEngine.updateSpinSound(ramp)
+      } else if (nextPhase === 'suspense') {
+        const v = (p - 0.6) / 0.2
+        audioEngine.updateSpinSound(Math.max(0.05, 0.85 * (1 - v)))
       }
 
       if (nextPhase === 'suspense' && now - lastSuspensePulseRef.current > 850) {
@@ -313,6 +283,7 @@ export function GameWorkspace({
         rafRef.current = null
         setIsPlaying(false)
         setIsLocked(false)
+        audioEngine.stopSpinSound()
         audioEngine.stopMusic()
         if (recordVideo) {
           studioVideoRecorder.stop()
@@ -440,7 +411,7 @@ export function GameWorkspace({
                     CHOOSE ONE NUMBER OR COLOR!
                   </p>
                   <p className="mt-0.5 text-xs text-amber-100">
-                    {settings.scripts.intro[settings.language].replace('{game}', game.title)}
+                    Lock in your guess before the 3-2-1 countdown starts!
                   </p>
                 </div>
               </div>
@@ -463,7 +434,7 @@ export function GameWorkspace({
                     Telegram Gift Channel In Bio
                   </p>
                   <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">
-                    {settings.scripts.midPromo[settings.language]}
+                    {settings.midPromoBannerText}
                   </p>
                 </div>
               </div>
@@ -726,43 +697,30 @@ export function GameWorkspace({
             )}
           </section>
 
-          {/* Audio, Voice & Speed Controls */}
+          {/* Sound & Speed Controls */}
           <section className="glass-panel space-y-3 rounded-3xl p-5">
             <h3 className="text-xs font-bold tracking-wider text-amber-800 uppercase">
-              Audio, Voice &amp; Speed Controls
+              Spin Sound, Music &amp; Speed Controls
             </h3>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ sfxEnabled: !settings.sfxEnabled })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold transition ${
+                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition ${
                   settings.sfxEnabled
                     ? 'border-amber-400 bg-amber-100 text-amber-900'
                     : 'border-stone-200 bg-stone-50 text-stone-500'
                 }`}
               >
                 {settings.sfxEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                Sound {settings.sfxEnabled ? 'ON' : 'OFF'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onUpdateSettings({ voiceEnabled: !settings.voiceEnabled })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold transition ${
-                  settings.voiceEnabled
-                    ? 'border-amber-400 bg-amber-100 text-amber-900'
-                    : 'border-stone-200 bg-stone-50 text-stone-500'
-                }`}
-              >
-                {settings.voiceEnabled ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
-                Voice {settings.voiceEnabled ? 'ON' : 'OFF'}
+                Spin &amp; SFX {settings.sfxEnabled ? 'ON' : 'OFF'}
               </button>
 
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ musicEnabled: !settings.musicEnabled })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold transition ${
+                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold transition ${
                   settings.musicEnabled
                     ? 'border-amber-400 bg-amber-100 text-amber-900'
                     : 'border-stone-200 bg-stone-50 text-stone-500'
@@ -773,40 +731,22 @@ export function GameWorkspace({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold text-stone-600 uppercase">
-                  Voice Language
-                </label>
-                <select
-                  value={settings.language}
-                  onChange={(e) =>
-                    onUpdateSettings({ language: e.target.value as VoiceLanguage })
-                  }
-                  className="w-full rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-2 text-xs text-stone-900 outline-none"
-                >
-                  <option value="en">English</option>
-                  <option value="hi">Hindi (हिन्दी)</option>
-                  <option value="mr">Marathi (मराठी)</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-[10px] font-semibold text-stone-600 uppercase">
-                  Preview Speed ({settings.animationSpeed.toFixed(1)}×)
-                </label>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={3}
-                  step={0.25}
-                  disabled={isPlaying}
-                  value={settings.animationSpeed}
-                  onChange={(e) =>
-                    onUpdateSettings({ animationSpeed: Number(e.target.value) })
-                  }
-                  className="mt-2 w-full accent-amber-600 disabled:opacity-50"
-                />
-              </div>
+            <div>
+              <label className="mb-1 block text-[10px] font-semibold text-stone-600 uppercase">
+                Preview Speed ({settings.animationSpeed.toFixed(1)}×)
+              </label>
+              <input
+                type="range"
+                min={0.5}
+                max={3}
+                step={0.25}
+                disabled={isPlaying}
+                value={settings.animationSpeed}
+                onChange={(e) =>
+                  onUpdateSettings({ animationSpeed: Number(e.target.value) })
+                }
+                className="w-full accent-amber-600 disabled:opacity-50"
+              />
             </div>
           </section>
         </div>

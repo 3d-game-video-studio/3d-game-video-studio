@@ -1,8 +1,7 @@
-import { Check, RotateCcw, Shield, Trash2, Volume2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, RotateCcw, Shield, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { DEFAULT_SETTINGS } from '../data/games'
-import type { StudioSettings, VoiceLanguage } from '../types/studio'
-import { audioEngine } from '../utils/audioEngine'
+import type { StudioSettings } from '../types/studio'
 
 interface SettingsViewProps {
   settings: StudioSettings
@@ -17,44 +16,7 @@ export function SettingsView({
   onResetDefaults,
   onClearTempData,
 }: SettingsViewProps) {
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [savedNotice, setSavedNotice] = useState(false)
-
-  useEffect(() => {
-    const loadVoices = () => setVoices(audioEngine.getAvailableVoices())
-    loadVoices()
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = loadVoices
-    }
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = null
-      }
-    }
-  }, [])
-
-  const updateScript = (
-    phaseKey: 'intro' | 'countdown' | 'midPromo' | 'suspense' | 'reveal',
-    lang: VoiceLanguage,
-    value: string,
-  ) => {
-    onUpdateSettings({
-      scripts: {
-        ...settings.scripts,
-        [phaseKey]: {
-          ...settings.scripts[phaseKey],
-          [lang]: value,
-        },
-      },
-    })
-  }
-
-  const testVoice = () => {
-    const sample = settings.scripts.intro[settings.language]
-      .replace('{game}', '3D Number Roulette')
-      .replace('{result}', '7')
-    audioEngine.speak(sample, settings)
-  }
 
   const flashSaved = () => {
     setSavedNotice(true)
@@ -69,8 +31,8 @@ export function SettingsView({
             Studio Settings
           </h1>
           <p className="mt-1 text-xs text-stone-600">
-            Configure voice languages, scripts, Web Audio levels, 9:16 video quality, Telegram LIVE
-            details, and privacy cleanup.
+            Configure spinning sound effects, background music, 9:16 video quality &amp; duration,
+            Telegram LIVE details, and privacy cleanup.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -95,74 +57,28 @@ export function SettingsView({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Audio & Voice Settings */}
+        {/* Sound Effects & Background Music */}
         <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-6">
           <h2 className="font-display text-lg font-bold text-amber-800">
-            Voice, Sound Effects &amp; Music
+            Spinning Audio, SFX &amp; Background Music
           </h2>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-stone-700 uppercase">
-                Default Language
-              </label>
-              <select
-                value={settings.language}
-                onChange={(e) => onUpdateSettings({ language: e.target.value as VoiceLanguage })}
-                className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-amber-500"
-              >
-                <option value="en">English (en-IN / en-US)</option>
-                <option value="hi">Hindi (हिन्दी)</option>
-                <option value="mr">Marathi (मराठी)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-stone-700 uppercase">
-                Browser TTS Voice
-              </label>
-              <select
-                value={settings.selectedVoiceURI}
-                onChange={(e) => onUpdateSettings({ selectedVoiceURI: e.target.value })}
-                className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-amber-500"
-              >
-                <option value="">Auto-match language</option>
-                {voices.map((v) => (
-                  <option key={v.voiceURI} value={v.voiceURI}>
-                    {v.name} ({v.lang})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5">
-            <button
-              type="button"
-              onClick={() => onUpdateSettings({ voiceEnabled: !settings.voiceEnabled })}
-              className={`rounded-xl border py-2.5 text-xs font-bold transition ${
-                settings.voiceEnabled
-                  ? 'border-amber-400 bg-amber-100 text-amber-900'
-                  : 'border-stone-200 bg-stone-50 text-stone-500'
-              }`}
-            >
-              Voice: {settings.voiceEnabled ? 'ON' : 'OFF'}
-            </button>
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => onUpdateSettings({ sfxEnabled: !settings.sfxEnabled })}
-              className={`rounded-xl border py-2.5 text-xs font-bold transition ${
+              className={`rounded-xl border py-3 text-xs font-bold transition ${
                 settings.sfxEnabled
                   ? 'border-amber-400 bg-amber-100 text-amber-900'
                   : 'border-stone-200 bg-stone-50 text-stone-500'
               }`}
             >
-              SFX: {settings.sfxEnabled ? 'ON' : 'OFF'}
+              Spin &amp; SFX: {settings.sfxEnabled ? 'ON' : 'OFF'}
             </button>
             <button
               type="button"
               onClick={() => onUpdateSettings({ musicEnabled: !settings.musicEnabled })}
-              className={`rounded-xl border py-2.5 text-xs font-bold transition ${
+              className={`rounded-xl border py-3 text-xs font-bold transition ${
                 settings.musicEnabled
                   ? 'border-amber-400 bg-amber-100 text-amber-900'
                   : 'border-stone-200 bg-stone-50 text-stone-500'
@@ -190,19 +106,10 @@ export function SettingsView({
             />
           </div>
 
-          <button
-            type="button"
-            onClick={testVoice}
-            className="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
-          >
-            <Volume2 className="h-4 w-4" />
-            Test Voice Script ({settings.language.toUpperCase()})
-          </button>
-
-          <p className="text-[11px] leading-relaxed text-stone-600">
-            Note: Web Audio SFX &amp; background music are mixed directly into the recorded video
-            track. Browser Speech Synthesis plays live on your speakers without requiring any exposed
-            API keys.
+          <p className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-[11px] leading-relaxed text-stone-600">
+            Continuous spinning rotor sound, mechanical peg clicks, countdown tones (3-2-1-GO!),
+            reveal fanfare, and optional background music are mixed directly into the recorded 9:16
+            video audio track.
           </p>
         </section>
 
@@ -328,71 +235,62 @@ export function SettingsView({
           </div>
         </section>
 
-        {/* Custom Voice Scripts */}
-        <section className="glass-panel space-y-3 rounded-3xl p-5 sm:p-6">
+        {/* On-Screen Video Banners & Disclaimers */}
+        <section className="glass-panel space-y-3.5 rounded-3xl p-5 sm:p-6 lg:col-span-2">
           <h2 className="font-display text-lg font-bold text-amber-800">
-            Voice-Over Scripts ({settings.language.toUpperCase()})
+            Video Banners, Sunday LIVE &amp; Disclaimers
           </h2>
-          <p className="text-[11px] text-stone-600">
-            Placeholders supported: <code className="font-semibold text-amber-800">{'{game}'}</code> and{' '}
-            <code className="font-semibold text-amber-800">{'{result}'}</code>.
-          </p>
 
-          {(
-            [
-              { key: 'intro', label: 'Intro (Choose Number / Color)' },
-              { key: 'countdown', label: 'Countdown (3, 2, 1, Go!)' },
-              { key: 'midPromo', label: 'Mid-Video Telegram Bio Promo' },
-              { key: 'suspense', label: 'Suspense Slow-Motion' },
-              { key: 'reveal', label: 'Final Result Reveal' },
-            ] as const
-          ).map(({ key, label }) => (
-            <div key={key}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div>
               <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
-                {label}
+                Mid-Video Telegram Bio Promo Text (On-Screen Banner)
               </label>
               <textarea
                 rows={2}
-                value={settings.scripts[key][settings.language]}
-                onChange={(e) => updateScript(key, settings.language, e.target.value)}
+                value={settings.midPromoBannerText}
+                onChange={(e) => onUpdateSettings({ midPromoBannerText: e.target.value })}
                 className="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
               />
             </div>
-          ))}
-        </section>
 
-        {/* Sunday LIVE, Ending Screen & Disclaimers */}
-        <section className="glass-panel space-y-3.5 rounded-3xl p-5 sm:p-6">
-          <h2 className="font-display text-lg font-bold text-amber-800">
-            Sunday LIVE &amp; Daily Messaging
-          </h2>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
+                Official Telegram Channel URL (Sunday LIVE)
+              </label>
+              <input
+                type="url"
+                value={settings.telegramUrl}
+                onChange={(e) => onUpdateSettings({ telegramUrl: e.target.value })}
+                placeholder={DEFAULT_SETTINGS.telegramUrl}
+                className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
-              Official Telegram Channel URL (Sunday LIVE)
-            </label>
-            <input
-              type="url"
-              value={settings.telegramUrl}
-              onChange={(e) => onUpdateSettings({ telegramUrl: e.target.value })}
-              placeholder={DEFAULT_SETTINGS.telegramUrl}
-              className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
-            />
-          </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
+                Sunday LIVE Promotion Message
+              </label>
+              <textarea
+                rows={3}
+                value={settings.sundayLiveMessage}
+                onChange={(e) => onUpdateSettings({ sundayLiveMessage: e.target.value })}
+                className="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
-              Sunday LIVE Promotion Message
-            </label>
-            <textarea
-              rows={3}
-              value={settings.sundayLiveMessage}
-              onChange={(e) => onUpdateSettings({ sundayLiveMessage: e.target.value })}
-              className="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
-            />
-          </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
+                Daily Entertainment Disclaimer
+              </label>
+              <textarea
+                rows={3}
+                value={settings.disclaimerText}
+                onChange={(e) => onUpdateSettings({ disclaimerText: e.target.value })}
+                className="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
+              />
+            </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
                 Video Ending Headline
@@ -404,6 +302,7 @@ export function SettingsView({
                 className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
               />
             </div>
+
             <div>
               <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
                 Ending Subheadline
@@ -415,18 +314,6 @@ export function SettingsView({
                 className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
               />
             </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
-              Daily Entertainment Disclaimer
-            </label>
-            <textarea
-              rows={2}
-              value={settings.disclaimerText}
-              onChange={(e) => onUpdateSettings({ disclaimerText: e.target.value })}
-              className="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
-            />
           </div>
         </section>
       </div>

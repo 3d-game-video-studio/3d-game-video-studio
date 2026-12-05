@@ -30,16 +30,14 @@ export type NavSection =
   | 'sunday-live'
   | 'settings'
 
-export type VoiceLanguage = 'en' | 'hi' | 'mr'
-
 export type TimelinePhase =
   | 'idle'
-  | 'intro'     // 0–5s
-  | 'setup'     // 5–10s
-  | 'action'    // 10–30s
-  | 'suspense'  // 30–40s
-  | 'reveal'    // 40–45s
-  | 'ending'    // 45–50s
+  | 'intro'     // 0–10%
+  | 'setup'     // 10–20% (3-2-1-GO)
+  | 'action'    // 20–60%
+  | 'suspense'  // 60–80%
+  | 'reveal'    // 80–90%
+  | 'ending'    // 90–100%
 
 export type VideoQuality = '1080p' | '720p' | '540p'
 
@@ -65,18 +63,7 @@ export interface GameDefinition {
   sfxProfile: 'wheel' | 'cup' | 'dice' | 'lottery'
 }
 
-export interface VoiceScripts {
-  intro: Record<VoiceLanguage, string>
-  countdown: Record<VoiceLanguage, string>
-  midPromo: Record<VoiceLanguage, string>
-  suspense: Record<VoiceLanguage, string>
-  reveal: Record<VoiceLanguage, string>
-}
-
 export interface StudioSettings {
-  language: VoiceLanguage
-  selectedVoiceURI: string
-  voiceEnabled: boolean
   sfxEnabled: boolean
   musicEnabled: boolean
   masterVolume: number
@@ -87,12 +74,12 @@ export interface StudioSettings {
   telegramUrl: string
   sundayLiveTitle: string
   sundayLiveMessage: string
+  midPromoBannerText: string
   disclaimerText: string
   endingHeadline: string
   endingSubheadline: string
   endingCta: string
   theme: StudioTheme
-  scripts: VoiceScripts
 }
 
 export interface RecordedVideoAsset {
@@ -118,6 +105,6 @@ export interface PlaybackState {
   phase: TimelinePhase
   elapsedSec: number
   totalDurationSec: number
-  progress: number // 0..1
+  progress: number
   roundSeed: number
 }

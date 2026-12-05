@@ -379,7 +379,7 @@ export class StudioVideoRecorder {
         155 * s,
         s,
         'JOIN TELEGRAM IN BIO FOR GIFT GAMES!',
-        truncateText(state.settings.scripts.midPromo[state.settings.language], 76),
+        truncateText(state.settings.midPromoBannerText, 76),
       )
     } else if (state.phase === 'suspense') {
       drawBannerCard(

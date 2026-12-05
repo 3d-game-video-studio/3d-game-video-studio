@@ -98,8 +98,8 @@ export function Dashboard({
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-stone-600">
               Select any of the 10 realistic 3D games, lock your predetermined entertainment result
-              before starting, record a 40–50s 9:16 vertical Reel with SFX and voice-over, and
-              export directly for Instagram, Facebook, or YouTube Shorts.
+              before starting, record a customizable 9:16 vertical Reel with realistic spinning
+              sound effects and music, and share directly on mobile apps.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -138,9 +138,9 @@ export function Dashboard({
           </div>
           <div className="rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5">
             <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">
-              Voice Languages
+              Audio Track
             </p>
-            <p className="font-display mt-1 text-2xl font-bold text-stone-900">EN / HI / MR</p>
+            <p className="font-display mt-1 text-xl font-bold text-stone-900">Spin SFX + Music</p>
           </div>
           <div className="rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5">
             <p className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">

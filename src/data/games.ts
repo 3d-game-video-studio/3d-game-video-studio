@@ -194,9 +194,6 @@ export const GAMES: GameDefinition[] = [
 ]
 
 export const DEFAULT_SETTINGS: StudioSettings = {
-  language: 'en',
-  selectedVoiceURI: '',
-  voiceEnabled: true,
   sfxEnabled: true,
   musicEnabled: true,
   masterVolume: 0.85,
@@ -208,39 +205,14 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   sundayLiveTitle: 'SUNDAY LIVE GIFT GAME',
   sundayLiveMessage:
     'Want to win exciting gifts?\n\nJoin our official Telegram Channel and participate in our separate Sunday LIVE Gift Game.\n\nNew Live Game Every Sunday!',
+  midPromoBannerText:
+    'Want to play games like this & win gifts? Join our Telegram Channel in Bio!',
   disclaimerText:
     'This game is created purely for entertainment purposes only. No gifts, prizes, or monetary rewards are offered through these daily games.',
   endingHeadline: 'WHAT WAS YOUR GUESS?',
   endingSubheadline: 'COMMENT YOUR ANSWER!',
   endingCta: 'FOLLOW FOR DAILY ENTERTAINMENT GAMES!',
   theme: 'obsidian-gold',
-  scripts: {
-    intro: {
-      en: 'Welcome to {game}! Choose one number or color right now before we begin!',
-      hi: '{game} में आपका स्वागत है! शुरू होने से पहले एक नंबर या कलर चुनिए!',
-      mr: '{game} मध्ये आपले स्वागत आहे! खेळ सुरू होण्यापूर्वी एक नंबर किंवा कलर निवडा!',
-    },
-    countdown: {
-      en: 'Three, Two, One, Go!',
-      hi: 'तीन, दो, एक, गो!',
-      mr: 'तीन, दोन, एक, गो!',
-    },
-    midPromo: {
-      en: 'Want to play games like this and win gifts? Go to the bio right now and join our Telegram channel!',
-      hi: 'ऐसे ही गेम खेलकर गिफ्ट जीतने के लिए, अभी बायो में जाकर हमारा टेलीग्राम चैनल जॉइन करें!',
-      mr: 'असाच गेम खेळून गिफ्ट जिंकायचे असतील, तर आत्ताच बायोमध्ये जाऊन टेलिग्राम चॅनल जॉईन करा!',
-    },
-    suspense: {
-      en: 'Slowing down now! Can you feel the suspense? Comment your guess before the final reveal!',
-      hi: 'अब गति धीमी हो रही है! क्या आप अंदाजा लगा सकते हैं? फाइनल रिजल्ट से पहले कमेंट करें!',
-      mr: 'आता वेग कमी होत आहे! तुमचा अंदाज काय आहे? अंतिम निकालापूर्वी कमेंट करा!',
-    },
-    reveal: {
-      en: 'And the final result is {result}! Did you guess it right? Follow for daily entertainment games!',
-      hi: 'और अंतिम परिणाम है {result}! क्या आपका अनुमान सही था? रोजाना मनोरंजन गेम्स के लिए फॉलो करें!',
-      mr: 'आणि अंतिम निकाल आहे {result}! तुमचा अंदाज बरोबर होता का? दररोजच्या मनोरंजन खेळांसाठी फॉलो करा!',
-    },
-  },
 }
 
 export const CATEGORY_META: Array<{

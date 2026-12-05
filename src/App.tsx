@@ -28,13 +28,6 @@ function loadInitialSettings(): StudioSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
-      scripts: {
-        intro: { ...DEFAULT_SETTINGS.scripts.intro, ...(parsed.scripts?.intro ?? {}) },
-        countdown: { ...DEFAULT_SETTINGS.scripts.countdown, ...(parsed.scripts?.countdown ?? {}) },
-        midPromo: { ...DEFAULT_SETTINGS.scripts.midPromo, ...(parsed.scripts?.midPromo ?? {}) },
-        suspense: { ...DEFAULT_SETTINGS.scripts.suspense, ...(parsed.scripts?.suspense ?? {}) },
-        reveal: { ...DEFAULT_SETTINGS.scripts.reveal, ...(parsed.scripts?.reveal ?? {}) },
-      },
     }
   } catch {
     return DEFAULT_SETTINGS
