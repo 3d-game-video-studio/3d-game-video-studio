@@ -67,6 +67,8 @@ export interface GameDefinition {
 
 export interface VoiceScripts {
   intro: Record<VoiceLanguage, string>
+  countdown: Record<VoiceLanguage, string>
+  midPromo: Record<VoiceLanguage, string>
   suspense: Record<VoiceLanguage, string>
   reveal: Record<VoiceLanguage, string>
 }
@@ -79,7 +81,7 @@ export interface StudioSettings {
   musicEnabled: boolean
   masterVolume: number
   videoQuality: VideoQuality
-  videoDurationSec: 40 | 45 | 50
+  videoDurationSec: number
   animationSpeed: number
   preferredFormat: 'auto-mp4' | 'webm'
   telegramUrl: string

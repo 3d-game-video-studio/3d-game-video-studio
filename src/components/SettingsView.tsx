@@ -34,7 +34,7 @@ export function SettingsView({
   }, [])
 
   const updateScript = (
-    phaseKey: 'intro' | 'suspense' | 'reveal',
+    phaseKey: 'intro' | 'countdown' | 'midPromo' | 'suspense' | 'reveal',
     lang: VoiceLanguage,
     value: string,
   ) => {
@@ -231,22 +231,48 @@ export function SettingsView({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-stone-700 uppercase">
-                Video Duration Target
-              </label>
-              <select
-                value={settings.videoDurationSec}
-                onChange={(e) =>
-                  onUpdateSettings({
-                    videoDurationSec: Number(e.target.value) as 40 | 45 | 50,
-                  })
-                }
-                className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-amber-500"
+              <label
+                htmlFor="settings-duration"
+                className="mb-1.5 block text-xs font-semibold text-stone-700 uppercase"
               >
-                <option value={40}>40 Seconds</option>
-                <option value={45}>45 Seconds (Recommended)</option>
-                <option value={50}>50 Seconds</option>
-              </select>
+                Video Duration Target (10–120s)
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="settings-duration"
+                  type="number"
+                  min={10}
+                  max={120}
+                  step={1}
+                  value={settings.videoDurationSec}
+                  onChange={(e) => {
+                    const val = Number(e.target.value)
+                    if (!Number.isNaN(val)) {
+                      onUpdateSettings({
+                        videoDurationSec: Math.max(10, Math.min(120, Math.round(val))),
+                      })
+                    }
+                  }}
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm font-bold text-stone-900 outline-none focus:border-amber-500"
+                />
+                <span className="text-xs font-semibold text-stone-600">sec</span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {[30, 40, 45, 50, 60].map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => onUpdateSettings({ videoDurationSec: sec })}
+                    className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                      settings.videoDurationSec === sec
+                        ? 'border-amber-500 bg-amber-100 text-amber-900'
+                        : 'border-stone-200 bg-stone-50 text-stone-600'
+                    }`}
+                  >
+                    {sec}s
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
@@ -312,15 +338,23 @@ export function SettingsView({
             <code className="font-semibold text-amber-800">{'{result}'}</code>.
           </p>
 
-          {(['intro', 'suspense', 'reveal'] as const).map((phaseKey) => (
-            <div key={phaseKey}>
+          {(
+            [
+              { key: 'intro', label: 'Intro (Choose Number / Color)' },
+              { key: 'countdown', label: 'Countdown (3, 2, 1, Go!)' },
+              { key: 'midPromo', label: 'Mid-Video Telegram Bio Promo' },
+              { key: 'suspense', label: 'Suspense Slow-Motion' },
+              { key: 'reveal', label: 'Final Result Reveal' },
+            ] as const
+          ).map(({ key, label }) => (
+            <div key={key}>
               <label className="mb-1 block text-xs font-semibold text-stone-700 uppercase">
-                {phaseKey} Voice Script
+                {label}
               </label>
               <textarea
                 rows={2}
-                value={settings.scripts[phaseKey][settings.language]}
-                onChange={(e) => updateScript(phaseKey, settings.language, e.target.value)}
+                value={settings.scripts[key][settings.language]}
+                onChange={(e) => updateScript(key, settings.language, e.target.value)}
                 className="w-full rounded-xl border border-stone-300 bg-stone-50 p-3 text-xs text-stone-900 outline-none focus:border-amber-500 focus:bg-white"
               />
             </div>

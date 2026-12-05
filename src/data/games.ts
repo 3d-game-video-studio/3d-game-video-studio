@@ -216,9 +216,19 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   theme: 'obsidian-gold',
   scripts: {
     intro: {
-      en: 'Welcome to 3D Game and Video Studio! Today we are playing {game}. Watch closely and lock in your guess!',
-      hi: '3D गेम एंड वीडियो स्टूडियो में आपका स्वागत है! आज का खेल है {game}. ध्यान से देखिए और अपना अनुमान लगाइए!',
-      mr: '3D गेम अँड व्हिडिओ स्टुडिओमध्ये आपले स्वागत आहे! आजचा खेळ आहे {game}. लक्षपूर्वक पहा आणि तुमचा अंदाज लावा!',
+      en: 'Welcome to {game}! Choose one number or color right now before we begin!',
+      hi: '{game} में आपका स्वागत है! शुरू होने से पहले एक नंबर या कलर चुनिए!',
+      mr: '{game} मध्ये आपले स्वागत आहे! खेळ सुरू होण्यापूर्वी एक नंबर किंवा कलर निवडा!',
+    },
+    countdown: {
+      en: 'Three, Two, One, Go!',
+      hi: 'तीन, दो, एक, गो!',
+      mr: 'तीन, दोन, एक, गो!',
+    },
+    midPromo: {
+      en: 'Want to play games like this and win gifts? Go to the bio right now and join our Telegram channel!',
+      hi: 'ऐसे ही गेम खेलकर गिफ्ट जीतने के लिए, अभी बायो में जाकर हमारा टेलीग्राम चैनल जॉइन करें!',
+      mr: 'असाच गेम खेळून गिफ्ट जिंकायचे असतील, तर आत्ताच बायोमध्ये जाऊन टेलिग्राम चॅनल जॉईन करा!',
     },
     suspense: {
       en: 'Slowing down now! Can you feel the suspense? Comment your guess before the final reveal!',

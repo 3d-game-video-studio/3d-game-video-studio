@@ -18,18 +18,22 @@ import type {
 const OWNER_ID = 'studio-owner'
 const OWNER_PASS = 'StudioGold2026'
 const TEMP_SETTINGS_KEY = 'studio_temp_settings_v1'
+const DEVICE_UNLOCKED_KEY = 'studio_device_unlocked_v1'
 
 function loadInitialSettings(): StudioSettings {
   try {
-    const raw = sessionStorage.getItem(TEMP_SETTINGS_KEY)
+    const raw = localStorage.getItem(TEMP_SETTINGS_KEY)
     if (!raw) return DEFAULT_SETTINGS
     const parsed = JSON.parse(raw) as Partial<StudioSettings>
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
       scripts: {
-        ...DEFAULT_SETTINGS.scripts,
-        ...(parsed.scripts ?? {}),
+        intro: { ...DEFAULT_SETTINGS.scripts.intro, ...(parsed.scripts?.intro ?? {}) },
+        countdown: { ...DEFAULT_SETTINGS.scripts.countdown, ...(parsed.scripts?.countdown ?? {}) },
+        midPromo: { ...DEFAULT_SETTINGS.scripts.midPromo, ...(parsed.scripts?.midPromo ?? {}) },
+        suspense: { ...DEFAULT_SETTINGS.scripts.suspense, ...(parsed.scripts?.suspense ?? {}) },
+        reveal: { ...DEFAULT_SETTINGS.scripts.reveal, ...(parsed.scripts?.reveal ?? {}) },
       },
     }
   } catch {
@@ -37,18 +41,26 @@ function loadInitialSettings(): StudioSettings {
   }
 }
 
+function loadRememberedAuth(): boolean {
+  try {
+    return localStorage.getItem(DEVICE_UNLOCKED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 export function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(loadRememberedAuth)
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard')
   const [activeCategory, setActiveCategory] = useState<'all' | GameCategory>('all')
   const [activeGameId, setActiveGameId] = useState<GameId | null>(null)
   const [settings, setSettings] = useState<StudioSettings>(loadInitialSettings)
   const [latestClip, setLatestClip] = useState<RecordedVideoAsset | null>(null)
 
-  // Save only UI preferences temporarily in sessionStorage (no game history or results)
+  // Save only UI preferences locally (no game history or results)
   useEffect(() => {
     try {
-      sessionStorage.setItem(TEMP_SETTINGS_KEY, JSON.stringify(settings))
+      localStorage.setItem(TEMP_SETTINGS_KEY, JSON.stringify(settings))
     } catch {
       // Ignore storage quota errors
     }
@@ -88,6 +100,8 @@ export function App() {
   const handleClearTempData = useCallback(() => {
     releaseClip()
     try {
+      localStorage.removeItem(TEMP_SETTINGS_KEY)
+      localStorage.removeItem(DEVICE_UNLOCKED_KEY)
       sessionStorage.removeItem(TEMP_SETTINGS_KEY)
     } catch {
       // Ignore
@@ -96,6 +110,11 @@ export function App() {
 
   const handleLogout = useCallback(() => {
     releaseClip()
+    try {
+      localStorage.removeItem(DEVICE_UNLOCKED_KEY)
+    } catch {
+      // Ignore
+    }
     setActiveGameId(null)
     setActiveSection('dashboard')
     setIsAuthenticated(false)
@@ -127,7 +146,18 @@ export function App() {
       <LoginGate
         expectedUsername={OWNER_ID}
         expectedPassword={OWNER_PASS}
-        onLoginSuccess={() => setIsAuthenticated(true)}
+        onLoginSuccess={(rememberDevice) => {
+          try {
+            if (rememberDevice) {
+              localStorage.setItem(DEVICE_UNLOCKED_KEY, 'true')
+            } else {
+              localStorage.removeItem(DEVICE_UNLOCKED_KEY)
+            }
+          } catch {
+            // Ignore
+          }
+          setIsAuthenticated(true)
+        }}
       />
     )
   }

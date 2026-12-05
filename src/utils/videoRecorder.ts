@@ -329,14 +329,14 @@ export class StudioVideoRecorder {
     // Phase pill & Progress Bar
     const phaseMap: Record<TimelinePhase, string> = {
       idle: 'READY',
-      intro: 'WELCOME • LOCK YOUR GUESS',
-      setup: 'CHALLENGE SETUP • WATCH CLOSELY',
+      intro: 'CHOOSE ONE NUMBER OR COLOR!',
+      setup: 'GET READY • 3 - 2 - 1 - GO!',
       action: 'GAME IN MOTION',
       suspense: 'SUSPENSE SLOW-MOTION',
       reveal: 'FINAL RESULT REVEALED',
       ending: 'COMMENT YOUR ANSWER!',
     }
-    ctx.fillStyle = state.phase === 'suspense' ? '#fb7185' : '#d4af37'
+    ctx.fillStyle = state.phase === 'suspense' ? '#fb7185' : '#fde68a'
     ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
     ctx.fillText(phaseMap[state.phase], W / 2, 218 * s)
 
@@ -346,22 +346,40 @@ export class StudioVideoRecorder {
         ctx,
         W / 2,
         stageTop + stageH - 180 * s,
-        880 * s,
-        150 * s,
+        900 * s,
+        155 * s,
         s,
-        'CAN YOU GUESS THE WINNING RESULT?',
-        'Stay until the end for the full 3D reveal!',
+        'CHOOSE ONE NUMBER OR COLOR!',
+        'Lock in your guess right now before the countdown!',
       )
     } else if (state.phase === 'setup') {
+      const cdIdx = Math.min(3, Math.max(0, Math.floor(((state.progress - 0.1) / 0.1) * 4)))
+      const cdLabel = ['3', '2', '1', 'GO!'][cdIdx]
+
+      // Big centered golden countdown badge
+      ctx.save()
+      ctx.fillStyle = 'rgba(28, 14, 8, 0.88)'
+      roundRectFill(ctx, W / 2 - 170 * s, stageTop + stageH / 2 - 170 * s, 340 * s, 340 * s, 60 * s)
+      ctx.strokeStyle = cdIdx === 3 ? '#fbbf24' : '#fde68a'
+      ctx.lineWidth = 6 * s
+      roundRectStroke(ctx, W / 2 - 170 * s, stageTop + stageH / 2 - 170 * s, 340 * s, 340 * s, 60 * s)
+
+      ctx.fillStyle = cdIdx === 3 ? '#fbbf24' : '#ffffff'
+      ctx.font = `800 ${cdIdx === 3 ? 115 * s : 165 * s}px "Cinzel", serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(cdLabel, W / 2, stageTop + stageH / 2 + 8 * s)
+      ctx.restore()
+    } else if (state.phase === 'action' && state.progress >= 0.32 && state.progress < 0.58) {
       drawBannerCard(
         ctx,
         W / 2,
-        stageTop + stageH - 180 * s,
-        880 * s,
-        150 * s,
+        stageTop + stageH - 175 * s,
+        920 * s,
+        155 * s,
         s,
-        `TODAY'S CHALLENGE: ${state.game.shortTitle.toUpperCase()}`,
-        'Focus closely — the 3D round is starting now!',
+        'JOIN TELEGRAM IN BIO FOR GIFT GAMES!',
+        truncateText(state.settings.scripts.midPromo[state.settings.language], 76),
       )
     } else if (state.phase === 'suspense') {
       drawBannerCard(

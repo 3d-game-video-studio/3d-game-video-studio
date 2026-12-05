@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { GameId, RecordedVideoAsset, StudioSettings } from '../types/studio'
+import { buildDailyReelCaption, shareClipDirectlyToApp } from '../utils/shareVideo'
 
 interface VideoStudioViewProps {
   clip: RecordedVideoAsset | null
@@ -32,10 +33,7 @@ export function VideoStudioView({
   const [copiedCaption, setCopiedCaption] = useState(false)
   const [shareStatus, setShareStatus] = useState('')
 
-  const buildDailyCaption = () => {
-    const title = clip?.gameTitle ?? 'Daily 3D Entertainment Game'
-    return `${title} — ${settings.endingHeadline}\n${settings.endingSubheadline} ${settings.endingCta}\n\n${settings.disclaimerText}`
-  }
+  const buildDailyCaption = () => buildDailyReelCaption(clip, settings)
 
   const handleCopyCaption = async () => {
     try {
@@ -62,43 +60,21 @@ export function VideoStudioView({
 
   const handleNativeShare = async () => {
     if (!clip) return
-    if (typeof navigator === 'undefined' || !navigator.share) {
-      setShareStatus(
-        'Native share sheet is not available in this desktop browser. Download the video below and upload manually.',
-      )
-      return
-    }
-    try {
-      const file = new File(
-        [clip.blob],
-        `${clip.gameId}.${clip.fileExtension}`,
-        { type: clip.mimeType },
-      )
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          title: `${clip.gameTitle} — 3D Game & Video Studio`,
-          text: buildDailyCaption(),
-          files: [file],
-        })
-        setShareStatus('Shared via device share sheet.')
-      } else {
-        await navigator.share({
-          title: clip.gameTitle,
-          text: buildDailyCaption(),
-        })
-        setShareStatus('Shared caption. Download the video file to attach it manually.')
-      }
-    } catch (err) {
-      if ((err as Error)?.name !== 'AbortError') {
-        setShareStatus('Share cancelled or not supported for video files on this browser.')
-      }
-    }
+    const res = await shareClipDirectlyToApp(clip, settings)
+    setShareStatus(res.message)
   }
 
   const handlePlatformUploadHelper = async (platform: 'Instagram' | 'Facebook' | 'YouTube') => {
     await handleCopyCaption()
+    if (clip) {
+      const res = await shareClipDirectlyToApp(clip, settings)
+      if (res.ok) {
+        setShareStatus(`Caption copied & ${platform} / mobile app share sheet opened directly!`)
+        return
+      }
+    }
     setShareStatus(
-      `Daily caption copied! Direct auto-posting to ${platform} requires official platform OAuth APIs — download the video file above and upload it directly in ${platform}.`,
+      `Daily caption copied! Direct auto-posting to ${platform} requires official platform OAuth APIs — on mobile HTTPS tap "Share Direct to Apps" or download & upload in ${platform}.`,
     )
   }
 
@@ -229,19 +205,19 @@ export function VideoStudioView({
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={handleDownload}
+              onClick={handleNativeShare}
               className="btn-gold flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm uppercase"
             >
-              <Download className="h-4 w-4" />
-              Download .{clip.fileExtension.toUpperCase()} Video
+              <Share2 className="h-4 w-4" />
+              Share Direct to Apps
             </button>
             <button
               type="button"
-              onClick={handleNativeShare}
+              onClick={handleDownload}
               className="flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 py-3.5 text-sm font-bold text-amber-900 transition hover:bg-amber-100"
             >
-              <Share2 className="h-4 w-4" />
-              Device Share Sheet
+              <Download className="h-4 w-4" />
+              Download .{clip.fileExtension.toUpperCase()} (Optional)
             </button>
           </div>
 

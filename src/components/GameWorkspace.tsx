@@ -10,10 +10,12 @@ import {
   Play,
   Radio,
   RotateCcw,
+  Share2,
   ShieldAlert,
   Sparkles,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { GAMES } from '../data/games'
@@ -26,6 +28,7 @@ import type {
   VoiceLanguage,
 } from '../types/studio'
 import { audioEngine } from '../utils/audioEngine'
+import { shareClipDirectlyToApp } from '../utils/shareVideo'
 import { getPhaseFromProgress } from '../utils/timeline'
 import { studioVideoRecorder, type RecorderFrameState } from '../utils/videoRecorder'
 import { GameSceneCanvas } from './three/GameSceneCanvas'
@@ -41,14 +44,29 @@ interface GameWorkspaceProps {
   onOpenVideoStudio: () => void
 }
 
-const PHASE_LABELS: Record<TimelinePhase, string> = {
-  idle: 'Ready • Select Result',
-  intro: '0–5s • Title Intro',
-  setup: '5–10s • Challenge Setup',
-  action: '10–30s • 3D Animation',
-  suspense: '30–40s • Suspense Slow-Mo',
-  reveal: '40–45s • Result Reveal',
-  ending: '45–50s • Ending CTA',
+function getPhaseLabel(phase: TimelinePhase, totalSec: number): string {
+  const t1 = Math.round(totalSec * 0.1)
+  const t2 = Math.round(totalSec * 0.2)
+  const t3 = Math.round(totalSec * 0.6)
+  const t4 = Math.round(totalSec * 0.8)
+  const t5 = Math.round(totalSec * 0.9)
+
+  switch (phase) {
+    case 'idle':
+      return 'Ready • Select Result'
+    case 'intro':
+      return `0–${t1}s • Title Intro`
+    case 'setup':
+      return `${t1}–${t2}s • Challenge Setup`
+    case 'action':
+      return `${t2}–${t3}s • 3D Animation`
+    case 'suspense':
+      return `${t3}–${t4}s • Suspense Slow-Mo`
+    case 'reveal':
+      return `${t4}–${t5}s • Result Reveal`
+    case 'ending':
+      return `${t5}–${totalSec}s • Ending CTA`
+  }
 }
 
 export function GameWorkspace({
@@ -71,12 +89,16 @@ export function GameWorkspace({
   const [roundSeed, setRoundSeed] = useState(() => Date.now() % 100000)
   const [recordError, setRecordError] = useState('')
   const [recordingStatus, setRecordingStatus] = useState('Standby — Ready to Record 9:16 Reel')
+  const [showInlinePreview, setShowInlinePreview] = useState(false)
+  const [shareFeedback, setShareFeedback] = useState('')
 
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const rafRef = useRef<number | null>(null)
   const startTimeRef = useRef<number>(0)
   const spokePhasesRef = useRef<Set<TimelinePhase>>(new Set())
   const lastSuspensePulseRef = useRef<number>(0)
+  const lastCountdownStepRef = useRef<number>(-1)
+  const midPromoSpokenRef = useRef<boolean>(false)
   const frameStateRef = useRef<RecorderFrameState>({
     game,
     resultLabel: game.defaultResult,
@@ -107,6 +129,15 @@ export function GameWorkspace({
   }, [settings])
 
   useEffect(() => {
+    if (!showInlinePreview) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowInlinePreview(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [showInlinePreview])
+
+  useEffect(() => {
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
       studioVideoRecorder.abort()
@@ -122,6 +153,14 @@ export function GameWorkspace({
       if (nextPhase === 'intro' && !spokePhasesRef.current.has('intro')) {
         spokePhasesRef.current.add('intro')
         const line = settings.scripts.intro[settings.language]
+          .replace('{game}', game.title)
+          .replace('{result}', selectedOption.label)
+        audioEngine.speak(line, settings)
+      }
+
+      if (nextPhase === 'setup' && !spokePhasesRef.current.has('setup')) {
+        spokePhasesRef.current.add('setup')
+        const line = settings.scripts.countdown[settings.language]
           .replace('{game}', game.title)
           .replace('{result}', selectedOption.label)
         audioEngine.speak(line, settings)
@@ -162,14 +201,20 @@ export function GameWorkspace({
     setElapsedSec(0)
     setPhase('idle')
     setRecordError('')
+    setShareFeedback('')
+    setShowInlinePreview(false)
     setRecordingStatus('Reset complete — Select a result and start a new round')
   }, [])
 
   const startRound = (recordVideo: boolean) => {
     if (isPlaying) return
     setRecordError('')
+    setShareFeedback('')
+    setShowInlinePreview(false)
     spokePhasesRef.current = new Set()
     lastSuspensePulseRef.current = 0
+    lastCountdownStepRef.current = -1
+    midPromoSpokenRef.current = false
     const nextSeed = (Date.now() % 100000) + Math.floor(Math.random() * 500)
     setRoundSeed(nextSeed)
 
@@ -237,6 +282,24 @@ export function GameWorkspace({
       if (nextPhase !== prevPhase) {
         triggerPhaseAudio(nextPhase, prevPhase)
         prevPhase = nextPhase
+      }
+
+      // 3 - 2 - 1 - GO! countdown sound cues during setup (0.10..0.20)
+      if (nextPhase === 'setup') {
+        const cdStep = Math.min(3, Math.max(0, Math.floor(((p - 0.1) / 0.1) * 4)))
+        if (cdStep !== lastCountdownStepRef.current) {
+          lastCountdownStepRef.current = cdStep
+          audioEngine.playCountdownBeep(cdStep === 3)
+        }
+      }
+
+      // Mid-video Telegram Gift Promo voice-over while game is running (~34% mark)
+      if (nextPhase === 'action' && p >= 0.34 && !midPromoSpokenRef.current) {
+        midPromoSpokenRef.current = true
+        const promoLine = settings.scripts.midPromo[settings.language]
+          .replace('{game}', game.title)
+          .replace('{result}', selectedOption.label)
+        audioEngine.speak(promoLine, settings)
       }
 
       if (nextPhase === 'suspense' && now - lastSuspensePulseRef.current > 850) {
@@ -332,7 +395,14 @@ export function GameWorkspace({
                 </span>
               )}
               <span className="text-xs font-semibold text-stone-700">
-                {PHASE_LABELS[phase]}
+                {getPhaseLabel(
+                  phase,
+                  isRecording
+                    ? settings.videoDurationSec
+                    : isPlaying
+                      ? Math.max(10, Math.round(settings.videoDurationSec / settings.animationSpeed))
+                      : settings.videoDurationSec,
+                )}
               </span>
             </div>
 
@@ -362,6 +432,42 @@ export function GameWorkspace({
               onWheelTick={handleWheelTick}
               onCue={handleCue}
             />
+
+            {phase === 'intro' && (
+              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">
+                <div className="rounded-2xl border border-amber-400/70 bg-[#1c0f09]/90 px-5 py-3 text-center shadow-xl backdrop-blur-md">
+                  <p className="font-display text-sm font-bold text-amber-300 sm:text-base">
+                    CHOOSE ONE NUMBER OR COLOR!
+                  </p>
+                  <p className="mt-0.5 text-xs text-amber-100">
+                    {settings.scripts.intro[settings.language].replace('{game}', game.title)}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {phase === 'setup' && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div className="flex h-28 w-28 items-center justify-center rounded-3xl border-2 border-amber-300 bg-[#1c0f09]/90 shadow-[0_0_50px_rgba(245,158,11,0.5)] backdrop-blur-md sm:h-36 sm:w-36">
+                  <span className="font-display text-5xl font-extrabold text-amber-300 sm:text-6xl">
+                    {['3', '2', '1', 'GO!'][Math.min(3, Math.max(0, Math.floor(((progress - 0.1) / 0.1) * 4)))]}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {phase === 'action' && progress >= 0.32 && progress < 0.58 && (
+              <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">
+                <div className="rounded-2xl border border-amber-400/70 bg-[#1c0f09]/90 px-5 py-2.5 text-center shadow-xl backdrop-blur-md">
+                  <p className="text-[10px] font-bold tracking-widest text-amber-300 uppercase">
+                    Telegram Gift Channel In Bio
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-white sm:text-sm">
+                    {settings.scripts.midPromo[settings.language]}
+                  </p>
+                </div>
+              </div>
+            )}
 
             {(phase === 'reveal' || phase === 'ending') && (
               <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col items-center">
@@ -474,8 +580,60 @@ export function GameWorkspace({
             )}
           </section>
 
-          {/* Primary Actions & Recording Status */}
+          {/* Primary Actions, Editable Duration & Recording Status */}
           <section className="glass-panel space-y-3 rounded-3xl p-5">
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label
+                  htmlFor="workspace-duration"
+                  className="text-xs font-bold tracking-wider text-amber-800 uppercase"
+                >
+                  Video Reel Duration (Seconds)
+                </label>
+                <span className="text-[11px] font-semibold text-stone-500">10s – 120s</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {[20, 30, 40, 45, 50, 60].map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      disabled={isPlaying}
+                      onClick={() => onUpdateSettings({ videoDurationSec: sec })}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold transition disabled:opacity-45 ${
+                        settings.videoDurationSec === sec
+                          ? 'border-amber-500 bg-amber-100 text-amber-950'
+                          : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-300'
+                      }`}
+                    >
+                      {sec}s
+                    </button>
+                  ))}
+                </div>
+                <div className="ml-auto flex items-center gap-1.5">
+                  <input
+                    id="workspace-duration"
+                    type="number"
+                    min={10}
+                    max={120}
+                    step={1}
+                    disabled={isPlaying}
+                    value={settings.videoDurationSec}
+                    onChange={(e) => {
+                      const val = Number(e.target.value)
+                      if (!Number.isNaN(val)) {
+                        onUpdateSettings({
+                          videoDurationSec: Math.max(10, Math.min(120, Math.round(val))),
+                        })
+                      }
+                    }}
+                    className="w-20 rounded-xl border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-center text-sm font-bold text-stone-900 outline-none focus:border-amber-500 focus:bg-white disabled:opacity-50"
+                  />
+                  <span className="text-xs font-semibold text-stone-600">sec</span>
+                </div>
+              </div>
+            </div>
+
             <button
               type="button"
               disabled={isPlaying}
@@ -521,22 +679,49 @@ export function GameWorkspace({
             )}
 
             {latestClip && latestClip.gameId === game.id && !isRecording && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3">
-                <div className="flex items-center gap-2 text-xs font-medium text-emerald-900">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    Clip ready ({latestClip.fileExtension.toUpperCase()} •{' '}
+              <div className="space-y-2.5 rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-emerald-900">
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                    Video Ready ({latestClip.fileExtension.toUpperCase()} •{' '}
                     {(latestClip.sizeBytes / (1024 * 1024)).toFixed(1)} MB)
                   </span>
+                  <button
+                    type="button"
+                    onClick={onOpenVideoStudio}
+                    className="text-[11px] font-bold text-emerald-700 underline hover:text-emerald-900"
+                  >
+                    Full Studio
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={onOpenVideoStudio}
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
-                >
-                  <Film className="h-3.5 w-3.5" />
-                  Preview &amp; Share
-                </button>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowInlinePreview(true)}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400 bg-white py-2.5 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100"
+                  >
+                    <Film className="h-3.5 w-3.5" />
+                    Preview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await shareClipDirectlyToApp(latestClip, settings)
+                      setShareFeedback(res.message)
+                    }}
+                    className="btn-gold flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs uppercase"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    Share to Apps
+                  </button>
+                </div>
+
+                {shareFeedback && (
+                  <p className="rounded-lg border border-amber-200 bg-white/90 px-2.5 py-2 text-[11px] text-stone-700">
+                    {shareFeedback}
+                  </p>
+                )}
               </div>
             )}
           </section>
@@ -626,6 +811,79 @@ export function GameWorkspace({
           </section>
         </div>
       </div>
+
+      {/* Inline 9:16 Video Preview & Direct App Share Modal */}
+      {showInlinePreview && latestClip && (
+        <div
+          onClick={() => setShowInlinePreview(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/70 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-panel relative max-h-[92vh] w-full max-w-sm overflow-y-auto rounded-3xl p-4 sm:p-5"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold tracking-widest text-amber-700 uppercase">
+                  9:16 Reel Preview
+                </p>
+                <h3 className="font-display text-base font-bold text-stone-900">
+                  {latestClip.gameTitle}
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Close preview"
+                onClick={() => setShowInlinePreview(false)}
+                className="rounded-xl border border-stone-200 bg-stone-50 p-2 text-stone-600 hover:bg-stone-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mx-auto aspect-[9/16] max-h-[54vh] w-auto max-w-[260px] overflow-hidden rounded-2xl border border-amber-300 bg-[#0b0705] shadow-lg">
+              <video
+                src={latestClip.objectUrl}
+                controls
+                autoPlay
+                playsInline
+                className="h-full w-full object-contain"
+              />
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowInlinePreview(false)
+                  onOpenVideoStudio()
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 py-2.5 text-xs font-bold text-stone-800 hover:bg-stone-100"
+              >
+                <Film className="h-3.5 w-3.5" />
+                Video Studio
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await shareClipDirectlyToApp(latestClip, settings)
+                  setShareFeedback(res.message)
+                }}
+                className="btn-gold flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs uppercase"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Share to Apps
+              </button>
+            </div>
+
+            {shareFeedback && (
+              <p className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                {shareFeedback}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

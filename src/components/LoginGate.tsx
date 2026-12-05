@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react'
 interface LoginGateProps {
   expectedUsername: string
   expectedPassword: string
-  onLoginSuccess: () => void
+  onLoginSuccess: (rememberDevice: boolean) => void
 }
 
 export function LoginGate({
@@ -16,6 +16,7 @@ export function LoginGate({
   const [username, setUsername] = useState(expectedUsername)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [rememberDevice, setRememberDevice] = useState(true)
   const [error, setError] = useState('')
 
   const handleSubmit = (e: FormEvent) => {
@@ -25,7 +26,7 @@ export function LoginGate({
       password === expectedPassword
     ) {
       setError('')
-      onLoginSuccess()
+      onLoginSuccess(rememberDevice)
     } else {
       setError('Invalid Owner Login ID or Password.')
     }
@@ -102,6 +103,16 @@ export function LoginGate({
               </button>
             </div>
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700">
+            <input
+              type="checkbox"
+              checked={rememberDevice}
+              onChange={(e) => setRememberDevice(e.target.checked)}
+              className="h-4 w-4 rounded border-stone-300 accent-amber-600"
+            />
+            Keep me logged in on this device (don&apos;t ask again)
+          </label>
 
           {error && (
             <p className="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">

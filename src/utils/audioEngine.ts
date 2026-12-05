@@ -218,6 +218,26 @@ class StudioAudioEngine {
     osc.stop(now + 0.22)
   }
 
+  public playCountdownBeep(isGo = false): void {
+    const ctx = this.ensureContext()
+    if (!ctx || !this.sfxGain) return
+    const now = ctx.currentTime
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = isGo ? 'triangle' : 'sine'
+    osc.frequency.setValueAtTime(isGo ? 1046.5 : 660, now)
+
+    gain.gain.setValueAtTime(0.001, now)
+    gain.gain.linearRampToValueAtTime(isGo ? 0.3 : 0.24, now + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.36 : 0.18))
+
+    osc.connect(gain)
+    gain.connect(this.sfxGain)
+    osc.start(now)
+    osc.stop(now + (isGo ? 0.38 : 0.2))
+  }
+
   public playSuspensePulse(): void {
     const ctx = this.ensureContext()
     if (!ctx || !this.sfxGain) return
