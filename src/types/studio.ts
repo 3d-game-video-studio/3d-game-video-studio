@@ -157,5 +157,5 @@ export interface GameSceneProps {
   resolvedAnswerLabel: string
   resolvedQuestionLabel: string
   onWheelTick?: (pitchFactor?: number) => void
-  onCue?: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish' | 'countdown') => void
+  onCue?: (cue: 'shuffle' | 'pop') => void
 }

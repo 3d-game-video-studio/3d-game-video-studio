@@ -7,28 +7,6 @@ import type {
   StudioSettings,
 } from '../types/studio'
 
-export interface ColorOptionMeta {
-  name: string
-  hex: string
-}
-
-export const COLOR_PALETTE: ColorOptionMeta[] = [
-  { name: 'Crimson', hex: '#dc2626' },
-  { name: 'Cobalt', hex: '#2563eb' },
-  { name: 'Emerald', hex: '#059669' },
-  { name: 'Amber', hex: '#d97706' },
-  { name: 'Violet', hex: '#7c3aed' },
-  { name: 'Cyan', hex: '#0891b2' },
-  { name: 'Rose', hex: '#e11d48' },
-  { name: 'Teal', hex: '#0d9488' },
-  { name: 'Gold', hex: '#eab308' },
-  { name: 'White', hex: '#f8fafc' },
-]
-
-export function getColorHex(name: string): string {
-  return COLOR_PALETTE.find((c) => c.name === name)?.hex ?? '#f59e0b'
-}
-
 export const CUP_COUNT_OPTIONS = [3, 4, 6, 8, 10, 15, 20] as const
 
 export const CAMERA_MODE_OPTIONS: Array<{ id: CameraMode; label: string }> = [

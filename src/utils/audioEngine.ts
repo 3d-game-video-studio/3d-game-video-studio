@@ -286,49 +286,7 @@ class StudioAudioEngine {
     src.stop(now + 0.22)
   }
 
-  public playDiceBounce(intensity = 0.7): void {
-    const ctx = this.ensureContext()
-    if (!ctx || !this.sfxGain) return
-    const now = ctx.currentTime
-
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(260 + intensity * 180, now)
-    osc.frequency.exponentialRampToValueAtTime(75, now + 0.065)
-
-    gain.gain.setValueAtTime(0.32 * Math.min(1, intensity), now)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075)
-
-    osc.connect(gain)
-    gain.connect(this.sfxGain)
-    osc.start(now)
-    osc.stop(now + 0.08)
-  }
-
-  public playLotteryRattle(): void {
-    const ctx = this.ensureContext()
-    if (!ctx || !this.sfxGain) return
-    const now = ctx.currentTime
-    if (now - this.lastTickTime < 0.08) return
-    this.lastTickTime = now
-
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(620 + Math.random() * 480, now)
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.04)
-
-    gain.gain.setValueAtTime(0.14, now)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045)
-
-    osc.connect(gain)
-    gain.connect(this.sfxGain)
-    osc.start(now)
-    osc.stop(now + 0.05)
-  }
-
-  public playLotteryPop(): void {
+  public playBallRevealPop(): void {
     const ctx = this.ensureContext()
     if (!ctx || !this.sfxGain) return
     const now = ctx.currentTime
@@ -343,26 +301,6 @@ class StudioAudioEngine {
     gain.connect(this.sfxGain)
     osc.start(now)
     osc.stop(now + 0.22)
-  }
-
-  public playCountdownBeep(isGo = false): void {
-    const ctx = this.ensureContext()
-    if (!ctx || !this.sfxGain) return
-    const now = ctx.currentTime
-
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = isGo ? 'triangle' : 'sine'
-    osc.frequency.setValueAtTime(isGo ? 1046.5 : 660, now)
-
-    gain.gain.setValueAtTime(0.001, now)
-    gain.gain.linearRampToValueAtTime(isGo ? 0.3 : 0.24, now + 0.02)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.36 : 0.18))
-
-    osc.connect(gain)
-    gain.connect(this.sfxGain)
-    osc.start(now)
-    osc.stop(now + (isGo ? 0.38 : 0.2))
   }
 
   public playSuspensePulse(): void {
@@ -408,23 +346,6 @@ class StudioAudioEngine {
       osc.start(start)
       osc.stop(start + 0.75)
     })
-  }
-
-  public playCardFlip(): void {
-    const ctx = this.ensureContext()
-    if (!ctx || !this.sfxGain) return
-    const now = ctx.currentTime
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = 'triangle'
-    osc.frequency.setValueAtTime(420, now)
-    osc.frequency.exponentialRampToValueAtTime(190, now + 0.085)
-    gain.gain.setValueAtTime(0.22, now)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095)
-    osc.connect(gain)
-    gain.connect(this.sfxGain)
-    osc.start(now)
-    osc.stop(now + 0.1)
   }
 }
 

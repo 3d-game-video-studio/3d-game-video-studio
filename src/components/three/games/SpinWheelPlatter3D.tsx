@@ -9,7 +9,6 @@ import { computeWheelAngle, usePegTick } from './wheelMath'
 interface SpinWheelPlatter3DProps {
   options: ResultOption[]
   targetValue: string
-  mode: 'lucky' | 'color'
   speedMultiplier: number
   revealAnswer: boolean
   cameraMode: CameraMode
@@ -23,7 +22,6 @@ interface SpinWheelPlatter3DProps {
 export function SpinWheelPlatter3D({
   options,
   targetValue,
-  mode,
   speedMultiplier,
   revealAnswer,
   cameraMode,
@@ -38,7 +36,7 @@ export function SpinWheelPlatter3D({
   const cameraOverrideRef = useRef<CameraTargetOverride | null>(null)
   const checkPegTick = usePegTick(onWheelTick)
 
-  const wheelTexture = useMemo(() => createWheelTexture(options, mode), [options, mode])
+  const wheelTexture = useMemo(() => createWheelTexture(options), [options])
   const woodTex = useMemo(() => createWoodGrainTexture('mahogany'), [])
   useEffect(() => {
     return () => {

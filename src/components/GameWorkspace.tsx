@@ -341,19 +341,11 @@ export function GameWorkspace({
     rafRef.current = window.requestAnimationFrame(tick)
   }
 
-  const handleCue = useCallback(
-    (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish' | 'countdown') => {
-      if (isPausedRef.current) return
-      if (cue === 'shuffle') audioEngine.playCupShuffle()
-      else if (cue === 'bounce') audioEngine.playDiceBounce(0.75)
-      else if (cue === 'rattle') audioEngine.playLotteryRattle()
-      else if (cue === 'pop') audioEngine.playLotteryPop()
-      else if (cue === 'flip') audioEngine.playCardFlip()
-      else if (cue === 'finish') audioEngine.playRevealFanfare()
-      else if (cue === 'countdown') audioEngine.playCountdownBeep(false)
-    },
-    [],
-  )
+  const handleCue = useCallback((cue: 'shuffle' | 'pop') => {
+    if (isPausedRef.current) return
+    if (cue === 'shuffle') audioEngine.playCupShuffle()
+    else if (cue === 'pop') audioEngine.playBallRevealPop()
+  }, [])
 
   const handleWheelTick = useCallback((pitch?: number) => {
     if (!isPausedRef.current) audioEngine.playWheelTick(pitch)

@@ -23,7 +23,6 @@ export function CupBallChallenge3D({
       difficulty={config.cupDifficulty}
       speedMultiplier={config.speedMultiplier}
       revealAnswer={config.revealAnswer}
-      translucent={false}
       cameraMode={config.cameraMode}
       progress={progress}
       actionProgress={actionProgress}

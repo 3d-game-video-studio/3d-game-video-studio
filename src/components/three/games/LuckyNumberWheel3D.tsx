@@ -20,7 +20,6 @@ export function LuckyNumberWheel3D({
     <SpinWheelPlatter3D
       options={options}
       targetValue={resolvedResultValue}
-      mode="lucky"
       speedMultiplier={config.speedMultiplier}
       revealAnswer={config.revealAnswer}
       cameraMode={config.cameraMode}

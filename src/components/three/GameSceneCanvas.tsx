@@ -47,7 +47,7 @@ interface GameSceneCanvasProps {
   resolvedQuestionLabel: string
   onCanvasReady: (canvas: HTMLCanvasElement | null) => void
   onWheelTick: (pitchFactor?: number) => void
-  onCue: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish' | 'countdown') => void
+  onCue: (cue: 'shuffle' | 'pop') => void
 }
 
 export function GameSceneCanvas({

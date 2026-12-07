@@ -19,14 +19,13 @@ interface CupShuffleArena3DProps {
   difficulty: DifficultyLevel
   speedMultiplier: number
   revealAnswer: boolean
-  translucent: boolean
   cameraMode: CameraMode
   progress: number
   actionProgress: number
   phase: TimelinePhase
   isPlaying: boolean
   roundSeed: number
-  onCue?: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish' | 'countdown') => void
+  onCue?: (cue: 'shuffle' | 'pop') => void
 }
 
 function getCupGridLayout(count: CupCountOption) {
@@ -56,7 +55,6 @@ export function CupShuffleArena3D({
   difficulty,
   speedMultiplier,
   revealAnswer,
-  translucent,
   cameraMode,
   progress,
   actionProgress,
@@ -73,10 +71,7 @@ export function CupShuffleArena3D({
   const revealCueRef = useRef(false)
   const setupTimerRef = useRef(0)
 
-  const feltTex = useMemo(
-    () => createFeltTableTexture(translucent ? 'navy' : 'emerald'),
-    [translucent],
-  )
+  const feltTex = useMemo(() => createFeltTableTexture('emerald'), [])
   const woodRailTex = useMemo(() => createWoodGrainTexture('mahogany'), [])
   const cupWoodTex = useMemo(() => createWoodGrainTexture('mahogany'), [])
   const badgeTextures = useMemo(
@@ -94,8 +89,8 @@ export function CupShuffleArena3D({
       new THREE.Vector2(0.35, 1.24),
       new THREE.Vector2(0.0, 1.25),
     ]
-    return new THREE.LatheGeometry(pts, translucent ? 8 : 36)
-  }, [translucent])
+    return new THREE.LatheGeometry(pts, 36)
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -132,11 +127,11 @@ export function CupShuffleArena3D({
         cupCount,
         shuffleCount,
         safeStart,
-        roundSeed + (translucent ? 101 : 19),
+        roundSeed + 19,
         safeFinal,
         difficulty,
       ),
-    [cupCount, shuffleCount, safeStart, roundSeed, translucent, safeFinal, difficulty],
+    [cupCount, shuffleCount, safeStart, roundSeed, safeFinal, difficulty],
   )
 
   useFrame((_, delta) => {
@@ -199,10 +194,8 @@ export function CupShuffleArena3D({
         const dist = Math.hypot(dx, dz) || 1
         const nx = -dz / dist
         const nz = dx / dist
-        // Follow the Ball emphasizes deeper crossing figure-8 arcs vs Cup & Ball traditional shuffle
-        const arcFactor = translucent ? 0.65 : 0.48
         const arcAmp =
-          Math.min(1.55, Math.max(0.6, dist * arcFactor)) *
+          Math.min(1.55, Math.max(0.6, dist * 0.48)) *
           (difficulty === 'hard' ? 1.18 : 1) *
           active.arcSign
         const arcOffset = Math.sin(frac * Math.PI) * arcAmp
@@ -211,11 +204,6 @@ export function CupShuffleArena3D({
         cupZ[cupA] = THREE.MathUtils.lerp(zA, zB, frac) + nz * arcOffset
         cupX[cupB] = THREE.MathUtils.lerp(xB, xA, frac) - nx * arcOffset
         cupZ[cupB] = THREE.MathUtils.lerp(zB, zA, frac) - nz * arcOffset
-
-        if (translucent) {
-          // Subtle figure-8 depth lift for optical crossing paths
-          cupY[cupA] = Math.sin(frac * Math.PI) * 0.16 * layout.cupScale
-        }
 
         const lean = Math.sin(frac * Math.PI) * 0.06 * Math.sign(xB - xA || 1)
         cupTiltZ[cupA] = -lean
@@ -245,7 +233,7 @@ export function CupShuffleArena3D({
       }
     }
 
-    const showBadges = translucent || phase === 'thinking' || phase === 'reveal' || phase === 'ending'
+    const showBadges = phase === 'thinking' || phase === 'reveal' || phase === 'ending'
     const badgeScale = showBadges ? 1 : 0
 
     for (let cid = 0; cid < cupCount; cid++) {
@@ -267,7 +255,7 @@ export function CupShuffleArena3D({
       ballRef.current.scale.setScalar(layout.cupScale)
       const isInitialInspect = phase === 'setup'
       const isFinalReveal = revealAnswer && (phase === 'reveal' || phase === 'ending')
-      ballRef.current.visible = translucent || isInitialInspect || isFinalReveal
+      ballRef.current.visible = isInitialInspect || isFinalReveal
     }
 
     const zoomOut = phase === 'reveal' && revealAnswer ? layout.camY * 0.84 : layout.camY
@@ -310,7 +298,7 @@ export function CupShuffleArena3D({
           metalness={0.22}
           roughness={0.26}
           emissive="#b45309"
-          emissiveIntensity={translucent ? 0.22 : 0.06}
+          emissiveIntensity={0.06}
         />
       </mesh>
 
@@ -321,54 +309,28 @@ export function CupShuffleArena3D({
             cupRefs.current[idx] = el
           }}
         >
-          <mesh geometry={cupLatheGeom} castShadow={!translucent} receiveShadow>
-            {translucent ? (
-              <meshPhysicalMaterial
-                color="#0ea5e9"
-                transparent
-                opacity={0.74}
-                roughness={0.14}
-                metalness={0.28}
-                clearcoat={1}
-                clearcoatRoughness={0.06}
-                reflectivity={0.95}
-                side={THREE.DoubleSide}
-              />
-            ) : (
-              <meshStandardMaterial
-                map={cupWoodTex}
-                color="#9a3412"
-                metalness={0.22}
-                roughness={0.32}
-              />
-            )}
+          <mesh geometry={cupLatheGeom} castShadow receiveShadow>
+            <meshStandardMaterial
+              map={cupWoodTex}
+              color="#9a3412"
+              metalness={0.22}
+              roughness={0.32}
+            />
           </mesh>
 
           <mesh position={[0, 0.035, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <torusGeometry args={[0.54, 0.032, 14, 36]} />
-            <meshStandardMaterial
-              color={translucent ? '#cbd5e1' : '#d4af37'}
-              metalness={0.94}
-              roughness={0.16}
-            />
+            <meshStandardMaterial color="#d4af37" metalness={0.94} roughness={0.16} />
           </mesh>
 
           <mesh position={[0, 0.65, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[0.455, 0.018, 12, 32]} />
-            <meshStandardMaterial
-              color={translucent ? '#94a3b8' : '#f5d77a'}
-              metalness={0.95}
-              roughness={0.15}
-            />
+            <meshStandardMaterial color="#f5d77a" metalness={0.95} roughness={0.15} />
           </mesh>
 
           <mesh position={[0, 1.32, 0]} castShadow>
             <sphereGeometry args={[0.1, 18, 18]} />
-            <meshStandardMaterial
-              color={translucent ? '#e2e8f0' : '#d4af37'}
-              metalness={0.94}
-              roughness={0.14}
-            />
+            <meshStandardMaterial color="#d4af37" metalness={0.94} roughness={0.14} />
           </mesh>
 
           <mesh
