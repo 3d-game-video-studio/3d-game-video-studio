@@ -71,12 +71,19 @@ export function MemoryChallenge3D({
     }
   }, [feltTex, walnutTex, textures])
 
-  // Lay cards on an angled felt board resting on the studio table
-  const positions = useMemo<[number, number, number][]>(() => {
-    const cols = count === 6 ? 3 : count === 12 ? 4 : count / 2
+  // Lay cards in portrait-optimized symmetrical grids (2x3, 2x4, 2x5, 3x4) on the felt table
+  const gridMeta = useMemo(() => {
+    const cols = count === 12 ? 3 : 2
     const rows = Math.ceil(count / cols)
-    const spacingX = count >= 10 ? 1.24 : 1.44
-    const spacingZ = rows >= 3 ? 1.24 : 1.5
+    const spacingX = cols === 3 ? 1.22 : 1.38
+    const spacingZ = rows >= 5 ? 1.15 : 1.24
+    const boardW = (cols - 1) * spacingX + 1.65
+    const boardD = (rows - 1) * spacingZ + 1.65
+    return { cols, rows, spacingX, spacingZ, boardW, boardD }
+  }, [count])
+
+  const positions = useMemo<[number, number, number][]>(() => {
+    const { cols, rows, spacingX, spacingZ } = gridMeta
     return scenario.items.map((_, idx) => {
       const r = Math.floor(idx / cols)
       const c = idx % cols
@@ -84,7 +91,7 @@ export function MemoryChallenge3D({
       const z = (r - (rows - 1) / 2) * spacingZ
       return [x, 0.14, z]
     })
-  }, [count, scenario.items])
+  }, [gridMeta, scenario.items])
 
   const studyEnd = useMemo(() => {
     const ratio = config.memoryDisplaySec / Math.max(15, totalDurationSec)
@@ -155,10 +162,12 @@ export function MemoryChallenge3D({
         lookAt: [hx * 0.8, 0.2, hz],
       }
     } else {
-      const drift = Math.sin(progress * Math.PI * 2) * 0.22
+      const drift = Math.sin(progress * Math.PI * 2) * 0.18
+      const baseH = gridMeta.rows >= 5 ? 5.8 : gridMeta.rows === 4 ? 5.2 : 4.7
+      const baseD = gridMeta.rows >= 5 ? 5.2 : gridMeta.rows === 4 ? 4.8 : 4.3
       cameraOverrideRef.current = {
-        pos: [drift, count >= 10 ? 5.2 : 4.6, count >= 10 ? 4.8 : 4.2],
-        lookAt: [0, 0.1, 0.15],
+        pos: [drift, baseH, baseD],
+        lookAt: [0, 0.1, 0.12],
       }
     }
   })
@@ -168,8 +177,8 @@ export function MemoryChallenge3D({
       <StudioLighting
         phase={phase}
         progress={progress}
-        baseCameraPos={[0, 4.7, 4.4]}
-        lookAtPos={[0, 0.1, 0.15]}
+        baseCameraPos={[0, 5.1, 4.7]}
+        lookAtPos={[0, 0.1, 0.12]}
         cameraOverrideRef={cameraOverrideRef}
         tableY={-0.12}
       />
@@ -177,11 +186,11 @@ export function MemoryChallenge3D({
       {/* Felt & Walnut Game Board Grounded on Studio Desk */}
       <group position={[0, -0.04, 0]}>
         <mesh position={[0, 0.04, 0]} receiveShadow>
-          <boxGeometry args={[6.4, 0.08, 4.8]} />
+          <boxGeometry args={[gridMeta.boardW, 0.08, gridMeta.boardD]} />
           <meshStandardMaterial map={feltTex} metalness={0.04} roughness={0.92} />
         </mesh>
         <mesh position={[0, -0.01, 0]} castShadow receiveShadow>
-          <boxGeometry args={[6.85, 0.1, 5.2]} />
+          <boxGeometry args={[gridMeta.boardW + 0.36, 0.1, gridMeta.boardD + 0.36]} />
           <meshStandardMaterial map={walnutTex} metalness={0.14} roughness={0.36} />
         </mesh>
       </group>

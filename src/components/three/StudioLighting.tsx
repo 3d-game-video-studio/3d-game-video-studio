@@ -46,8 +46,8 @@ export function StudioLighting({
     const [lx, ly, lz] = ov ? ov.lookAt : lookAtPos
     const aspect = size.width / Math.max(1, size.height)
     const portraitScale =
-      aspect >= 1 ? 1 : Math.min(1.54, 1.02 / Math.max(0.55, aspect))
-    const fullViewScale = ov ? Math.min(1.34, portraitScale * 1.03) : 1.1 * portraitScale
+      aspect >= 1 ? 1 : Math.min(1.82, 1.06 / Math.max(0.54, aspect))
+    const fullViewScale = ov ? portraitScale * 1.08 : 1.12 * portraitScale
 
     const now = performance.now() * 0.001
     // Subtle natural real-camera handheld breathing so the shot feels filmed live

@@ -85,7 +85,7 @@ export function CupShuffleArena3D({
   }, [feltTex, woodRailTex, cupWoodTex, cupLatheGeom, badgeTextures])
 
   const slots = useMemo<[number, number][]>(() => {
-    const spacing = cupCount === 3 ? 1.82 : 1.5
+    const spacing = cupCount === 3 ? 1.54 : 1.24
     const half = (cupCount - 1) / 2
     return Array.from({ length: cupCount }, (_, i) => [(i - half) * spacing, 0])
   }, [cupCount])
@@ -229,7 +229,7 @@ export function CupShuffleArena3D({
     }
 
     cameraOverrideRef.current = {
-      pos: [camFocusX, progress >= 0.86 && revealAnswer ? 3.45 : 4.1, 6.1],
+      pos: [camFocusX, progress >= 0.86 && revealAnswer ? 3.8 : 4.4, 6.8],
       lookAt: [camFocusX, 0.4, camFocusZ],
     }
   })
@@ -239,7 +239,7 @@ export function CupShuffleArena3D({
       <StudioLighting
         phase={phase}
         progress={progress}
-        baseCameraPos={[0, 4.1, 6.1]}
+        baseCameraPos={[0, 4.4, 6.8]}
         lookAtPos={[0, 0.4, 0]}
         cameraOverrideRef={cameraOverrideRef}
         tableY={-0.18}
