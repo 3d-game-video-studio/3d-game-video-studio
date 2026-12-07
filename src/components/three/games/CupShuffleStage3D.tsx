@@ -217,8 +217,8 @@ export function CupShuffleStage3D({
         cupZ[cid] = layout.slots[slot][1]
       }
 
-      if (progress >= 0.82) {
-        const revealLift = easeOutCubic(Math.min(1, (progress - 0.82) / 0.08))
+      if (progress >= 0.81) {
+        const revealLift = easeOutCubic(Math.min(1, (progress - 0.81) / 0.05))
         cupY[plan.ballCupId] = revealLift * 1.15 * layout.cupScale
       }
     }

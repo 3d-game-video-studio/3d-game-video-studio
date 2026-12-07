@@ -375,7 +375,7 @@ export class StudioVideoRecorder {
       ctx.textBaseline = 'middle'
       ctx.fillText(cdLabel, 0, 0)
       ctx.restore()
-    } else if (state.phase === 'reveal' || state.phase === 'ending') {
+    } else if (state.phase === 'ending') {
       // Huge bold centered winning result directly over the center of the game
       ctx.save()
       const centerY = stageTop + stageH / 2

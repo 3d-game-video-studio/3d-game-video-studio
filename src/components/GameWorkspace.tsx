@@ -444,8 +444,8 @@ export function GameWorkspace({
               )
             })()}
 
-            {/* Huge Centered Winning Number / Color Overlay */}
-            {(phase === 'reveal' || phase === 'ending') && (
+            {/* Huge Centered Winning Number / Color Overlay (shown after slight reveal pause) */}
+            {phase === 'ending' && (
               <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-4 text-center">
                 <div className="rounded-3xl bg-black/35 px-6 py-4 backdrop-blur-[2px]">
                   <p className="text-[10px] font-bold tracking-[0.28em] text-amber-300 uppercase drop-shadow">
