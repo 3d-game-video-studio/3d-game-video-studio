@@ -128,7 +128,7 @@ export function App() {
   const latestClip = clips.find((c) => c.id === selectedClipId) ?? clips[0] ?? null
 
   return (
-    <div className="studio-grid-bg min-h-screen text-slate-100">
+    <div className="studio-grid-bg min-h-screen text-slate-900">
       <SidebarNav
         activeSection={activeSection}
         videoCount={clips.length}

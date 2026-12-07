@@ -38,7 +38,7 @@ export function GameAdminControls({
       {gameId === 'cup-ball-challenge' && (
         <div className="space-y-3">
           <div>
-            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               Count: Select Number of Cups ({config.cupCount} Cups)
             </p>
             <div className="grid grid-cols-7 gap-1.5">
@@ -55,8 +55,8 @@ export function GameAdminControls({
                   }
                   className={`rounded-xl border py-2 text-xs font-extrabold transition ${
                     config.cupCount === cnt
-                      ? 'border-amber-400 bg-amber-400/22 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'
+                      ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
+                      : 'border-violet-200 bg-white text-slate-700 hover:border-violet-400 hover:bg-violet-50'
                   }`}
                 >
                   {cnt}
@@ -66,7 +66,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Starting Cup Position (Before Shuffle)
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -78,8 +78,8 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ startingCup: cup })}
                   className={`min-w-[44px] rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
                     config.startingCup === cup
-                      ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-100 text-violet-800'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300'
                   }`}
                 >
                   #{cup}
@@ -89,9 +89,9 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
               <span>Number of Shuffles</span>
-              <span className="text-amber-300">{config.shuffleCount} swaps</span>
+              <span className="text-violet-700">{config.shuffleCount} swaps</span>
             </div>
             <input
               type="range"
@@ -101,17 +101,17 @@ export function GameAdminControls({
               disabled={isLocked}
               value={config.shuffleCount}
               onChange={(e) => onUpdateConfig({ shuffleCount: Number(e.target.value) })}
-              className="mt-1.5 w-full accent-amber-400"
+              className="mt-1.5 w-full accent-violet-600"
             />
           </div>
         </div>
       )}
 
-      {/* Game 2: Lucky Number Wheel — 1 to 5, 1 to 10, 1 to 20 presets + winning number */}
+      {/* Game 2: Lucky Number Wheel — 1 to 5, 1 to 10, 1 to 20 */}
       {gameId === 'lucky-number-wheel' && (
         <div className="space-y-3">
           <div>
-            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               Count: Wheel Number Range ({config.availableNumbers.length} Numbers)
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -137,8 +137,8 @@ export function GameAdminControls({
                     }}
                     className={`rounded-xl border py-2 text-xs font-extrabold transition ${
                       isExact
-                        ? 'border-amber-400 bg-amber-400/22 text-amber-200'
-                        : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'
+                        ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
+                        : 'border-violet-200 bg-white text-slate-700 hover:border-violet-400 hover:bg-violet-50'
                     }`}
                   >
                     {preset.label}
@@ -149,7 +149,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Customize Individual Numbers (Optional)
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -171,8 +171,8 @@ export function GameAdminControls({
                     }}
                     className={`h-8 w-8 rounded-lg border text-xs font-bold transition ${
                       active
-                        ? 'border-amber-400/60 bg-amber-400/18 text-amber-200'
-                        : 'border-slate-800 bg-slate-950 text-slate-500'
+                        ? 'border-violet-300 bg-violet-100 text-violet-800'
+                        : 'border-slate-200 bg-slate-50 text-slate-400'
                     }`}
                   >
                     {n}
@@ -183,7 +183,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <label className="mb-1.5 block text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Set Winning Number Before Start
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -195,8 +195,8 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ winningNumber: n })}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
                     config.winningNumber === n
-                      ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
                   #{n}
@@ -211,7 +211,7 @@ export function GameAdminControls({
       {gameId === 'rolling-ball-race' && (
         <div className="space-y-3">
           <div>
-            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               Count: Racing Balls
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -232,8 +232,8 @@ export function GameAdminControls({
                   }}
                   className={`rounded-xl border py-2 text-xs font-bold transition ${
                     config.raceBallCount === cnt
-                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-violet-200 bg-white text-slate-700'
                   }`}
                 >
                   {cnt} Balls
@@ -243,7 +243,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Select Track Design
             </p>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
@@ -255,8 +255,8 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ raceTrack: tr.id })}
                   className={`rounded-xl border px-3 py-2 text-left transition ${
                     config.raceTrack === tr.id
-                      ? 'border-amber-400/60 bg-amber-400/15 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-500 bg-violet-50 text-violet-900'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
                   <p className="text-xs font-bold">{tr.label}</p>
@@ -266,7 +266,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Active Colors &amp; Set Race Winner
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -293,15 +293,15 @@ export function GameAdminControls({
                     }}
                     className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                       isWinner
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                        ? 'border-violet-600 bg-violet-600 text-white'
                         : active
-                          ? 'border-amber-400/50 bg-slate-800 text-white'
-                          : 'border-slate-800 bg-slate-950 text-slate-500'
+                          ? 'border-violet-300 bg-violet-50 text-slate-900'
+                          : 'border-slate-200 bg-slate-50 text-slate-400'
                     }`}
                   >
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.hex }} />
+                    <span className="h-2.5 w-2.5 rounded-full border border-black/15" style={{ backgroundColor: c.hex }} />
                     {c.name}
-                    {isWinner && <Check className="h-3 w-3 text-emerald-300" />}
+                    {isWinner && <Check className="h-3 w-3 text-white" />}
                   </button>
                 )
               })}
@@ -310,11 +310,11 @@ export function GameAdminControls({
         </div>
       )}
 
-      {/* Game 4: Lucky Ball Machine — 1 to 5, 1 to 10, 1 to 20 presets + ball colors */}
+      {/* Game 4: Lucky Ball Machine — 1 to 5, 1 to 10, 1 to 20 */}
       {gameId === 'lucky-ball-machine' && (
         <div className="space-y-3">
           <div>
-            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               Count: Balls in Chamber ({config.lotteryNumbers.length} Balls)
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -336,8 +336,8 @@ export function GameAdminControls({
                   }}
                   className={`rounded-xl border py-2 text-xs font-extrabold transition ${
                     config.lotteryNumbers.length === preset.max
-                      ? 'border-amber-400 bg-amber-400/22 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-violet-200 bg-white text-slate-700'
                   }`}
                 >
                   {preset.label}
@@ -347,7 +347,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Select Final Winning Ball
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -359,8 +359,8 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ winningLotteryNumber: n })}
                   className={`h-8 w-9 rounded-lg border text-xs font-bold transition ${
                     config.winningLotteryNumber === n
-                      ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
                   #{n}
@@ -370,7 +370,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Ball Colors in Chamber
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -388,8 +388,8 @@ export function GameAdminControls({
                     }
                     className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
                       active
-                        ? 'border-amber-400/50 bg-slate-800 text-white'
-                        : 'border-slate-800 bg-slate-950 text-slate-500'
+                        ? 'border-violet-300 bg-violet-50 text-slate-900'
+                        : 'border-slate-200 bg-slate-50 text-slate-400'
                     }`}
                   >
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.hex }} />
@@ -406,7 +406,7 @@ export function GameAdminControls({
       {gameId === 'color-selector' && (
         <div className="space-y-3">
           <div>
-            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               Count: Color Sections ({config.selectorColors.length} Colors, 6–10)
             </p>
             <div className="mb-2 grid grid-cols-3 gap-2">
@@ -422,8 +422,8 @@ export function GameAdminControls({
                   }}
                   className={`rounded-xl border py-2 text-xs font-bold ${
                     config.selectorColors.length === cnt
-                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-violet-200 bg-white text-slate-700'
                   }`}
                 >
                   {cnt} Colors
@@ -447,8 +447,8 @@ export function GameAdminControls({
                     }}
                     className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
                       active
-                        ? 'border-amber-400/50 bg-slate-800 text-white'
-                        : 'border-slate-800 bg-slate-950 text-slate-500'
+                        ? 'border-violet-300 bg-violet-50 text-slate-900'
+                        : 'border-slate-200 bg-slate-50 text-slate-400'
                     }`}
                   >
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.hex }} />
@@ -460,7 +460,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Select Final Winning Color
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -472,12 +472,12 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ winningColor: c })}
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
                     config.winningColor === c
-                      ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
                   <span
-                    className="h-2.5 w-2.5 rounded-full"
+                    className="h-2.5 w-2.5 rounded-full border border-black/15"
                     style={{ backgroundColor: getColorHex(c) }}
                   />
                   {c}
@@ -488,11 +488,11 @@ export function GameAdminControls({
         </div>
       )}
 
-      {/* Game 6: Follow The Ball — 3, 4, 6, 8, 10, 15, 20 Crystal Containers */}
+      {/* Game 6: Follow The Ball — 3, 4, 6, 8, 10, 15, 20 */}
       {gameId === 'follow-the-ball' && (
         <div className="space-y-3">
           <div>
-            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               Count: Select Containers ({config.followContainerCount} Crystal Cups)
             </p>
             <div className="grid grid-cols-7 gap-1.5">
@@ -510,8 +510,8 @@ export function GameAdminControls({
                   }
                   className={`rounded-xl border py-2 text-xs font-extrabold ${
                     config.followContainerCount === cnt
-                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-violet-200 bg-white text-slate-700'
                   }`}
                 >
                   {cnt}
@@ -522,7 +522,7 @@ export function GameAdminControls({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <p className="mb-1 text-[10px] font-semibold text-slate-400 uppercase">
+              <p className="mb-1 text-[10px] font-semibold text-slate-500 uppercase">
                 Start Position
               </p>
               <div className="flex flex-wrap gap-1">
@@ -534,8 +534,8 @@ export function GameAdminControls({
                     onClick={() => onUpdateConfig({ followStartPos: pos })}
                     className={`min-w-[36px] rounded-lg border px-2 py-1 text-xs font-bold ${
                       config.followStartPos === pos
-                        ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                        : 'border-slate-800 bg-slate-900 text-slate-300'
+                        ? 'border-violet-600 bg-violet-100 text-violet-800'
+                        : 'border-slate-200 bg-white text-slate-700'
                     }`}
                   >
                     #{pos}
@@ -544,7 +544,7 @@ export function GameAdminControls({
               </div>
             </div>
             <div>
-              <p className="mb-1 text-[10px] font-semibold text-slate-400 uppercase">
+              <p className="mb-1 text-[10px] font-semibold text-slate-500 uppercase">
                 Final Ball Position
               </p>
               <div className="flex flex-wrap gap-1">
@@ -556,8 +556,8 @@ export function GameAdminControls({
                     onClick={() => onUpdateConfig({ followFinalPos: pos })}
                     className={`min-w-[36px] rounded-lg border px-2 py-1 text-xs font-bold ${
                       config.followFinalPos === pos
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                        : 'border-slate-800 bg-slate-900 text-slate-300'
+                        ? 'border-violet-600 bg-violet-600 text-white'
+                        : 'border-slate-200 bg-white text-slate-700'
                     }`}
                   >
                     #{pos}
@@ -568,7 +568,7 @@ export function GameAdminControls({
           </div>
 
           <div>
-            <p className="mb-1 text-[10px] font-semibold text-slate-400 uppercase">
+            <p className="mb-1 text-[10px] font-semibold text-slate-500 uppercase">
               Movement Complexity
             </p>
             <div className="grid grid-cols-3 gap-1.5">
@@ -580,8 +580,8 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ followComplexity: m.id })}
                   className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold ${
                     config.followComplexity === m.id
-                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
                   {m.label}
@@ -596,7 +596,7 @@ export function GameAdminControls({
       {gameId === 'memory-challenge' && (
         <div className="space-y-3">
           <div>
-            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               Count: Objects ({config.memoryObjectCount} Tiles) &amp; Challenge Mode
             </p>
             <div className="mb-2 grid grid-cols-4 gap-1.5">
@@ -608,8 +608,8 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ memoryObjectCount: cnt })}
                   className={`rounded-xl border py-2 text-xs font-bold ${
                     config.memoryObjectCount === cnt
-                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-violet-200 bg-white text-slate-700'
                   }`}
                 >
                   {cnt} Objects
@@ -625,8 +625,8 @@ export function GameAdminControls({
                   onClick={() => onUpdateConfig({ memoryMode: m.id })}
                   className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold ${
                     config.memoryMode === m.id
-                      ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                      : 'border-slate-800 bg-slate-900 text-slate-300'
+                      ? 'border-violet-600 bg-violet-100 text-violet-900'
+                      : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
                   {m.label}
@@ -637,7 +637,7 @@ export function GameAdminControls({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <p className="mb-1 text-[10px] font-semibold text-slate-400 uppercase">
+              <p className="mb-1 text-[10px] font-semibold text-slate-500 uppercase">
                 Difficulty
               </p>
               <div className="grid grid-cols-3 gap-1">
@@ -649,8 +649,8 @@ export function GameAdminControls({
                     onClick={() => onUpdateConfig({ memoryDifficulty: d.id })}
                     className={`rounded-lg border py-1.5 text-[10px] font-bold ${
                       config.memoryDifficulty === d.id
-                        ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                        : 'border-slate-800 bg-slate-900 text-slate-300'
+                        ? 'border-violet-600 bg-violet-600 text-white'
+                        : 'border-slate-200 bg-white text-slate-700'
                     }`}
                   >
                     {d.id.toUpperCase()}
@@ -659,9 +659,9 @@ export function GameAdminControls({
               </div>
             </div>
             <div>
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
                 <span>Memory Display</span>
-                <span className="text-amber-300">{config.memoryDisplaySec}s</span>
+                <span className="text-violet-700">{config.memoryDisplaySec}s</span>
               </div>
               <input
                 type="range"
@@ -671,7 +671,7 @@ export function GameAdminControls({
                 disabled={isLocked}
                 value={config.memoryDisplaySec}
                 onChange={(e) => onUpdateConfig({ memoryDisplaySec: Number(e.target.value) })}
-                className="mt-2 w-full accent-amber-400"
+                className="mt-2 w-full accent-violet-600"
               />
             </div>
           </div>
@@ -679,11 +679,11 @@ export function GameAdminControls({
       )}
 
       {/* Common Speed & Final Reveal Toggle */}
-      <div className="grid grid-cols-1 gap-3 border-t border-slate-800/80 pt-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+      <div className="grid grid-cols-1 gap-3 border-t border-violet-100 pt-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-3">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
             <span>Animation Speed</span>
-            <span className="text-amber-300">{config.speedMultiplier.toFixed(1)}×</span>
+            <span className="text-violet-700">{config.speedMultiplier.toFixed(1)}×</span>
           </div>
           <input
             type="range"
@@ -693,7 +693,7 @@ export function GameAdminControls({
             disabled={isLocked}
             value={config.speedMultiplier}
             onChange={(e) => onUpdateConfig({ speedMultiplier: Number(e.target.value) })}
-            className="mt-2 w-full accent-amber-400"
+            className="mt-2 w-full accent-violet-600"
           />
         </div>
 
@@ -703,8 +703,8 @@ export function GameAdminControls({
           onClick={() => onUpdateConfig({ revealAnswer: !config.revealAnswer })}
           className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
             config.revealAnswer
-              ? 'border-emerald-500/50 bg-emerald-500/12 text-emerald-200'
-              : 'border-slate-700 bg-slate-900/70 text-slate-300'
+              ? 'border-violet-400 bg-violet-50 text-violet-900'
+              : 'border-slate-200 bg-white text-slate-600'
           }`}
         >
           <span>
@@ -713,7 +713,7 @@ export function GameAdminControls({
               {config.revealAnswer ? 'Shows actual final result' : 'Ends on viewer question only'}
             </span>
           </span>
-          {config.revealAnswer ? <Eye className="h-4 w-4 text-emerald-300" /> : <EyeOff className="h-4 w-4" />}
+          {config.revealAnswer ? <Eye className="h-4 w-4 text-violet-600" /> : <EyeOff className="h-4 w-4" />}
         </button>
       </div>
     </div>

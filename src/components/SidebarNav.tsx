@@ -65,16 +65,22 @@ export function SidebarNav({
             onClick={() => handlePick(item.id)}
             className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition ${
               active
-                ? 'border border-amber-400/50 bg-amber-400/12 text-amber-200 shadow-[0_6px_20px_rgba(245,158,11,0.12)]'
-                : 'border border-transparent text-slate-300 hover:border-slate-800 hover:bg-slate-800/60 hover:text-white'
+                ? 'border border-violet-300 bg-violet-600 text-white shadow-[0_8px_20px_rgba(101,50,232,0.22)]'
+                : 'border border-transparent text-slate-700 hover:border-violet-200 hover:bg-violet-50 hover:text-violet-800'
             }`}
           >
             <span className="flex items-center gap-2.5">
-              <span className={active ? 'text-amber-400' : 'text-slate-400'}>{item.icon}</span>
+              <span className={active ? 'text-white' : 'text-violet-600'}>{item.icon}</span>
               {item.label}
             </span>
             {item.badge && (
-              <span className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  active
+                    ? 'bg-white/20 text-white'
+                    : 'border border-violet-200 bg-violet-50 text-violet-700'
+                }`}
+              >
                 {item.badge}
               </span>
             )}
@@ -87,23 +93,23 @@ export function SidebarNav({
   return (
     <>
       {/* Mobile Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800/80 bg-[#07090f]/95 px-4 py-3 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-violet-200/80 bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15">
-            <Crown className="h-4 w-4 text-amber-300" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-200 bg-violet-50">
+            <Crown className="h-4 w-4 text-violet-600" />
           </div>
           <div>
-            <p className="font-display text-sm font-bold tracking-wider text-amber-200">
+            <p className="font-display text-sm font-bold tracking-wider text-violet-950">
               3D REELS STUDIO
             </p>
-            <p className="text-[10px] text-slate-400">9:16 Game Video Generator</p>
+            <p className="text-[10px] text-slate-500">9:16 Game Video Generator</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => handlePick('create-video')}
-            className="rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200"
+            className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm"
           >
             Create
           </button>
@@ -111,7 +117,7 @@ export function SidebarNav({
             type="button"
             aria-label="Toggle navigation menu"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-200"
+            className="rounded-xl border border-violet-200 bg-violet-50/70 p-2 text-slate-800"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -120,24 +126,24 @@ export function SidebarNav({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs lg:hidden">
-          <div className="flex h-full w-72 flex-col justify-between border-r border-slate-800 bg-[#0b0f19] p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-xs lg:hidden">
+          <div className="flex h-full w-72 flex-col justify-between border-r border-violet-200 bg-white p-5 shadow-2xl">
             <div>
               <div className="mb-5 flex items-center justify-between">
-                <span className="font-display text-sm font-bold tracking-wider text-amber-300">
+                <span className="font-display text-sm font-bold tracking-wider text-violet-700">
                   STUDIO MENU
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                  className="rounded-lg p-1 text-slate-500 hover:bg-violet-50 hover:text-violet-700"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
               {renderLinks()}
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 text-[11px] text-slate-400">
+            <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-3.5 text-[11px] text-slate-600">
               9:16 Portrait • 1080×1920 • 30 FPS Real-Time WebGL + Web Audio Engine
             </div>
           </div>
@@ -145,24 +151,24 @@ export function SidebarNav({
       )}
 
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:justify-between lg:border-r lg:border-slate-800/80 lg:bg-[#0b0f19]/95 lg:p-5">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:justify-between lg:border-r lg:border-violet-200/75 lg:bg-white/95 lg:p-5 lg:shadow-[4px_0_24px_rgba(76,29,149,0.04)]">
         <div>
           <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-400/45 bg-gradient-to-br from-amber-500/25 to-amber-600/10 shadow-lg">
-              <Crown className="h-5 w-5 text-amber-300" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-600 to-indigo-600 shadow-md">
+              <Crown className="h-5 w-5 text-white" />
             </div>
             <div>
-              <p className="font-display text-sm font-bold tracking-wider text-amber-200">
+              <p className="font-display text-sm font-bold tracking-wider text-slate-900">
                 3D REELS STUDIO
               </p>
-              <p className="text-[10px] font-medium text-slate-400">Instagram Reels Suite</p>
+              <p className="text-[10px] font-medium text-violet-600">Instagram Reels Suite</p>
             </div>
           </div>
           {renderLinks()}
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-[11px] leading-relaxed text-slate-400">
-          <p className="font-semibold text-amber-300">Client-Side 3D Engine</p>
+        <div className="rounded-2xl border border-violet-200 bg-violet-50/75 p-3.5 text-[11px] leading-relaxed text-slate-600">
+          <p className="font-bold text-violet-800">Client-Side 3D Engine</p>
           <p className="mt-1">
             Zero mandatory cloud APIs. Videos encode locally to MP4/WebM in browser memory.
           </p>

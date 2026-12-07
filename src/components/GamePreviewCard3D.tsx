@@ -132,11 +132,11 @@ export function GamePreviewCard3D({ game, onOpen }: GamePreviewCard3DProps) {
           </div>
         </div>
 
-        <h3 className="font-display mt-3.5 text-base font-bold text-white transition group-hover:text-amber-300">
+        <h3 className="font-display mt-3.5 text-base font-bold text-slate-900 transition group-hover:text-violet-700">
           {game.title}
         </h3>
-        <p className="mt-0.5 text-[11px] font-semibold text-amber-400/90">{game.subtitle}</p>
-        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400">
+        <p className="mt-0.5 text-[11px] font-semibold text-violet-600">{game.subtitle}</p>
+        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">
           {game.description}
         </p>
       </div>

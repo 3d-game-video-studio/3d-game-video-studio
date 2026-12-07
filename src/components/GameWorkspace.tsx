@@ -91,7 +91,9 @@ export function GameWorkspace({
   const [phase, setPhase] = useState<TimelinePhase>('idle')
   const [roundSeed, setRoundSeed] = useState(1)
   const [recordError, setRecordError] = useState('')
-  const [recordingStatus, setRecordingStatus] = useState('Idle • Choose Time & Count below, then press Start & Create Video')
+  const [recordingStatus, setRecordingStatus] = useState(
+    'Idle • Choose Time & Count below, then press Start & Create Video',
+  )
   const [showShareModal, setShowShareModal] = useState(false)
   const [showOverlayEditor, setShowOverlayEditor] = useState(false)
 
@@ -237,7 +239,7 @@ export function GameWorkspace({
         (asset) => {
           setIsRecording(false)
           setRecordingStatus(
-            `Recorded ${asset.durationSec}s ${asset.width}×${asset.height} (${asset.fileExtension.toUpperCase()}) • Saved in My Videos`,
+            `Recorded ${asset.durationSec}s ${asset.width}×${asset.height} (${asset.fileExtension.toUpperCase()}) • Ready to Share!`,
           )
           onClipCreated(asset)
         },
@@ -306,7 +308,7 @@ export function GameWorkspace({
         if (recordVideo) {
           studioVideoRecorder.stop()
         } else {
-          setRecordingStatus('Preview finished — Press Record Reel when ready to export MP4')
+          setRecordingStatus('Preview finished — Press Start & Create Video when ready')
         }
       }
     }
@@ -343,16 +345,16 @@ export function GameWorkspace({
           <button
             type="button"
             onClick={onBack}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-amber-400/50 hover:text-amber-200"
+            className="flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-800 transition hover:bg-violet-100"
           >
             <ArrowLeft className="h-4 w-4" />
             All Games
           </button>
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-amber-400 uppercase">
+            <p className="text-[10px] font-bold tracking-widest text-violet-600 uppercase">
               Game #{game.number} • {game.badge}
             </p>
-            <h1 className="font-display text-lg font-bold text-white sm:text-xl">{game.title}</h1>
+            <h1 className="font-display text-lg font-bold text-slate-900 sm:text-xl">{game.title}</h1>
           </div>
         </div>
 
@@ -364,7 +366,7 @@ export function GameWorkspace({
             handleReset()
             onSwitchGame(e.target.value as GameId)
           }}
-          className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-amber-200 outline-none focus:border-amber-400"
+          className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-violet-800 outline-none focus:border-violet-600"
         >
           {GAMES.map((g) => (
             <option key={g.id} value={g.id}>
@@ -380,19 +382,18 @@ export function GameWorkspace({
         <div className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-violet-700 uppercase">
                 <Sparkles className="h-3 w-3" />
                 9:16 Stage
               </span>
-              <span className="text-xs font-semibold text-slate-300">{getPhaseLabel(phase)}</span>
+              <span className="text-xs font-semibold text-slate-700">{getPhaseLabel(phase)}</span>
             </div>
-            <span className="font-mono text-xs font-semibold text-amber-300">
+            <span className="font-mono text-xs font-bold text-violet-700">
               {elapsedSec.toFixed(1)}s / {settings.videoDurationSec}s
             </span>
           </div>
 
-          <div className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-3xl border border-amber-400/35 bg-[#110d0a] shadow-2xl sm:max-w-[390px]">
-            {/* Full-Bleed Real-Camera 3D Studio Shot */}
+          <div className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-3xl border-2 border-violet-300/70 bg-[#110d0a] shadow-2xl sm:max-w-[390px]">
             <div className="absolute inset-0">
               <GameSceneCanvas
                 gameId={game.id}
@@ -413,18 +414,15 @@ export function GameWorkspace({
               />
             </div>
 
-            {/* Subtle Top & Bottom Cinematic Vignette for Crisp Typography */}
             <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/70 via-black/25 to-transparent" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
 
-            {/* Top Safe-Zone Title */}
             <div className="pointer-events-none absolute inset-x-4 top-7 z-20 text-center">
               <h2 className="font-display text-sm font-extrabold tracking-wider text-amber-200 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] sm:text-base">
                 {displayTitle}
               </h2>
             </div>
 
-            {/* Phase Overlays */}
             {phase === 'intro' && ov.openingText.trim() && (
               <div className="pointer-events-none absolute inset-x-4 top-16 z-20 text-center">
                 <p className="text-sm font-black tracking-wide text-white uppercase drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)] sm:text-base">
@@ -498,7 +496,6 @@ export function GameWorkspace({
               </div>
             )}
 
-            {/* Bottom Safe-Zone Banner */}
             <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 text-center">
               <div className="rounded-2xl border border-amber-400/45 bg-slate-950/65 px-3 py-2.5 backdrop-blur-sm">
                 <p className="text-[11px] font-bold text-amber-200 uppercase">
@@ -513,15 +510,14 @@ export function GameWorkspace({
             </div>
           </div>
 
-          {/* Timeline Scrubber Bar */}
           <div className="mt-3 px-1">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-violet-100">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500 transition-[width] duration-75"
+                className="h-full rounded-full bg-gradient-to-r from-violet-500 via-violet-600 to-indigo-600 transition-[width] duration-75"
                 style={{ width: `${Math.round(progress * 100)}%` }}
               />
             </div>
-            <div className="mt-1.5 flex justify-between text-[9px] font-bold tracking-wider text-slate-400 uppercase">
+            <div className="mt-1.5 flex justify-between text-[9px] font-bold tracking-wider text-slate-500 uppercase">
               <span>Intro</span>
               <span>Setup</span>
               <span>Action</span>
@@ -535,11 +531,11 @@ export function GameWorkspace({
         {/* Step 2 Below Game: Time Selector */}
         <section className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-amber-300 uppercase">
-              <Clock className="h-4 w-4" />
+            <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-violet-800 uppercase">
+              <Clock className="h-4 w-4 text-violet-600" />
               1. Time (Reel Duration)
             </h2>
-            <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-200">
+            <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-bold text-violet-700">
               {settings.videoDurationSec}s @ {settings.fps} FPS
             </span>
           </div>
@@ -553,8 +549,8 @@ export function GameWorkspace({
                 onClick={() => onUpdateSettings({ videoDurationSec: sec })}
                 className={`rounded-xl border py-2.5 text-xs font-extrabold transition ${
                   settings.videoDurationSec === sec
-                    ? 'border-amber-400 bg-amber-400/22 text-amber-200'
-                    : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'
+                    ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
+                    : 'border-violet-200 bg-white text-slate-700 hover:border-violet-400 hover:bg-violet-50'
                 }`}
               >
                 {sec}s
@@ -563,7 +559,7 @@ export function GameWorkspace({
           </div>
 
           <div className="mt-3 flex items-center gap-3">
-            <span className="text-[11px] font-medium text-slate-400">Custom (15s–120s):</span>
+            <span className="text-[11px] font-medium text-slate-600">Custom (15s–120s):</span>
             <input
               type="range"
               aria-label="Custom duration slider"
@@ -573,11 +569,11 @@ export function GameWorkspace({
               disabled={isPlaying}
               value={settings.videoDurationSec}
               onChange={(e) => onUpdateSettings({ videoDurationSec: Number(e.target.value) })}
-              className="flex-1 accent-amber-400"
+              className="flex-1 accent-violet-600"
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-800/80 pt-3">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-violet-100 pt-3">
             {(
               [
                 { id: 'sfx-only', label: 'Realistic SFX', icon: <Volume2 className="h-3.5 w-3.5" /> },
@@ -597,8 +593,8 @@ export function GameWorkspace({
                 }
                 className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold ${
                   settings.audioMode === m.id
-                    ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                    : 'border-slate-800 bg-slate-900 text-slate-300'
+                    ? 'border-violet-600 bg-violet-600 text-white'
+                    : 'border-violet-200 bg-white text-slate-700'
                 }`}
               >
                 {m.icon}
@@ -611,14 +607,14 @@ export function GameWorkspace({
         {/* Step 3 Below Time: Count & Game Options */}
         <section className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-amber-300 uppercase">
-              <Sliders className="h-4 w-4" />
+            <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-violet-800 uppercase">
+              <Sliders className="h-4 w-4 text-violet-600" />
               2. Count &amp; Game Setup
             </h2>
             <button
               type="button"
               onClick={() => setShowOverlayEditor((prev) => !prev)}
-              className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-amber-400/50 hover:text-amber-200"
+              className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
             >
               <Type className="h-3.5 w-3.5" />
               {showOverlayEditor ? 'Hide Text Overlays' : 'Edit Text Overlays'}
@@ -633,7 +629,7 @@ export function GameWorkspace({
           />
 
           {showOverlayEditor && (
-            <div className="mt-4 space-y-2.5 border-t border-slate-800 pt-4">
+            <div className="mt-4 space-y-2.5 border-t border-violet-100 pt-4">
               {[
                 { key: 'customTitle', label: 'Custom Header Title (leave blank for Game Name)', placeholder: game.title },
                 { key: 'openingText', label: 'Opening Hook', placeholder: 'CAN YOU FIND THE BALL?' },
@@ -643,7 +639,7 @@ export function GameWorkspace({
                 { key: 'endingText', label: 'Ending Outro', placeholder: 'HOW MANY DID YOU GET RIGHT?' },
               ].map((f) => (
                 <div key={f.key}>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-600">
                     {f.label}
                   </label>
                   <input
@@ -655,7 +651,7 @@ export function GameWorkspace({
                         overlays: { ...ov, [f.key]: e.target.value },
                       })
                     }
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-white outline-none focus:border-amber-400"
+                    className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-violet-600"
                   />
                 </div>
               ))}
@@ -666,11 +662,11 @@ export function GameWorkspace({
         {/* Step 4 Below Count: Start & Create Video + Share Button */}
         <section className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-display text-sm font-bold tracking-wider text-amber-300 uppercase">
+            <h2 className="font-display text-sm font-bold tracking-wider text-violet-800 uppercase">
               3. Start &amp; Create Video
             </h2>
             {isLocked && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold text-violet-800">
                 <Lock className="h-3 w-3" />
                 Target: {resolvedAnswerLabel}
               </span>
@@ -693,16 +689,16 @@ export function GameWorkspace({
               <button
                 type="button"
                 onClick={() => startRound(false)}
-                className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-100 transition hover:border-amber-400/50 hover:text-amber-200"
+                className="flex items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white px-4 py-3 text-xs font-bold text-slate-800 transition hover:border-violet-400 hover:bg-violet-50"
               >
-                <Play className="h-4 w-4 text-amber-300" />
+                <Play className="h-4 w-4 text-violet-600" />
                 Preview
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleTogglePause}
-                className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-xs font-bold text-amber-200"
+                className="flex items-center justify-center gap-2 rounded-xl border border-violet-500 bg-violet-100 px-4 py-3 text-xs font-bold text-violet-800"
               >
                 {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                 {isPaused ? 'Resume' : 'Pause'}
@@ -711,19 +707,18 @@ export function GameWorkspace({
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-300 transition hover:border-rose-400/50 hover:text-rose-200"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
             >
               <RotateCcw className="h-4 w-4" />
               Restart
             </button>
           </div>
 
-          <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/75 px-3.5 py-2.5 text-xs">
-            <p className="font-medium text-slate-200">{recordingStatus}</p>
-            {recordError && <p className="mt-1 text-rose-400">{recordError}</p>}
+          <div className="mt-3 rounded-xl border border-violet-100 bg-violet-50/70 px-3.5 py-2.5 text-xs">
+            <p className="font-medium text-slate-700">{recordingStatus}</p>
+            {recordError && <p className="mt-1 text-rose-600">{recordError}</p>}
           </div>
 
-          {/* After Recording Completes -> Share Button + Preview + Export */}
           {clipMatchesCurrent && latestClip && (
             <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <button
@@ -737,7 +732,7 @@ export function GameWorkspace({
               <button
                 type="button"
                 onClick={onOpenPreview}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-3 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-violet-300 bg-violet-50 px-3 py-3 text-xs font-bold text-violet-800 hover:bg-violet-100"
               >
                 <PlaySquare className="h-4 w-4" />
                 Video Preview
@@ -745,7 +740,7 @@ export function GameWorkspace({
               <button
                 type="button"
                 onClick={() => downloadRecordedClip(latestClip)}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
               >
                 <Download className="h-4 w-4" />
                 Export .{latestClip.fileExtension.toUpperCase()}

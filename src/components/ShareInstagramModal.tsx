@@ -100,7 +100,6 @@ export function ShareInstagramModal({
       return
     }
 
-    // Honest client-side behavior when no backend server URL is configured:
     try {
       await navigator.clipboard.writeText(caption)
     } catch {
@@ -108,23 +107,23 @@ export function ShareInstagramModal({
     }
     downloadRecordedClip(clip)
     setStatusMessage(
-      `Video exported & caption copied for ${chosenHandles.join(', ')} (${publishDate} at ${publishTime}). Direct hands-free auto-posting requires connecting your Meta Graph API / Scheduler Backend URL in Settings (or scheduling in Meta Business Suite).`,
+      `Video exported & caption copied for ${chosenHandles.join(', ')} (${publishDate} at ${publishTime}). Direct hands-free auto-posting requires connecting your Meta Graph API / Scheduler Backend URL (or scheduling in Meta Business Suite).`,
     )
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
       <div className="glass-panel max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div className="flex items-center justify-between gap-3 border-b border-violet-100 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15">
-              <Camera className="h-5 w-5 text-amber-300" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50">
+              <Camera className="h-5 w-5 text-violet-600" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-white">
+              <h2 className="font-display text-lg font-bold text-slate-900">
                 Share &amp; Schedule to Instagram
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 {clip.gameTitle} • {clip.durationSec}s ({clip.width}×{clip.height} .{clip.fileExtension.toUpperCase()})
               </p>
             </div>
@@ -133,16 +132,15 @@ export function ShareInstagramModal({
             type="button"
             aria-label="Close Share dialog"
             onClick={onClose}
-            className="rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-400 hover:text-white"
+            className="rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-violet-50 hover:text-violet-700"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="mt-4 space-y-4">
-          {/* 1. Select Added Instagram Accounts */}
           <div>
-            <p className="mb-2 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-2 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               1. Select Instagram Account(s)
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -154,16 +152,16 @@ export function ShareInstagramModal({
                     onClick={() => toggleAccount(acc.id)}
                     className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2.5 transition ${
                       selected
-                        ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-100'
-                        : 'border-slate-800 bg-slate-900/70 text-slate-300'
+                        ? 'border-violet-600 bg-violet-50 text-violet-950'
+                        : 'border-slate-200 bg-white text-slate-700'
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span
                         className={`flex h-4 w-4 items-center justify-center rounded border ${
                           selected
-                            ? 'border-emerald-400 bg-emerald-400 text-slate-950'
-                            : 'border-slate-600'
+                            ? 'border-violet-600 bg-violet-600 text-white'
+                            : 'border-slate-300'
                         }`}
                       >
                         {selected && <Check className="h-3 w-3" />}
@@ -177,7 +175,7 @@ export function ShareInstagramModal({
                         e.stopPropagation()
                         handleRemoveAccount(acc.id)
                       }}
-                      className="rounded p-1 text-slate-500 hover:text-rose-400"
+                      className="rounded p-1 text-slate-400 hover:text-rose-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -186,19 +184,18 @@ export function ShareInstagramModal({
               })}
             </div>
 
-            {/* Add New Instagram Account */}
             <div className="mt-2.5 flex gap-2">
               <input
                 type="text"
                 placeholder="Add Instagram handle (e.g. @youth_reels_3)"
                 value={newHandle}
                 onChange={(e) => setNewHandle(e.target.value)}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                className="flex-1 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-600"
               />
               <button
                 type="button"
                 onClick={handleAddAccount}
-                className="flex items-center gap-1 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+                className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800 hover:bg-violet-100"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Page
@@ -206,9 +203,8 @@ export function ShareInstagramModal({
             </div>
           </div>
 
-          {/* 2. Publish Date & Time */}
           <div>
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               <CalendarClock className="h-3.5 w-3.5" />
               2. Publish Date &amp; Time
             </p>
@@ -217,21 +213,20 @@ export function ShareInstagramModal({
                 type="date"
                 value={publishDate}
                 onChange={(e) => setPublishDate(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-amber-400"
+                className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-violet-600"
               />
               <input
                 type="time"
                 value={publishTime}
                 onChange={(e) => setPublishTime(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-amber-400"
+                className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-violet-600"
               />
             </div>
           </div>
 
-          {/* 3. Caption & Hashtags */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <p className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+              <p className="text-[11px] font-bold tracking-wider text-violet-700 uppercase">
                 3. Caption &amp; Hashtags
               </p>
               <button
@@ -241,9 +236,9 @@ export function ShareInstagramModal({
                   setCopied(true)
                   window.setTimeout(() => setCopied(false), 1800)
                 }}
-                className="flex items-center gap-1 text-[11px] font-bold text-amber-200 hover:text-amber-100"
+                className="flex items-center gap-1 text-[11px] font-bold text-violet-700 hover:text-violet-900"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copied' : 'Copy Caption'}
               </button>
             </div>
@@ -251,13 +246,12 @@ export function ShareInstagramModal({
               rows={4}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs leading-relaxed text-slate-200 outline-none focus:border-amber-400"
+              className="w-full rounded-xl border border-violet-200 bg-white p-3 text-xs leading-relaxed text-slate-800 outline-none focus:border-violet-600"
             />
           </div>
 
-          {/* 4. Optional Backend Scheduler Webhook URL */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5">
-            <label className="mb-1 block text-[11px] font-semibold text-slate-300">
+          <div className="rounded-2xl border border-violet-100 bg-violet-50/60 p-3.5">
+            <label className="mb-1 block text-[11px] font-semibold text-slate-700">
               Auto-Publish Backend Webhook URL (Optional — for unattended timed posting via Meta Graph API / Server)
             </label>
             <input
@@ -265,11 +259,10 @@ export function ShareInstagramModal({
               placeholder="https://your-scheduler-server.com/api/schedule-instagram"
               value={settings.publishingWebhookUrl}
               onChange={(e) => onUpdateSettings({ publishingWebhookUrl: e.target.value })}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 outline-none focus:border-amber-400"
+              className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-600"
             />
           </div>
 
-          {/* Publish Action Buttons */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <button
               type="button"
@@ -287,16 +280,16 @@ export function ShareInstagramModal({
             <button
               type="button"
               onClick={() => void shareClipDirectlyToApp(clip, settings).then((r) => setStatusMessage(r.message))}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 text-xs font-bold text-slate-200 hover:border-amber-400/50"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 hover:bg-violet-50"
             >
-              <Share2 className="h-4 w-4 text-amber-300" />
+              <Share2 className="h-4 w-4 text-violet-600" />
               Mobile App
             </button>
           </div>
 
           {statusMessage && (
-            <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-100">
-              <Download className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <div className="flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs leading-relaxed text-violet-950">
+              <Download className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" />
               <span>{statusMessage}</span>
             </div>
           )}
