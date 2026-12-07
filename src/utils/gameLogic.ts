@@ -123,7 +123,13 @@ export function buildMemoryScenario(config: GameConfig, seed: number): MemorySce
     relicKind: relicOrder[i],
   }))
 
-  const targetSlot = Math.floor(rng() * count)
+  let targetSlot = Math.floor(rng() * count)
+  if (config.resultMode === 'custom-pool' && config.customPool.length > 0) {
+    const validSlots = config.customPool.map((v) => Number(v) - 1).filter((s) => s >= 0 && s < count)
+    if (validSlots.length > 0) {
+      targetSlot = validSlots[Math.floor(rng() * validSlots.length)]
+    }
+  }
   const target = items[targetSlot]
   const seqLen = Math.min(4, count)
   const sequenceOrder = Array.from({ length: seqLen }, (_, i) => (targetSlot + i) % count)
@@ -233,9 +239,25 @@ export function resolveGameOutcome(
   switch (gameId) {
     case 'cup-ball-challenge': {
       const count = config.cupCount
-      const chosenStartStr = pickFromCentralControl(options, String(config.startingCup), config, roundSeed)
-      const startSlot = Math.max(0, Math.min(count - 1, Number(chosenStartStr) - 1))
-      const plan = buildSwapPlan(count, config.shuffleCount, startSlot, roundSeed + 19, undefined, config.cupDifficulty)
+      const startSlot = Math.max(0, Math.min(count - 1, config.startingCup - 1))
+      const desiredFinal =
+        config.resultMode === 'manual'
+          ? undefined
+          : Math.max(
+              0,
+              Math.min(
+                count - 1,
+                Number(pickFromCentralControl(options, String(config.startingCup), config, roundSeed)) - 1,
+              ),
+            )
+      const plan = buildSwapPlan(
+        count,
+        config.shuffleCount,
+        startSlot,
+        roundSeed + 19,
+        desiredFinal,
+        config.cupDifficulty,
+      )
       const finalCup = plan.finalBallSlot + 1
       return {
         resolvedResultValue: String(finalCup),
@@ -252,10 +274,12 @@ export function resolveGameOutcome(
       }
     }
     case 'rolling-ball-race': {
+      const activeList = config.raceColors.slice(0, config.raceBallCount)
       const chosen = pickFromCentralControl(options, config.winningBallColor, config, roundSeed)
+      const ballNumber = Math.max(1, activeList.indexOf(chosen) + 1)
       return {
         resolvedResultValue: chosen,
-        answerLabel: `${chosen.toUpperCase()} BALL WINS!`,
+        answerLabel: `${chosen.toUpperCase()} BALL (#${ballNumber}) WINS!`,
         questionLabel: 'WHICH BALL CROSSES FIRST?',
       }
     }

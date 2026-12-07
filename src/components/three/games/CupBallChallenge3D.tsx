@@ -8,14 +8,17 @@ export function CupBallChallenge3D({
   phase,
   isPlaying,
   roundSeed,
+  resolvedResultValue,
   onCue,
 }: GameSceneProps) {
   const startSlot = Math.max(0, Math.min(config.cupCount - 1, config.startingCup - 1))
+  const finalSlot = Math.max(0, Math.min(config.cupCount - 1, Number(resolvedResultValue) - 1))
 
   return (
     <CupShuffleArena3D
       cupCount={config.cupCount}
       startSlot={startSlot}
+      desiredFinalSlot={finalSlot}
       shuffleCount={config.shuffleCount}
       difficulty={config.cupDifficulty}
       speedMultiplier={config.speedMultiplier}

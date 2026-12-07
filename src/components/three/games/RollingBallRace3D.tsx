@@ -5,7 +5,7 @@ import { getColorHex } from '../../../data/games'
 import type { GameSceneProps, RaceTrackId } from '../../../types/studio'
 import {
   createCheckeredFinishTexture,
-  createMarbleSwirlTexture,
+  createLotteryBallTexture,
   createWoodGrainTexture,
 } from '../../../utils/canvasTextures'
 import { easeOutCubic, seededRandom } from '../../../utils/timeline'
@@ -64,7 +64,7 @@ export function RollingBallRace3D({
   }, [config.raceColors, resolvedResultValue, count])
 
   const marbleTextures = useMemo(
-    () => activeColors.map((c) => createMarbleSwirlTexture(getColorHex(c))),
+    () => activeColors.map((c, idx) => createLotteryBallTexture(idx + 1, getColorHex(c))),
     [activeColors],
   )
 
@@ -114,8 +114,8 @@ export function RollingBallRace3D({
       config.raceTrack === 'canyon-slalom' ? [0.22, 0.42, 0.62, 0.78] : [0.28, 0.56, 0.74]
     return posUs.map((u, idx) => {
       const c = evalTrackCenter(u, config.raceTrack)
-      const lateral = (idx % 2 === 0 ? 1 : -1) * 0.72
-      return { x: c.x + lateral, y: c.y + 0.24, z: c.z }
+      const lateral = (idx % 2 === 0 ? 1 : -1) * 0.46
+      return { x: c.x + lateral, y: c.y + 0.24, z: c.z, u }
     })
   }, [config.raceTrack, config.obstaclesEnabled])
 
@@ -136,6 +136,7 @@ export function RollingBallRace3D({
   useFrame((_, delta) => {
     const laneSpacing = count === 6 ? 0.56 : 0.78
     const halfLane = (count - 1) / 2
+    const maxLateral = (count === 6 ? 3.8 : 3.4) / 2 - BALL_RADIUS - 0.16
 
     if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
       finishFiredRef.current = false
@@ -148,12 +149,16 @@ export function RollingBallRace3D({
       gateBarRef.current.position.y = THREE.MathUtils.lerp(gateBarRef.current.position.y, gateLift * 0.9, 0.2)
     }
 
-    let leadU = 0
-    let leadPos = evalTrackCenter(0.04, config.raceTrack)
+    const ballStates: Array<{
+      u: number
+      wx: number
+      wy: number
+      wz: number
+      sway: number
+      centerX: number
+    }> = []
 
     for (let i = 0; i < count; i++) {
-      const mesh = ballRefs.current[i]
-      if (!mesh) continue
       const curve = ballCurves[i]
       const laneOffset = (i - halfLane) * laneSpacing
 
@@ -168,14 +173,6 @@ export function RollingBallRace3D({
         const finishFactor = Math.max(0, (rawT - 0.52) / 0.48)
         const winnerLead = i === winnerIndex ? finishFactor * 0.062 : -finishFactor * curve.finishGap
         u = Math.min(0.96, Math.max(0.03, 0.03 + baseMove + midSurge + winnerLead))
-
-        if (isPlaying && Math.sin(rawT * Math.PI * 6 + i) > 0.985) {
-          const now = performance.now()
-          if (now - bumpTickRef.current > 360) {
-            bumpTickRef.current = now
-            onCue?.('bounce')
-          }
-        }
       } else if (phase === 'thinking' || phase === 'reveal' || phase === 'ending') {
         if (isPlaying && !finishFiredRef.current && phase === 'reveal') {
           finishFiredRef.current = true
@@ -190,22 +187,86 @@ export function RollingBallRace3D({
         phase === 'action'
           ? Math.sin(u * Math.PI * 5 + curve.surgePhase) * curve.weaveAmp * (1 - u * 0.4)
           : 0
-      const wx = pt.x + laneOffset + sway
-      const wy = pt.y + BALL_RADIUS + 0.06
-      const wz = pt.z
+      let wx = pt.x + laneOffset + sway
 
-      mesh.position.set(wx, wy, wz)
+      // Deflect off active track obstacles realistically
+      if (phase === 'action' && obstacles.length > 0) {
+        for (const ob of obstacles) {
+          const dz = pt.z - ob.z
+          const dx = wx - ob.x
+          const dist = Math.hypot(dx, dz)
+          const minObDist = BALL_RADIUS + 0.28
+          if (dist < minObDist && dist > 0.001) {
+            const pushX = (dx >= 0 ? 1 : -1) * (minObDist - dist) * 1.15
+            wx += pushX
+            if (isPlaying) {
+              const now = performance.now()
+              if (now - bumpTickRef.current > 240) {
+                bumpTickRef.current = now
+                onCue?.('bounce')
+              }
+            }
+          }
+        }
+      }
 
-      const ds = Math.max(0, u - prevSRef.current[i])
-      prevSRef.current[i] = u
+      wx = THREE.MathUtils.clamp(wx, pt.x - maxLateral, pt.x + maxLateral)
+      ballStates.push({
+        u,
+        wx,
+        wy: pt.y + BALL_RADIUS + 0.06,
+        wz: pt.z,
+        sway,
+        centerX: pt.x,
+      })
+    }
+
+    // Pairwise ball-to-ball lateral collision separation while keeping finish order locked
+    if (phase === 'action') {
+      const minPairDist = BALL_RADIUS * 2.08
+      for (let i = 0; i < count; i++) {
+        for (let j = i + 1; j < count; j++) {
+          const a = ballStates[i]
+          const b = ballStates[j]
+          const dx = b.wx - a.wx
+          const dz = b.wz - a.wz
+          const dist = Math.hypot(dx, dz)
+          if (dist < minPairDist && dist > 0.001) {
+            const pushX = ((dx >= 0 ? 1 : -1) * (minPairDist - dist)) * 0.52
+            a.wx = THREE.MathUtils.clamp(a.wx - pushX, a.centerX - maxLateral, a.centerX + maxLateral)
+            b.wx = THREE.MathUtils.clamp(b.wx + pushX, b.centerX - maxLateral, b.centerX + maxLateral)
+            if (isPlaying) {
+              const now = performance.now()
+              if (now - bumpTickRef.current > 280) {
+                bumpTickRef.current = now
+                onCue?.('bounce')
+              }
+            }
+          }
+        }
+      }
+    }
+
+    let leadU = 0
+    let leadPos = evalTrackCenter(0.04, config.raceTrack)
+
+    for (let i = 0; i < count; i++) {
+      const mesh = ballRefs.current[i]
+      if (!mesh) continue
+      const st = ballStates[i]
+
+      mesh.position.set(st.wx, st.wy, st.wz)
+
+      const ds = Math.max(0, st.u - prevSRef.current[i])
+      prevSRef.current[i] = st.u
       rotAccumRef.current[i] +=
         ds * (24 / BALL_RADIUS) + (isPlaying && phase === 'action' ? delta * 0.8 : 0)
       mesh.rotation.x = rotAccumRef.current[i]
-      mesh.rotation.z = -sway * 0.7
+      mesh.rotation.z = -st.sway * 0.7
 
-      if (u > leadU) {
-        leadU = u
-        leadPos = { x: wx, y: wy, z: wz }
+      if (st.u > leadU) {
+        leadU = st.u
+        leadPos = { x: st.wx, y: st.wy, z: st.wz }
       }
     }
 

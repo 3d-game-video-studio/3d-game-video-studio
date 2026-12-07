@@ -71,6 +71,7 @@ export function CupShuffleArena3D({
   const cameraOverrideRef = useRef<CameraTargetOverride | null>(null)
   const lastSwapRef = useRef(-1)
   const revealCueRef = useRef(false)
+  const setupTimerRef = useRef(0)
 
   const feltTex = useMemo(
     () => createFeltTableTexture(translucent ? 'navy' : 'emerald'),
@@ -93,8 +94,8 @@ export function CupShuffleArena3D({
       new THREE.Vector2(0.35, 1.24),
       new THREE.Vector2(0.0, 1.25),
     ]
-    return new THREE.LatheGeometry(pts, 36)
-  }, [])
+    return new THREE.LatheGeometry(pts, translucent ? 8 : 36)
+  }, [translucent])
 
   useEffect(() => {
     return () => {
@@ -138,7 +139,7 @@ export function CupShuffleArena3D({
     [cupCount, shuffleCount, safeStart, roundSeed, translucent, safeFinal, difficulty],
   )
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const cupX = slots.map((s) => s[0])
     const cupZ = slots.map((s) => s[1])
     const cupY = new Array(cupCount).fill(0)
@@ -146,17 +147,18 @@ export function CupShuffleArena3D({
     const cupTiltZ = new Array(cupCount).fill(0)
     const cupAtSlot = Array.from({ length: cupCount }, (_, i) => i)
 
-    // Starting sequence: lift selected starting cup -> display ball -> set down cleanly before shuffle!
-    if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
+    // Starting sequence: single smooth lift -> display ball -> set down cleanly before shuffle
+    if (phase === 'idle' || phase === 'intro') {
       revealCueRef.current = false
       lastSwapRef.current = -1
-      if (phase === 'setup') {
-        const liftRatio = Math.sin(Math.min(1, actionProgress === 0 ? (progress / 0.18) * Math.PI : Math.PI))
-        const clamped = Math.max(0, Math.sin(((progress % 0.14) / 0.14) * Math.PI))
-        const liftAmt = Math.max(liftRatio, clamped) * 0.95
-        cupY[plan.ballId] = liftAmt * layout.cupScale
-        cupTiltX[plan.ballId] = -liftAmt * 0.36
-      }
+      setupTimerRef.current = 0
+    } else if (phase === 'setup') {
+      revealCueRef.current = false
+      lastSwapRef.current = -1
+      setupTimerRef.current = Math.min(1, setupTimerRef.current + (isPlaying ? delta / 3.2 : delta * 0.35))
+      const liftAmt = Math.sin(setupTimerRef.current * Math.PI) * 0.96
+      cupY[plan.ballId] = liftAmt * layout.cupScale
+      cupTiltX[plan.ballId] = -liftAmt * 0.36
     }
 
     let camFocusX = 0
@@ -322,13 +324,13 @@ export function CupShuffleArena3D({
           <mesh geometry={cupLatheGeom} castShadow={!translucent} receiveShadow>
             {translucent ? (
               <meshPhysicalMaterial
-                color="#e0f2fe"
+                color="#0ea5e9"
                 transparent
-                opacity={0.36}
-                roughness={0.06}
-                metalness={0.05}
+                opacity={0.74}
+                roughness={0.14}
+                metalness={0.28}
                 clearcoat={1}
-                clearcoatRoughness={0.04}
+                clearcoatRoughness={0.06}
                 reflectivity={0.95}
                 side={THREE.DoubleSide}
               />
