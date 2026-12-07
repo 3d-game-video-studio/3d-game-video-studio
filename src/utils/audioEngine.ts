@@ -48,9 +48,12 @@ class StudioAudioEngine {
     const ctx = this.ensureContext()
     if (!ctx || !this.masterGain || !this.sfxGain || !this.musicGain) return
     const now = ctx.currentTime
-    this.masterGain.gain.setTargetAtTime(settings.masterVolume, now, 0.03)
-    this.sfxGain.gain.setTargetAtTime(settings.sfxEnabled ? 0.95 : 0, now, 0.03)
-    this.musicGain.gain.setTargetAtTime(settings.musicEnabled ? 0.22 : 0, now, 0.08)
+    const isMuted = settings.audioMode === 'muted'
+    const allowSfx = !isMuted && settings.sfxEnabled
+    const allowMusic = !isMuted && settings.audioMode === 'music-and-sfx'
+    this.masterGain.gain.setTargetAtTime(isMuted ? 0 : settings.masterVolume, now, 0.03)
+    this.sfxGain.gain.setTargetAtTime(allowSfx ? 0.95 : 0, now, 0.03)
+    this.musicGain.gain.setTargetAtTime(allowMusic ? 0.24 : 0, now, 0.08)
   }
 
   public getRecordingAudioStream(settings: StudioSettings): MediaStream | null {
@@ -60,7 +63,7 @@ class StudioAudioEngine {
 
   public startMusic(settings: StudioSettings): void {
     this.syncSettings(settings)
-    if (!settings.musicEnabled || this.musicActive) return
+    if (settings.audioMode !== 'music-and-sfx' || this.musicActive) return
     const ctx = this.ensureContext()
     if (!ctx || !this.musicGain) return
 
@@ -405,6 +408,23 @@ class StudioAudioEngine {
       osc.start(start)
       osc.stop(start + 0.75)
     })
+  }
+
+  public playCardFlip(): void {
+    const ctx = this.ensureContext()
+    if (!ctx || !this.sfxGain) return
+    const now = ctx.currentTime
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(420, now)
+    osc.frequency.exponentialRampToValueAtTime(190, now + 0.085)
+    gain.gain.setValueAtTime(0.22, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095)
+    osc.connect(gain)
+    gain.connect(this.sfxGain)
+    osc.start(now)
+    osc.stop(now + 0.1)
   }
 }
 

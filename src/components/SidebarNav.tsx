@@ -1,17 +1,13 @@
 import {
   Clapperboard,
   Crown,
-  Dice5,
-  Disc3,
-  Gift,
-  Hash,
-  LayoutDashboard,
-  LogOut,
+  Download,
+  Film,
+  Gamepad2,
+  Home,
   Menu,
-  Palette,
-  Settings,
-  Sparkles,
-  Trophy,
+  PlaySquare,
+  Sliders,
   X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -20,68 +16,102 @@ import type { NavSection } from '../types/studio'
 
 interface SidebarNavProps {
   activeSection: NavSection
-  hasRecordedClip: boolean
+  videoCount: number
+  hasActiveClip: boolean
   onSelectSection: (section: NavSection) => void
-  onLogout: () => void
 }
-
-const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: ReactNode; badge?: string }> = [
-  { id: 'dashboard', label: `Total Games (${GAMES.length})`, icon: <LayoutDashboard className="h-4 w-4" /> },
-  { id: 'wheel', label: '3D Wheel Games', icon: <Disc3 className="h-4 w-4" /> },
-  { id: 'number', label: 'Number Games', icon: <Hash className="h-4 w-4" /> },
-  { id: 'color', label: 'Color Games', icon: <Palette className="h-4 w-4" /> },
-  { id: 'cup', label: 'Cup Games', icon: <Trophy className="h-4 w-4" /> },
-  { id: 'dice', label: 'Dice Games', icon: <Dice5 className="h-4 w-4" /> },
-  { id: 'lottery', label: 'Lottery Games', icon: <Sparkles className="h-4 w-4" /> },
-  { id: 'video-studio', label: 'Video Studio', icon: <Clapperboard className="h-4 w-4" /> },
-  { id: 'sunday-live', label: 'Sunday LIVE', icon: <Gift className="h-4 w-4" />, badge: 'TG' },
-  { id: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" /> },
-]
 
 export function SidebarNav({
   activeSection,
-  hasRecordedClip,
+  videoCount,
+  hasActiveClip,
   onSelectSection,
-  onLogout,
 }: SidebarNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const navItems: Array<{ id: NavSection; label: string; icon: ReactNode; badge?: string }> = [
+    { id: 'home', label: 'Home', icon: <Home className="h-4 w-4" /> },
+    { id: 'all-games', label: 'All Games', icon: <Gamepad2 className="h-4 w-4" />, badge: String(GAMES.length) },
+    { id: 'create-video', label: 'Create New Video', icon: <Clapperboard className="h-4 w-4" /> },
+    {
+      id: 'video-preview',
+      label: 'Video Preview',
+      icon: <PlaySquare className="h-4 w-4" />,
+      badge: hasActiveClip ? 'READY' : undefined,
+    },
+    {
+      id: 'my-videos',
+      label: 'My Videos',
+      icon: <Film className="h-4 w-4" />,
+      badge: videoCount > 0 ? String(videoCount) : undefined,
+    },
+    { id: 'game-settings', label: 'Game Settings', icon: <Sliders className="h-4 w-4" /> },
+    { id: 'export-videos', label: 'Export Videos', icon: <Download className="h-4 w-4" /> },
+  ]
 
   const handlePick = (id: NavSection) => {
     onSelectSection(id)
     setMobileOpen(false)
   }
 
+  const renderLinks = () => (
+    <nav className="space-y-1.5">
+      {navItems.map((item) => {
+        const active = activeSection === item.id
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handlePick(item.id)}
+            className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition ${
+              active
+                ? 'border border-amber-400/50 bg-amber-400/12 text-amber-200 shadow-[0_6px_20px_rgba(245,158,11,0.12)]'
+                : 'border border-transparent text-slate-300 hover:border-slate-800 hover:bg-slate-800/60 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              <span className={active ? 'text-amber-400' : 'text-slate-400'}>{item.icon}</span>
+              {item.label}
+            </span>
+            {item.badge && (
+              <span className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                {item.badge}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </nav>
+  )
+
   return (
     <>
-      {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
+      {/* Mobile Header */}
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800/80 bg-[#07090f]/95 px-4 py-3 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300 bg-amber-50">
-            <Crown className="h-4 w-4 text-amber-600" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15">
+            <Crown className="h-4 w-4 text-amber-300" />
           </div>
           <div>
-            <p className="font-display text-sm font-bold tracking-wider text-amber-800">
-              3D GAME STUDIO
+            <p className="font-display text-sm font-bold tracking-wider text-amber-200">
+              3D REELS STUDIO
             </p>
-            <p className="text-[10px] text-stone-500">Personal Video Suite</p>
+            <p className="text-[10px] text-slate-400">9:16 Game Video Generator</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => handlePick('video-studio')}
-            className="relative rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800"
+            onClick={() => handlePick('create-video')}
+            className="rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200"
           >
-            Studio
-            {hasRecordedClip && (
-              <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-emerald-500" />
-            )}
+            Create
           </button>
           <button
             type="button"
             aria-label="Toggle navigation menu"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-xl border border-stone-200 bg-stone-50 p-2 text-stone-700"
+            className="rounded-xl border border-slate-800 bg-slate-900 p-2 text-slate-200"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -90,123 +120,52 @@ export function SidebarNav({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-950/35 backdrop-blur-sm lg:hidden">
-          <div className="flex h-full w-72 flex-col justify-between border-r border-stone-200 bg-white p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs lg:hidden">
+          <div className="flex h-full w-72 flex-col justify-between border-r border-slate-800 bg-[#0b0f19] p-5 shadow-2xl">
             <div>
               <div className="mb-5 flex items-center justify-between">
-                <span className="font-display text-base font-bold text-amber-800">NAVIGATION</span>
+                <span className="font-display text-sm font-bold tracking-wider text-amber-300">
+                  STUDIO MENU
+                </span>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg p-1 text-stone-500 hover:text-stone-900"
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav className="space-y-1">
-                {NAV_ITEMS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handlePick(item.id)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
-                      activeSection === item.id
-                        ? 'border border-amber-300 bg-amber-50 text-amber-900'
-                        : 'text-stone-700 hover:bg-stone-100 hover:text-stone-900'
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      {item.icon}
-                      {item.label}
-                    </span>
-                    {item.id === 'video-studio' && hasRecordedClip && (
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    )}
-                    {item.badge && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </nav>
+              {renderLinks()}
             </div>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </button>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 text-[11px] text-slate-400">
+              9:16 Portrait • 1080×1920 • 30 FPS Real-Time WebGL + Web Audio Engine
+            </div>
           </div>
         </div>
       )}
 
-      {/* Desktop Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-68 shrink-0 flex-col justify-between border-r border-stone-200 bg-white/95 p-5 backdrop-blur-md lg:flex">
+      {/* Desktop Fixed Sidebar */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:justify-between lg:border-r lg:border-slate-800/80 lg:bg-[#0b0f19]/95 lg:p-5">
         <div>
-          <div className="mb-7 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-amber-300 bg-amber-50 shadow-sm">
-              <Crown className="h-5 w-5 text-amber-600" />
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-400/45 bg-gradient-to-br from-amber-500/25 to-amber-600/10 shadow-lg">
+              <Crown className="h-5 w-5 text-amber-300" />
             </div>
             <div>
-              <h2 className="font-display gold-text-gradient text-sm font-bold tracking-wider">
-                3D GAME STUDIO
-              </h2>
-              <p className="text-[11px] text-stone-500">Owner Reel Production</p>
+              <p className="font-display text-sm font-bold tracking-wider text-amber-200">
+                3D REELS STUDIO
+              </p>
+              <p className="text-[10px] font-medium text-slate-400">Instagram Reels Suite</p>
             </div>
           </div>
-
-          <nav className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const active = activeSection === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handlePick(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
-                    active
-                      ? 'border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50/70 font-semibold text-amber-900 shadow-xs'
-                      : 'border border-transparent text-stone-700 hover:bg-stone-100 hover:text-stone-900'
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className={active ? 'text-amber-600' : 'text-stone-400'}>
-                      {item.icon}
-                    </span>
-                    {item.label}
-                  </span>
-                  {item.id === 'video-studio' && hasRecordedClip && (
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                      READY
-                    </span>
-                  )}
-                  {item.badge && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </nav>
+          {renderLinks()}
         </div>
 
-        <div className="space-y-3 border-t border-stone-200 pt-4">
-          <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-[11px] text-stone-600">
-            <p className="font-semibold text-stone-800">Zero-History Privacy</p>
-            <p className="mt-0.5">No saved results or database. Clips stay in RAM until cleared.</p>
-          </div>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
-          >
-            <LogOut className="h-4 w-4" />
-            Logout Studio
-          </button>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-[11px] leading-relaxed text-slate-400">
+          <p className="font-semibold text-amber-300">Client-Side 3D Engine</p>
+          <p className="mt-1">
+            Zero mandatory cloud APIs. Videos encode locally to MP4/WebM in browser memory.
+          </p>
         </div>
       </aside>
     </>

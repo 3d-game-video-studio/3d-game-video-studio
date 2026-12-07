@@ -1,24 +1,14 @@
 import { Canvas } from '@react-three/fiber'
 import { Component, Suspense, type ReactNode } from 'react'
-import type { GameId, TimelinePhase } from '../../types/studio'
-import { BallLotteryMachine3D } from './games/BallLotteryMachine3D'
-import { StageBgContext } from './stageContext'
-import { ColorDice3D } from './games/ColorDice3D'
-import { ColorWheel3D } from './games/ColorWheel3D'
-import {
-  EightCupChallenge3D,
-  FifteenCupChallenge3D,
-  SixCupChallenge3D,
-  TenCupChallenge3D,
-  TwoCupBall3D,
-} from './games/CupVariants3D'
-import { DiceRoll3D } from './games/DiceRoll3D'
-import { FourCupChallenge3D } from './games/FourCupChallenge3D'
+import type { GameConfig, GameId, TimelinePhase } from '../../types/studio'
+import { ColorSelector3D } from './games/ColorSelector3D'
+import { CupBallChallenge3D } from './games/CupBallChallenge3D'
+import { FollowTheBall3D } from './games/FollowTheBall3D'
+import { LuckyBallMachine3D } from './games/LuckyBallMachine3D'
 import { LuckyNumberWheel3D } from './games/LuckyNumberWheel3D'
-import { MysteryWheel3D } from './games/MysteryWheel3D'
-import { NumberPointer3D } from './games/NumberPointer3D'
-import { NumberRoulette3D } from './games/NumberRoulette3D'
-import { ThreeCupBall3D } from './games/ThreeCupBall3D'
+import { MemoryChallenge3D } from './games/MemoryChallenge3D'
+import { RollingBallRace3D } from './games/RollingBallRace3D'
+import { StageBgContext } from './stageContext'
 
 interface ErrorBoundaryState {
   hasError: boolean
@@ -35,9 +25,9 @@ class WebGLErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundar
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-[#120b07] p-6 text-center">
+        <div className="flex h-full w-full flex-col items-center justify-center bg-[#090b10] p-6 text-center">
           <p className="font-display text-lg font-bold text-amber-300">3D Renderer Unavailable</p>
-          <p className="mt-2 max-w-md text-xs text-stone-400">
+          <p className="mt-2 max-w-md text-xs text-slate-400">
             WebGL could not be initialized on this device ({this.state.message || 'context error'}).
           </p>
         </div>
@@ -50,83 +40,74 @@ class WebGLErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundar
 interface GameSceneCanvasProps {
   gameId: GameId
   stageBgCenter: string
-  targetResult: string
+  config: GameConfig
   progress: number
   phase: TimelinePhase
   isPlaying: boolean
+  totalDurationSec: number
   roundSeed: number
+  resolvedAnswerLabel: string
+  resolvedQuestionLabel: string
   onCanvasReady: (canvas: HTMLCanvasElement | null) => void
   onWheelTick: (pitchFactor?: number) => void
-  onCue: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop') => void
+  onCue: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish') => void
 }
 
 export function GameSceneCanvas({
   gameId,
   stageBgCenter,
-  targetResult,
+  config,
   progress,
   phase,
   isPlaying,
+  totalDurationSec,
   roundSeed,
+  resolvedAnswerLabel,
+  resolvedQuestionLabel,
   onCanvasReady,
   onWheelTick,
   onCue,
 }: GameSceneCanvasProps) {
   const sceneProps = {
-    targetResult,
+    gameId,
+    config,
     progress,
     phase,
     isPlaying,
+    totalDurationSec,
     roundSeed,
+    resolvedAnswerLabel,
+    resolvedQuestionLabel,
     onWheelTick,
     onCue,
   }
 
   const renderGameScene = () => {
     switch (gameId) {
-      case 'number-roulette':
-        return <NumberRoulette3D {...sceneProps} />
-      case 'color-wheel':
-        return <ColorWheel3D {...sceneProps} />
-      case 'two-cup-ball':
-        return <TwoCupBall3D {...sceneProps} />
-      case 'three-cup-ball':
-        return <ThreeCupBall3D {...sceneProps} />
-      case 'four-cup-challenge':
-        return <FourCupChallenge3D {...sceneProps} />
-      case 'six-cup-challenge':
-        return <SixCupChallenge3D {...sceneProps} />
-      case 'eight-cup-challenge':
-        return <EightCupChallenge3D {...sceneProps} />
-      case 'ten-cup-challenge':
-        return <TenCupChallenge3D {...sceneProps} />
-      case 'fifteen-cup-challenge':
-        return <FifteenCupChallenge3D {...sceneProps} />
-      case 'dice-roll':
-        return <DiceRoll3D {...sceneProps} />
+      case 'cup-ball-challenge':
+        return <CupBallChallenge3D {...sceneProps} />
       case 'lucky-number-wheel':
         return <LuckyNumberWheel3D {...sceneProps} />
-      case 'ball-lottery-machine':
-        return <BallLotteryMachine3D {...sceneProps} />
-      case 'number-pointer':
-        return <NumberPointer3D {...sceneProps} />
-      case 'color-dice':
-        return <ColorDice3D {...sceneProps} />
-      case 'mystery-wheel':
-        return <MysteryWheel3D {...sceneProps} />
+      case 'rolling-ball-race':
+        return <RollingBallRace3D {...sceneProps} />
+      case 'lucky-ball-machine':
+        return <LuckyBallMachine3D {...sceneProps} />
+      case 'color-selector':
+        return <ColorSelector3D {...sceneProps} />
+      case 'follow-the-ball':
+        return <FollowTheBall3D {...sceneProps} />
+      case 'memory-challenge':
+        return <MemoryChallenge3D {...sceneProps} />
     }
   }
 
   return (
     <WebGLErrorBoundary>
-      <div
-        className="relative h-full w-full overflow-hidden rounded-2xl"
-        style={{ backgroundColor: stageBgCenter }}
-      >
+      <StageBgContext.Provider value={stageBgCenter}>
         <Canvas
           shadows
           dpr={[1, 2]}
-          camera={{ position: [0, 4.2, 6.4], fov: 42, near: 0.1, far: 60 }}
+          camera={{ position: [0, 4.2, 6.4], fov: 42, near: 0.1, far: 100 }}
           gl={{
             preserveDrawingBuffer: true,
             antialias: true,
@@ -135,14 +116,11 @@ export function GameSceneCanvas({
           onCreated={({ gl }) => {
             onCanvasReady(gl.domElement)
           }}
+          className="h-full w-full"
         >
-          <Suspense fallback={null}>
-            <StageBgContext.Provider value={stageBgCenter}>
-              {renderGameScene()}
-            </StageBgContext.Provider>
-          </Suspense>
+          <Suspense fallback={null}>{renderGameScene()}</Suspense>
         </Canvas>
-      </div>
+      </StageBgContext.Provider>
     </WebGLErrorBoundary>
   )
 }

@@ -3,286 +3,285 @@ import {
   Clapperboard,
   Copy,
   Download,
-  ExternalLink,
   Film,
-  Info,
+  PlaySquare,
   RotateCcw,
   Share2,
   Trash2,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { GameId, RecordedVideoAsset, StudioSettings } from '../types/studio'
-import { buildDailyReelCaption, shareClipDirectlyToApp } from '../utils/shareVideo'
+import { buildReelCaption, downloadRecordedClip, shareClipDirectlyToApp } from '../utils/shareVideo'
 
 interface VideoStudioViewProps {
-  clip: RecordedVideoAsset | null
+  mode: 'video-preview' | 'my-videos' | 'export-videos'
+  clips: RecordedVideoAsset[]
+  selectedClipId: string | null
   settings: StudioSettings
-  onRecordAgain: (gameId: GameId) => void
-  onReleaseClip: () => void
-  onBackToDashboard: () => void
+  onSelectClip: (clipId: string) => void
+  onDeleteClip: (clipId: string) => void
+  onRecordNew: (gameId: GameId) => void
+  onNavigateMode: (mode: 'video-preview' | 'my-videos' | 'export-videos') => void
+  onBrowseGames: () => void
 }
 
 export function VideoStudioView({
-  clip,
+  mode,
+  clips,
+  selectedClipId,
   settings,
-  onRecordAgain,
-  onReleaseClip,
-  onBackToDashboard,
+  onSelectClip,
+  onDeleteClip,
+  onRecordNew,
+  onNavigateMode,
+  onBrowseGames,
 }: VideoStudioViewProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [copiedCaption, setCopiedCaption] = useState(false)
-  const [shareStatus, setShareStatus] = useState('')
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [statusMsg, setStatusMsg] = useState('')
 
-  const buildDailyCaption = () => buildDailyReelCaption(clip, settings)
+  const activeClip = clips.find((c) => c.id === selectedClipId) ?? clips[0] ?? null
 
-  const handleCopyCaption = async () => {
+  const handleCopyCaption = async (clip: RecordedVideoAsset) => {
     try {
-      await navigator.clipboard.writeText(buildDailyCaption())
-      setCopiedCaption(true)
-      window.setTimeout(() => setCopiedCaption(false), 2200)
+      await navigator.clipboard.writeText(buildReelCaption(clip, settings))
+      setCopiedId(clip.id)
+      window.setTimeout(() => setCopiedId(null), 2000)
     } catch {
-      setShareStatus('Clipboard access blocked. Please select and copy the caption manually.')
+      setStatusMsg('Clipboard permission blocked — copy text manually.')
     }
   }
 
-  const handleDownload = () => {
-    if (!clip) return
-    const a = document.createElement('a')
-    a.href = clip.objectUrl
-    a.download = `${clip.gameId}-${Date.now()}.${clip.fileExtension}`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    setShareStatus(
-      `Downloaded as .${clip.fileExtension.toUpperCase()}. You can now release temporary video memory when ready.`,
-    )
-  }
-
-  const handleNativeShare = async () => {
-    if (!clip) return
+  const handleShare = async (clip: RecordedVideoAsset) => {
     const res = await shareClipDirectlyToApp(clip, settings)
-    setShareStatus(res.message)
+    setStatusMsg(res.message)
   }
 
-  const handlePlatformUploadHelper = async (platform: 'Instagram' | 'Facebook' | 'YouTube') => {
-    await handleCopyCaption()
-    if (clip) {
-      const res = await shareClipDirectlyToApp(clip, settings)
-      if (res.ok) {
-        setShareStatus(`Caption copied & ${platform} / mobile app share sheet opened directly!`)
-        return
-      }
-    }
-    setShareStatus(
-      `Daily caption copied! Direct auto-posting to ${platform} requires official platform OAuth APIs — on mobile HTTPS tap "Share Direct to Apps" or download & upload in ${platform}.`,
-    )
-  }
-
-  const handleReplay = () => {
-    if (!videoRef.current) return
-    videoRef.current.currentTime = 0
-    void videoRef.current.play()
-  }
-
-  if (!clip) {
+  if (clips.length === 0) {
     return (
-      <div className="glass-panel flex flex-col items-center justify-center rounded-3xl p-8 text-center sm:p-12">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-300 bg-amber-50">
-          <Film className="h-8 w-8 text-amber-600" />
+      <div className="glass-panel flex flex-col items-center justify-center rounded-3xl p-8 text-center sm:p-14">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-500/15">
+          <Film className="h-8 w-8 text-amber-300" />
         </div>
-        <h2 className="font-display text-2xl font-bold text-stone-900">Video Studio Ready</h2>
-        <p className="mt-2 max-w-md text-sm text-stone-600">
-          No active video clip is currently held in memory. Open any of the 10 3D games and press{' '}
-          <span className="font-semibold text-amber-800">Start Game &amp; Record</span> to create a
-          40–50 second 9:16 social Reel.
+        <h2 className="font-display text-2xl font-bold text-white">No Recorded Reels Yet</h2>
+        <p className="mt-2 max-w-md text-sm text-slate-400">
+          Open any of the 7 3D games in <span className="font-semibold text-amber-300">Create New Video</span> and press{' '}
+          <span className="font-semibold text-amber-200">Start &amp; Record</span> to capture a 9:16 (1080×1920) Instagram Reel.
         </p>
         <button
           type="button"
-          onClick={onBackToDashboard}
+          onClick={onBrowseGames}
           className="btn-gold mt-6 rounded-xl px-6 py-3 text-xs tracking-wider uppercase"
         >
-          Browse 3D Games
+          Open All 7 Games
         </button>
       </div>
     )
   }
 
-  const sizeMB = (clip.sizeBytes / (1024 * 1024)).toFixed(2)
+  if (mode === 'my-videos') {
+    return (
+      <div className="space-y-5">
+        <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
+          <div>
+            <h1 className="font-display text-xl font-bold text-white sm:text-2xl">
+              My Videos ({clips.length})
+            </h1>
+            <p className="text-xs text-slate-400">
+              All 9:16 3D Challenge Reels generated during this studio session. Preview, export, or create variations anytime.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onBrowseGames}
+            className="btn-gold rounded-xl px-4 py-2.5 text-xs tracking-wider uppercase"
+          >
+            Create New Video
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {clips.map((clip) => {
+            const mb = (clip.sizeBytes / (1024 * 1024)).toFixed(2)
+            return (
+              <div key={clip.id} className="glass-panel flex flex-col justify-between rounded-3xl p-4">
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase">
+                    <span className="rounded-full border border-amber-400/40 bg-amber-500/12 px-2.5 py-0.5 text-amber-300">
+                      {clip.fileExtension.toUpperCase()} • {clip.width}×{clip.height}
+                    </span>
+                    <span className="text-slate-400">{clip.createdAtLabel}</span>
+                  </div>
+                  <h3 className="font-display mt-3 text-base font-bold text-white">
+                    {clip.gameTitle}
+                  </h3>
+                  <p className="mt-1 text-xs text-amber-300">Outcome: {clip.resultLabel}</p>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Duration: {clip.durationSec}s • {clip.fps} FPS • {mb} MB
+                  </p>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectClip(clip.id)
+                      onNavigateMode('video-preview')
+                    }}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+                  >
+                    <PlaySquare className="h-3.5 w-3.5" />
+                    Preview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadRecordedClip(clip)}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/45 bg-emerald-500/15 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Export
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Delete video"
+                    onClick={() => onDeleteClip(clip.id)}
+                    className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-rose-300 hover:border-rose-500/50 hover:bg-rose-500/15"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  if (!activeClip) return null
+  const sizeMB = (activeClip.sizeBytes / (1024 * 1024)).toFixed(2)
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-      {/* 9:16 Preview Player */}
+      {/* 9:16 Portrait Video Player */}
       <div className="glass-panel flex flex-col items-center rounded-3xl p-5 xl:col-span-5">
         <div className="mb-3 flex w-full items-center justify-between">
-          <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-800 uppercase">
-            <Clapperboard className="h-4 w-4 text-amber-600" />
-            9:16 Reel Preview
+          <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-300 uppercase">
+            <Clapperboard className="h-4 w-4" />
+            9:16 Reel Preview Player
           </span>
-          <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 uppercase">
-            {clip.fileExtension} • {clip.width}×{clip.height}
+          <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200 uppercase">
+            {activeClip.fileExtension} • {activeClip.width}×{activeClip.height}
           </span>
         </div>
 
-        <div className="relative aspect-[9/16] w-full max-w-[320px] overflow-hidden rounded-2xl border border-amber-300 bg-[#0b0705] shadow-xl">
-          <video
-            ref={videoRef}
-            src={clip.objectUrl}
-            controls
-            playsInline
-            className="h-full w-full object-contain"
-          />
-        </div>
+        <video
+          key={activeClip.id}
+          ref={videoRef}
+          src={activeClip.objectUrl}
+          controls
+          playsInline
+          autoPlay
+          className="aspect-[9/16] w-full max-w-[330px] rounded-2xl border border-amber-400/40 bg-black object-contain shadow-2xl"
+        />
 
-        <div className="mt-4 flex w-full max-w-[320px] gap-2">
+        <div className="mt-3 flex w-full max-w-[330px] gap-2">
           <button
             type="button"
-            onClick={handleReplay}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 py-2.5 text-xs font-semibold text-stone-800 transition hover:bg-stone-100"
+            onClick={() => {
+              if (videoRef.current) {
+                videoRef.current.currentTime = 0
+                void videoRef.current.play()
+              }
+            }}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-bold text-slate-200 hover:border-amber-400/50"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5 text-amber-300" />
             Replay
           </button>
           <button
             type="button"
-            onClick={() => onRecordAgain(clip.gameId)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 py-2.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+            onClick={() => onRecordNew(activeClip.gameId)}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 py-2 text-xs font-bold text-slate-200 hover:border-amber-400/50"
           >
-            <Clapperboard className="h-3.5 w-3.5" />
-            Record Again
+            Re-Edit Game
           </button>
         </div>
       </div>
 
-      {/* Export, Share & Privacy Cleanup */}
+      {/* Export Actions & Caption */}
       <div className="space-y-5 xl:col-span-7">
-        <div className="glass-panel rounded-3xl p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold tracking-widest text-amber-700 uppercase">
-                Clip Summary (In-Memory Only)
-              </p>
-              <h2 className="font-display mt-1 text-2xl font-bold text-stone-900">
-                {clip.gameTitle}
-              </h2>
-            </div>
-            <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-right">
-              <p className="text-[10px] font-semibold text-amber-800 uppercase">Revealed Result</p>
-              <p className="font-display text-lg font-bold text-stone-900">{clip.resultLabel}</p>
-            </div>
-          </div>
+        <section className="glass-panel rounded-3xl p-6">
+          <h2 className="font-display text-xl font-bold text-amber-200">
+            {mode === 'export-videos' ? 'Export Video for Instagram Reels' : 'Video Output Specs'}
+          </h2>
+          <p className="mt-1 text-xs text-slate-400">
+            Recorded cleanly at {activeClip.fps} FPS in {activeClip.width}×{activeClip.height} portrait aspect ratio.
+          </p>
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-              <p className="text-[10px] text-stone-500 uppercase">Duration</p>
-              <p className="mt-0.5 text-sm font-bold text-stone-900">{clip.durationSec}s</p>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
+              <p className="text-[10px] font-semibold text-slate-400 uppercase">Game</p>
+              <p className="mt-1 truncate text-xs font-bold text-white">{activeClip.gameTitle}</p>
             </div>
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-              <p className="text-[10px] text-stone-500 uppercase">Format</p>
-              <p className="mt-0.5 text-sm font-bold text-amber-700 uppercase">
-                {clip.fileExtension}
-              </p>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
+              <p className="text-[10px] font-semibold text-slate-400 uppercase">Outcome</p>
+              <p className="mt-1 truncate text-xs font-bold text-emerald-300">{activeClip.resultLabel}</p>
             </div>
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-              <p className="text-[10px] text-stone-500 uppercase">File Size</p>
-              <p className="mt-0.5 text-sm font-bold text-stone-900">{sizeMB} MB</p>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
+              <p className="text-[10px] font-semibold text-slate-400 uppercase">Duration</p>
+              <p className="mt-1 text-xs font-bold text-amber-300">{activeClip.durationSec}s @ {activeClip.fps}fps</p>
             </div>
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-              <p className="text-[10px] text-stone-500 uppercase">Created</p>
-              <p className="mt-0.5 text-sm font-bold text-stone-900">{clip.createdAtLabel}</p>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-3">
+              <p className="text-[10px] font-semibold text-slate-400 uppercase">File Size</p>
+              <p className="mt-1 text-xs font-bold text-white">{sizeMB} MB ({activeClip.fileExtension.toUpperCase()})</p>
             </div>
-          </div>
-
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs text-stone-700">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <p>
-              Recorded MIME type: <code className="font-semibold text-amber-800">{clip.mimeType}</code>.{' '}
-              {clip.fileExtension === 'webm'
-                ? 'This browser encoded natively as WebM (not renamed to MP4). WebM is supported by YouTube Shorts and modern uploaders, or you can convert locally if MP4 is required.'
-                : 'Encoded natively as MP4 for Instagram Reels, Facebook Reels, and YouTube Shorts.'}
-            </p>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={handleNativeShare}
-              className="btn-gold flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm uppercase"
+              onClick={() => downloadRecordedClip(activeClip)}
+              className="btn-gold flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs tracking-wider uppercase"
             >
-              <Share2 className="h-4 w-4" />
-              Share Direct to Apps
+              <Download className="h-4 w-4" />
+              Export .{activeClip.fileExtension.toUpperCase()} Video
             </button>
             <button
               type="button"
-              onClick={handleDownload}
-              className="flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 py-3.5 text-sm font-bold text-amber-900 transition hover:bg-amber-100"
+              onClick={() => void handleShare(activeClip)}
+              className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-500/15 px-5 py-3 text-xs font-bold tracking-wider text-amber-200 uppercase hover:bg-amber-500/25"
             >
-              <Download className="h-4 w-4" />
-              Download .{clip.fileExtension.toUpperCase()} (Optional)
+              <Share2 className="h-4 w-4" />
+              Share to Mobile App
             </button>
           </div>
 
-          <div className="mt-4">
-            <p className="mb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase">
-              Social Media Upload Helpers (Copy Caption + Upload File)
-            </p>
-            <div className="grid grid-cols-3 gap-2.5">
-              {(['Instagram', 'Facebook', 'YouTube'] as const).map((platform) => (
-                <button
-                  key={platform}
-                  type="button"
-                  onClick={() => handlePlatformUploadHelper(platform)}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 py-2.5 text-xs font-semibold text-stone-800 transition hover:border-amber-400 hover:bg-amber-50"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  {platform}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {shareStatus && (
-            <p className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-              {shareStatus}
+          {statusMsg && (
+            <p className="mt-3 rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2 text-xs text-amber-200">
+              {statusMsg}
             </p>
           )}
-        </div>
+        </section>
 
-        <div className="glass-panel rounded-3xl p-5 sm:p-6">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-bold tracking-wider text-amber-800 uppercase">
-              Daily Reel Caption (No Prizes / Entertainment Only)
+        <section className="glass-panel rounded-3xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-sm font-bold tracking-wider text-white uppercase">
+              Instagram Reels Caption &amp; Hashtags
             </h3>
             <button
               type="button"
-              onClick={handleCopyCaption}
-              className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-100"
+              onClick={() => void handleCopyCaption(activeClip)}
+              className="flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
             >
-              {copiedCaption ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedCaption ? 'Copied' : 'Copy Caption'}
+              {copiedId === activeClip.id ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedId === activeClip.id ? 'Copied' : 'Copy Caption'}
             </button>
           </div>
-          <pre className="whitespace-pre-wrap rounded-xl border border-stone-200 bg-stone-50 p-3.5 text-xs leading-relaxed text-stone-700">
-            {buildDailyCaption()}
+          <pre className="mt-3 rounded-2xl border border-slate-800 bg-slate-950 p-4 font-sans text-xs leading-relaxed whitespace-pre-wrap text-slate-300">
+            {buildReelCaption(activeClip, settings)}
           </pre>
-        </div>
-
-        <div className="glass-panel flex flex-col justify-between gap-4 rounded-3xl border-rose-200 p-5 sm:flex-row sm:items-center">
-          <div>
-            <h3 className="text-sm font-bold text-stone-900">Temporary Video Cleanup</h3>
-            <p className="mt-0.5 text-xs text-stone-600">
-              Revoke the temporary browser object URL and release this video from memory after
-              downloading or sharing.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onReleaseClip}
-            className="flex shrink-0 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
-          >
-            <Trash2 className="h-4 w-4" />
-            Release Video Memory
-          </button>
-        </div>
+        </section>
       </div>
     </div>
   )
