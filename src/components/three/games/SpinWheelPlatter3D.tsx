@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import type { ResultOption, TimelinePhase } from '../../../types/studio'
+import type { CameraMode, ResultOption, TimelinePhase } from '../../../types/studio'
 import { createWheelTexture, createWoodGrainTexture } from '../../../utils/canvasTextures'
 import { StudioLighting, type CameraTargetOverride } from '../StudioLighting'
 import { computeWheelAngle, usePegTick } from './wheelMath'
@@ -12,7 +12,9 @@ interface SpinWheelPlatter3DProps {
   mode: 'lucky' | 'color'
   speedMultiplier: number
   revealAnswer: boolean
+  cameraMode: CameraMode
   progress: number
+  actionProgress: number
   phase: TimelinePhase
   isPlaying: boolean
   onWheelTick?: (pitchFactor?: number) => void
@@ -24,7 +26,9 @@ export function SpinWheelPlatter3D({
   mode,
   speedMultiplier,
   revealAnswer,
+  cameraMode,
   progress,
+  actionProgress,
   phase,
   isPlaying,
   onWheelTick,
@@ -53,36 +57,32 @@ export function SpinWheelPlatter3D({
 
   useFrame(() => {
     const { angle, wedgeIndex } = computeWheelAngle(
-      progress,
+      actionProgress,
       safeTargetIndex,
       pegCount,
       rotations,
-      0.14,
-      0.72,
     )
-    checkPegTick(wedgeIndex, progress, isPlaying)
+    checkPegTick(wedgeIndex, actionProgress, isPlaying)
 
     if (wheelRef.current) {
       wheelRef.current.rotation.z = angle
     }
 
-    // Physical peg-by-peg leather/brass flapper deflection:
-    // Each passing brass rim pin pushes the flapper right/back before it snaps cleanly
     if (pointerRef.current) {
-      if (isPlaying && progress >= 0.14 && progress < 0.72) {
+      if (isPlaying && phase === 'action') {
         const pegPhase = ((((angle + arc / 2) % arc) + arc) % arc) / arc
         const bend = pegPhase < 0.35 ? -Math.sin((pegPhase / 0.35) * Math.PI) * 0.34 : 0
-        const settleVibration = pegPhase >= 0.35 ? Math.exp(-(pegPhase - 0.35) * 7) * Math.sin(pegPhase * 28) * 0.16 : 0
+        const settleVibration =
+          pegPhase >= 0.35 ? Math.exp(-(pegPhase - 0.35) * 7) * Math.sin(pegPhase * 28) * 0.16 : 0
         pointerRef.current.rotation.z = bend + settleVibration
       } else {
         pointerRef.current.rotation.z = THREE.MathUtils.lerp(pointerRef.current.rotation.z, 0, 0.2)
       }
     }
 
-    if (progress >= 0.74 && revealAnswer) {
-      const u = Math.min(1, (progress - 0.74) / 0.18)
+    if ((phase === 'reveal' || phase === 'ending') && revealAnswer) {
       cameraOverrideRef.current = {
-        pos: [0, THREE.MathUtils.lerp(1.3, 2.25, u), THREE.MathUtils.lerp(6.4, 4.75, u)],
+        pos: [0, 2.25, 4.75],
         lookAt: [0, 1.55, 0],
       }
     } else {
@@ -95,33 +95,30 @@ export function SpinWheelPlatter3D({
       <StudioLighting
         phase={phase}
         progress={progress}
+        cameraMode={cameraMode}
         baseCameraPos={[0, 1.35, 6.4]}
         lookAtPos={[0, 1.15, 0]}
         cameraOverrideRef={cameraOverrideRef}
         tableY={-0.82}
       />
 
-      {/* Heavy Handcrafted Wood & Cast-Iron Tabletop Frame */}
       <group position={[0, -0.82, -0.26]}>
         <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
           <boxGeometry args={[2.9, 0.26, 1.45]} />
           <meshStandardMaterial map={woodTex} metalness={0.14} roughness={0.38} />
         </mesh>
-        {/* Angled Wooden A-Frame Rear Supports */}
         {[-0.85, 0.85].map((lx, idx) => (
           <mesh key={idx} position={[lx, 1.15, -0.18]} rotation={[0.14, 0, 0]} castShadow>
             <boxGeometry args={[0.2, 2.15, 0.22]} />
             <meshStandardMaterial map={woodTex} metalness={0.12} roughness={0.42} />
           </mesh>
         ))}
-        {/* Brass Axle Hub */}
         <mesh position={[0, 2.04, 0.08]} rotation={[Math.PI / 2, 0, 0]} castShadow>
           <cylinderGeometry args={[0.22, 0.26, 0.5, 24]} />
           <meshStandardMaterial color="#b48619" metalness={0.92} roughness={0.2} />
         </mesh>
       </group>
 
-      {/* Heavy Rotating Wooden Prize Wheel */}
       <group position={[0, 1.22, 0]}>
         <group ref={wheelRef}>
           <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
@@ -143,7 +140,6 @@ export function SpinWheelPlatter3D({
             />
           </mesh>
 
-          {/* Steel/Brass Pegs */}
           {Array.from({ length: pegCount }, (_, i) => {
             const a = (i / pegCount) * Math.PI * 2 + Math.PI / pegCount
             return (
@@ -159,21 +155,19 @@ export function SpinWheelPlatter3D({
             )
           })}
 
-          {/* Riveted Brass Center Medallion */}
           <mesh position={[0, 0, 0.19]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.4, 0.46, 0.18, 36]} />
             <meshStandardMaterial color="#d4af37" metalness={0.94} roughness={0.16} />
           </mesh>
         </group>
 
-        {revealAnswer && progress >= 0.72 && (
+        {revealAnswer && (phase === 'thinking' || phase === 'reveal' || phase === 'ending') && (
           <mesh position={[0, 1.48, 0.17]}>
             <ringGeometry args={[0.25, 0.34, 32]} />
             <meshBasicMaterial color="#fde68a" transparent opacity={0.85} />
           </mesh>
         )}
 
-        {/* Top Mount Spring-Steel Clapper Flapper */}
         <group ref={pointerRef} position={[0, 2.26, 0.25]}>
           <mesh castShadow>
             <cylinderGeometry args={[0.14, 0.14, 0.14, 24]} />
@@ -186,7 +180,7 @@ export function SpinWheelPlatter3D({
               metalness={0.95}
               roughness={0.14}
               emissive="#f59e0b"
-              emissiveIntensity={phase === 'reveal' || phase === 'ending' ? 0.45 : 0.12}
+              emissiveIntensity={phase === 'reveal' || phase === 'ending' ? 0.55 : 0.12}
             />
           </mesh>
         </group>

@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import type { CupCountOption, FollowComplexity, TimelinePhase } from '../../../types/studio'
+import type { CameraMode, CupCountOption, DifficultyLevel, TimelinePhase } from '../../../types/studio'
 import {
   createCupNumberBadgeTexture,
   createFeltTableTexture,
@@ -16,15 +16,17 @@ interface CupShuffleArena3DProps {
   startSlot: number
   desiredFinalSlot?: number
   shuffleCount: number
-  complexity: FollowComplexity
+  difficulty: DifficultyLevel
   speedMultiplier: number
   revealAnswer: boolean
   translucent: boolean
+  cameraMode: CameraMode
   progress: number
+  actionProgress: number
   phase: TimelinePhase
   isPlaying: boolean
   roundSeed: number
-  onCue?: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish') => void
+  onCue?: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish' | 'countdown') => void
 }
 
 function getCupGridLayout(count: CupCountOption) {
@@ -51,11 +53,13 @@ export function CupShuffleArena3D({
   startSlot,
   desiredFinalSlot,
   shuffleCount,
-  complexity,
+  difficulty,
   speedMultiplier,
   revealAnswer,
   translucent,
+  cameraMode,
   progress,
+  actionProgress,
   phase,
   isPlaying,
   roundSeed,
@@ -129,8 +133,9 @@ export function CupShuffleArena3D({
         safeStart,
         roundSeed + (translucent ? 101 : 19),
         safeFinal,
+        difficulty,
       ),
-    [cupCount, shuffleCount, safeStart, roundSeed, translucent, safeFinal],
+    [cupCount, shuffleCount, safeStart, roundSeed, translucent, safeFinal, difficulty],
   )
 
   useFrame(() => {
@@ -141,25 +146,25 @@ export function CupShuffleArena3D({
     const cupTiltZ = new Array(cupCount).fill(0)
     const cupAtSlot = Array.from({ length: cupCount }, (_, i) => i)
 
-    if (progress < 0.14) {
+    // Starting sequence: lift selected starting cup -> display ball -> set down cleanly before shuffle!
+    if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
       revealCueRef.current = false
       lastSwapRef.current = -1
-      const u = progress / 0.14
-      const liftRatio =
-        u < 0.45 ? easeOutCubic(u / 0.45) : 1 - easeInOutCubic((u - 0.45) / 0.55)
-      cupY[plan.ballId] = liftRatio * 0.95 * layout.cupScale
-      cupTiltX[plan.ballId] = -liftRatio * 0.36
+      if (phase === 'setup') {
+        const liftRatio = Math.sin(Math.min(1, actionProgress === 0 ? (progress / 0.18) * Math.PI : Math.PI))
+        const clamped = Math.max(0, Math.sin(((progress % 0.14) / 0.14) * Math.PI))
+        const liftAmt = Math.max(liftRatio, clamped) * 0.95
+        cupY[plan.ballId] = liftAmt * layout.cupScale
+        cupTiltX[plan.ballId] = -liftAmt * 0.36
+      }
     }
 
-    const shuffleStart = 0.14
-    const shuffleEnd = 0.72
     let camFocusX = 0
     let camFocusZ = 0
 
-    if (progress >= shuffleStart && progress < shuffleEnd) {
-      const linearT = (progress - shuffleStart) / (shuffleEnd - shuffleStart)
-      const exponent = complexity === 'extreme' ? 1.52 : complexity === 'pro' ? 1.38 : 1.24
-      const warpedT = Math.min(1, Math.pow(linearT, exponent) * (0.95 + speedMultiplier * 0.05))
+    if (phase === 'action') {
+      const exponent = difficulty === 'hard' ? 1.52 : difficulty === 'medium' ? 1.35 : 1.18
+      const warpedT = Math.min(1, Math.pow(actionProgress, exponent) * (0.96 + speedMultiplier * 0.04))
       const totalSwaps = plan.swaps.length
       const stepFloat = Math.min(totalSwaps - 0.0001, Math.max(0, warpedT * totalSwaps))
       const stepIdx = Math.floor(stepFloat)
@@ -192,9 +197,11 @@ export function CupShuffleArena3D({
         const dist = Math.hypot(dx, dz) || 1
         const nx = -dz / dist
         const nz = dx / dist
+        // Follow the Ball emphasizes deeper crossing figure-8 arcs vs Cup & Ball traditional shuffle
+        const arcFactor = translucent ? 0.65 : 0.48
         const arcAmp =
-          Math.min(1.45, Math.max(0.6, dist * 0.5)) *
-          (complexity === 'extreme' ? 1.15 : 1) *
+          Math.min(1.55, Math.max(0.6, dist * arcFactor)) *
+          (difficulty === 'hard' ? 1.18 : 1) *
           active.arcSign
         const arcOffset = Math.sin(frac * Math.PI) * arcAmp
 
@@ -203,6 +210,11 @@ export function CupShuffleArena3D({
         cupX[cupB] = THREE.MathUtils.lerp(xB, xA, frac) - nx * arcOffset
         cupZ[cupB] = THREE.MathUtils.lerp(zB, zA, frac) - nz * arcOffset
 
+        if (translucent) {
+          // Subtle figure-8 depth lift for optical crossing paths
+          cupY[cupA] = Math.sin(frac * Math.PI) * 0.16 * layout.cupScale
+        }
+
         const lean = Math.sin(frac * Math.PI) * 0.06 * Math.sign(xB - xA || 1)
         cupTiltZ[cupA] = -lean
         cupTiltZ[cupB] = lean
@@ -210,7 +222,7 @@ export function CupShuffleArena3D({
         camFocusX = ((cupX[cupA] + cupX[cupB]) / 2) * 0.22
         camFocusZ = ((cupZ[cupA] + cupZ[cupB]) / 2) * 0.16
       }
-    } else if (progress >= shuffleEnd) {
+    } else if (phase === 'thinking' || phase === 'reveal' || phase === 'ending') {
       for (const { slotA, slotB } of plan.swaps) {
         ;[cupAtSlot[slotA], cupAtSlot[slotB]] = [cupAtSlot[slotB], cupAtSlot[slotA]]
       }
@@ -220,20 +232,19 @@ export function CupShuffleArena3D({
         cupZ[cid] = slots[slot][1]
       }
 
-      if (revealAnswer && progress >= 0.86) {
+      if (revealAnswer && (phase === 'reveal' || phase === 'ending')) {
         if (isPlaying && !revealCueRef.current) {
           revealCueRef.current = true
           onCue?.('pop')
         }
-        const revealLift = easeOutCubic(Math.min(1, (progress - 0.86) / 0.06))
-        cupY[plan.ballId] = revealLift * 1.15 * layout.cupScale
-        cupTiltX[plan.ballId] = -revealLift * 0.42
-        camFocusX = cupX[plan.ballId] * 0.28
+        cupY[plan.ballId] = THREE.MathUtils.lerp(cupY[plan.ballId], 1.15 * layout.cupScale, 0.14) || 1.15 * layout.cupScale
+        cupTiltX[plan.ballId] = -0.42
+        camFocusX = cupX[plan.ballId] * 0.3
       }
     }
 
-    const badgeScale =
-      progress >= shuffleEnd ? easeOutCubic(Math.min(1, (progress - shuffleEnd) / 0.05)) : 0
+    const showBadges = translucent || phase === 'thinking' || phase === 'reveal' || phase === 'ending'
+    const badgeScale = showBadges ? 1 : 0
 
     for (let cid = 0; cid < cupCount; cid++) {
       const grp = cupRefs.current[cid]
@@ -245,20 +256,21 @@ export function CupShuffleArena3D({
       const badge = badgeRefs.current[cid]
       if (badge) {
         badge.visible = badgeScale > 0.01
-        badge.scale.setScalar(badgeScale)
+        badge.scale.setScalar(easeOutCubic(badgeScale))
       }
     }
 
     if (ballRef.current) {
       ballRef.current.position.set(cupX[plan.ballId], 0.22 * layout.cupScale, cupZ[plan.ballId])
       ballRef.current.scale.setScalar(layout.cupScale)
-      const isInitialInspect = progress < 0.14
-      const isFinalReveal = revealAnswer && progress >= 0.86
+      const isInitialInspect = phase === 'setup'
+      const isFinalReveal = revealAnswer && (phase === 'reveal' || phase === 'ending')
       ballRef.current.visible = translucent || isInitialInspect || isFinalReveal
     }
 
+    const zoomOut = phase === 'reveal' && revealAnswer ? layout.camY * 0.84 : layout.camY
     cameraOverrideRef.current = {
-      pos: [camFocusX, progress >= 0.86 && revealAnswer ? layout.camY * 0.86 : layout.camY, layout.camZ],
+      pos: [camFocusX, zoomOut, phase === 'reveal' && revealAnswer ? layout.camZ * 0.85 : layout.camZ],
       lookAt: [camFocusX, 0.35, camFocusZ],
     }
   })
@@ -271,13 +283,13 @@ export function CupShuffleArena3D({
       <StudioLighting
         phase={phase}
         progress={progress}
+        cameraMode={cameraMode}
         baseCameraPos={[0, layout.camY, layout.camZ]}
         lookAtPos={[0, 0.35, 0]}
         cameraOverrideRef={cameraOverrideRef}
         tableY={-0.18}
       />
 
-      {/* Woven Baize Playing Mat + Carved Mahogany Border on Walnut Desk */}
       <group position={[0, -0.14, 0]}>
         <mesh position={[0, 0.01, 0]} receiveShadow>
           <boxGeometry args={[boardW, 0.06, boardD]} />
@@ -289,7 +301,6 @@ export function CupShuffleArena3D({
         </mesh>
       </group>
 
-      {/* Weighted Parlor Ball */}
       <mesh ref={ballRef} position={[slots[safeStart][0], 0.22 * layout.cupScale, slots[safeStart][1]]} castShadow>
         <sphereGeometry args={[0.23, 28, 28]} />
         <meshStandardMaterial
@@ -301,7 +312,6 @@ export function CupShuffleArena3D({
         />
       </mesh>
 
-      {/* Turned Cups / Crystal Glasses */}
       {slots.map((_, idx) => (
         <group
           key={idx}

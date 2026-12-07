@@ -16,9 +16,11 @@ import { StudioLighting, type CameraTargetOverride } from '../StudioLighting'
 export function LuckyBallMachine3D({
   config,
   progress,
+  actionProgress,
   phase,
   isPlaying,
   roundSeed,
+  resolvedResultValue,
   onCue,
 }: GameSceneProps) {
   const ballRefs = useRef<Array<THREE.Mesh | null>>([])
@@ -29,7 +31,8 @@ export function LuckyBallMachine3D({
 
   const numbers = config.lotteryNumbers.length >= 4 ? config.lotteryNumbers : [1, 2, 3, 4, 5, 6]
   const palette = config.lotteryColors.length >= 2 ? config.lotteryColors : ['Crimson', 'Cobalt', 'Emerald', 'Amber']
-  const targetIdx = Math.max(0, numbers.indexOf(config.winningLotteryNumber))
+  const winningNum = Number(resolvedResultValue) || numbers[0]
+  const targetIdx = Math.max(0, numbers.indexOf(winningNum))
 
   const woodTex = useMemo(() => createWoodGrainTexture('mahogany'), [])
   const ballTextures = useMemo(
@@ -46,6 +49,8 @@ export function LuckyBallMachine3D({
     }
   }, [woodTex, ballTextures])
 
+  const ballRadius = numbers.length >= 30 ? 0.16 : 0.21
+
   const ballSeeds = useMemo(() => {
     const rng = seededRandom(roundSeed + 409)
     return numbers.map((_, i) => ({
@@ -54,7 +59,7 @@ export function LuckyBallMachine3D({
       phaseZ: rng() * Math.PI * 2,
       speed: (3.2 + rng() * 2.6) * config.speedMultiplier,
       restAngle: (i / numbers.length) * Math.PI * 2,
-      restRing: 0.4 + (i % 3) * 0.24,
+      restRing: 0.35 + (i % 4) * 0.2,
     }))
   }, [numbers, roundSeed, config.speedMultiplier])
 
@@ -64,26 +69,24 @@ export function LuckyBallMachine3D({
     const chamberCenterY = 1.45
     const chamberRadius = 1.32
 
-    if (progress < 0.14) {
+    if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
       poppedRef.current = false
     }
 
     if (paddleRef.current) {
       const spinRate =
-        progress >= 0.14 && progress < 0.72
-          ? 2 + getSpinMotionSpeed(progress, 0.14, 0.72) * 14
-          : 0
+        phase === 'action' ? 2 + getSpinMotionSpeed(actionProgress, 0, 1) * 14 : 0
       paddleRef.current.rotation.y += delta * spinRate
     }
 
-    if (isPlaying && progress >= 0.14 && progress < 0.65) {
+    if (isPlaying && phase === 'action' && actionProgress < 0.85) {
       const now = performance.now()
-      if (now - lastRattleRef.current > (progress > 0.55 ? 200 : 115)) {
+      if (now - lastRattleRef.current > (actionProgress > 0.7 ? 200 : 115)) {
         lastRattleRef.current = now
         onCue?.('rattle')
       }
     }
-    if (isPlaying && progress >= 0.65 && !poppedRef.current) {
+    if (isPlaying && phase === 'action' && actionProgress >= 0.85 && !poppedRef.current) {
       poppedRef.current = true
       onCue?.('pop')
     }
@@ -92,16 +95,23 @@ export function LuckyBallMachine3D({
 
     ballSeeds.forEach((seed, i) => {
       const isTarget = i === targetIdx
-      if (progress < 0.14) {
+      if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
         const bx = Math.cos(seed.restAngle) * seed.restRing * 0.86
         const bz = Math.sin(seed.restAngle) * seed.restRing * 0.86
-        const by = 0.44 + Math.floor(i / 6) * 0.22
+        const by = 0.44 + Math.floor(i / 8) * 0.18
         scratchPos[i].set(bx, by, bz)
         return
       }
 
-      if (isTarget && progress >= 0.64) {
-        const u = Math.min(1, (progress - 0.64) / 0.11)
+      if (
+        isTarget &&
+        ((phase === 'action' && actionProgress >= 0.82) ||
+          phase === 'thinking' ||
+          phase === 'reveal' ||
+          phase === 'ending')
+      ) {
+        const u =
+          phase === 'action' ? Math.min(1, (actionProgress - 0.82) / 0.18) : 1
         if (u < 0.5) {
           const t = easeInOutCubic(u / 0.5)
           scratchPos[i].set(0, THREE.MathUtils.lerp(1.4, 3.05, t), 0)
@@ -109,21 +119,21 @@ export function LuckyBallMachine3D({
           const t = easeOutCubic((u - 0.5) / 0.5)
           scratchPos[i].set(
             0,
-            THREE.MathUtils.lerp(3.05, 0.38, t),
-            THREE.MathUtils.lerp(0, 2.38, t),
+            THREE.MathUtils.lerp(3.05, 0.32, t),
+            THREE.MathUtils.lerp(0, 2.42, t),
           )
         }
         return
       }
 
-      const speed = getSpinMotionSpeed(progress, 0.14, 0.72)
-      const swirl = progress < 0.72 ? 0.24 + speed * 0.96 : 0.08
-      const t = getSpinMotionCurve(progress, 0.14, 0.72) * 18 * seed.speed
+      const speed = phase === 'action' ? getSpinMotionSpeed(actionProgress, 0, 1) : 0
+      const swirl = phase === 'action' ? 0.24 + speed * 0.96 : 0.08
+      const t = getSpinMotionCurve(actionProgress, 0, 1) * 18 * seed.speed
 
-      if (progress >= 0.72) {
+      if (phase !== 'action') {
         const bx = Math.cos(seed.restAngle) * seed.restRing * 0.86
         const bz = Math.sin(seed.restAngle) * seed.restRing * 0.86
-        const by = 0.4 + Math.floor(i / 6) * 0.2
+        const by = 0.4 + Math.floor(i / 8) * 0.16
         scratchPos[i].lerp(new THREE.Vector3(bx, by, bz), 0.12)
       } else {
         activeIndices.push(i)
@@ -137,7 +147,7 @@ export function LuckyBallMachine3D({
       }
     })
 
-    const minDist = 0.42
+    const minDist = ballRadius * 2.02
     for (let a = 0; a < activeIndices.length; a++) {
       for (let b = a + 1; b < activeIndices.length; b++) {
         const pa = scratchPos[activeIndices[a]]
@@ -166,28 +176,37 @@ export function LuckyBallMachine3D({
       if (!mesh) return
       mesh.position.copy(scratchPos[i])
 
-      if (i === targetIdx && progress >= 0.64) {
-        const u = Math.min(1, (progress - 0.64) / 0.11)
+      if (
+        i === targetIdx &&
+        ((phase === 'action' && actionProgress >= 0.82) ||
+          phase === 'thinking' ||
+          phase === 'reveal' ||
+          phase === 'ending')
+      ) {
+        const u = phase === 'action' ? Math.min(1, (actionProgress - 0.82) / 0.18) : 1
         mesh.rotation.set(0, -Math.PI / 2, 0)
         mesh.scale.setScalar(THREE.MathUtils.lerp(1, 1.55, u))
-      } else if (progress < 0.14) {
+      } else if (phase !== 'action') {
         mesh.rotation.set(0, -Math.PI / 2, 0)
         mesh.scale.setScalar(1)
       } else {
-        mesh.rotation.x += progress < 0.72 ? 0.09 : 0.01
-        mesh.rotation.y += progress < 0.72 ? 0.12 : 0.01
+        mesh.rotation.x += 0.09
+        mesh.rotation.y += 0.12
         mesh.scale.setScalar(1)
       }
     })
 
-    if (progress >= 0.74 && config.revealAnswer) {
-      const u = Math.min(1, (progress - 0.74) / 0.16)
+    const isExtracted =
+      phase === 'reveal' || phase === 'ending' || (phase === 'thinking' && config.lotteryCameraStyle === 'closeup')
+    if (isExtracted && config.revealAnswer) {
       cameraOverrideRef.current = {
-        pos: [0, THREE.MathUtils.lerp(3.2, 2.15, u), THREE.MathUtils.lerp(6.9, 4.75, u)],
-        lookAt: [0, 0.55, 2.15],
+        pos: [0, 2.05, 4.75],
+        lookAt: [0, 0.48, 2.25],
       }
+    } else if (config.lotteryCameraStyle === 'wide') {
+      cameraOverrideRef.current = { pos: [0, 3.6, 7.6], lookAt: [0, 1.3, 0.35] }
     } else {
-      cameraOverrideRef.current = { pos: [0, 3.2, 6.9], lookAt: [0, 1.35, 0.4] }
+      cameraOverrideRef.current = { pos: [0, 3.1, 6.7], lookAt: [0, 1.35, 0.4] }
     }
   })
 
@@ -196,6 +215,7 @@ export function LuckyBallMachine3D({
       <StudioLighting
         phase={phase}
         progress={progress}
+        cameraMode={config.cameraMode}
         baseCameraPos={[0, 3.2, 6.9]}
         lookAtPos={[0, 1.35, 0.4]}
         cameraOverrideRef={cameraOverrideRef}
@@ -213,7 +233,6 @@ export function LuckyBallMachine3D({
           <meshStandardMaterial color="#d4af37" metalness={0.94} roughness={0.16} />
         </mesh>
 
-        {/* Internal Rotating Brass Agitator Paddle */}
         <group ref={paddleRef} position={[0, 0.45, 0]}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <boxGeometry args={[0.08, 2.2, 0.14]} />
@@ -241,7 +260,6 @@ export function LuckyBallMachine3D({
         />
       </mesh>
 
-      {/* Brass Chamber Ring & Pneumatic Tube */}
       <mesh position={[0, 1.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.67, 0.045, 16, 64]} />
         <meshStandardMaterial color="#d4af37" metalness={0.95} roughness={0.16} />
@@ -251,7 +269,7 @@ export function LuckyBallMachine3D({
         <meshStandardMaterial color="#b98a1c" metalness={0.92} roughness={0.2} />
       </mesh>
 
-      {/* Clear Exit Chute + Velvet Presentation Pedestal */}
+      {/* Clear Extraction Chute + Brass Ball Collection Tray */}
       <mesh position={[0, 1.75, 1.25]} rotation={[-0.78, 0, 0]}>
         <cylinderGeometry args={[0.25, 0.25, 2.7, 20, 1, true]} />
         <meshPhysicalMaterial
@@ -263,18 +281,17 @@ export function LuckyBallMachine3D({
         />
       </mesh>
 
-      <group position={[0, -0.58, 2.38]}>
-        <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.45, 0.56, 0.68, 32]} />
+      <group position={[0, -0.58, 2.42]}>
+        <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.25, 0.42, 0.95]} />
           <meshStandardMaterial map={woodTex} metalness={0.24} roughness={0.32} />
         </mesh>
-        <mesh position={[0, 0.69, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.42, 0.05, 14, 32]} />
+        <mesh position={[0, 0.48, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.42, 0.055, 14, 32]} />
           <meshStandardMaterial color="#d4af37" metalness={0.96} roughness={0.14} />
         </mesh>
       </group>
 
-      {/* High-Gloss Billiard Numbered Balls */}
       {numbers.map((num, idx) => (
         <mesh
           key={`${num}-${idx}`}
@@ -283,7 +300,7 @@ export function LuckyBallMachine3D({
           }}
           castShadow
         >
-          <sphereGeometry args={[0.21, 24, 24]} />
+          <sphereGeometry args={[ballRadius, 24, 24]} />
           <meshPhysicalMaterial
             map={ballTextures[idx]}
             metalness={0.08}

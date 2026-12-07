@@ -7,20 +7,78 @@ import {
   createMemoryTileTexture,
   createWoodGrainTexture,
 } from '../../../utils/canvasTextures'
-import { buildMemoryScenario } from '../../../utils/gameLogic'
+import { buildMemoryScenario, type GeometricRelicKind } from '../../../utils/gameLogic'
 import { easeInOutCubic, easeOutCubic } from '../../../utils/timeline'
 import { StudioLighting, type CameraTargetOverride } from '../StudioLighting'
+
+function RelicMesh({ kind, colorHex }: { kind: GeometricRelicKind; colorHex: string }) {
+  const mat = (
+    <meshPhysicalMaterial
+      color={colorHex}
+      metalness={0.22}
+      roughness={0.14}
+      clearcoat={0.9}
+      clearcoatRoughness={0.08}
+    />
+  )
+  switch (kind) {
+    case 'sphere':
+      return (
+        <mesh position={[0, 0.34, 0]} castShadow>
+          <sphereGeometry args={[0.28, 28, 28]} />
+          {mat}
+        </mesh>
+      )
+    case 'cube':
+      return (
+        <mesh position={[0, 0.32, 0]} rotation={[0, 0.4, 0]} castShadow>
+          <boxGeometry args={[0.44, 0.44, 0.44]} />
+          {mat}
+        </mesh>
+      )
+    case 'cone':
+      return (
+        <mesh position={[0, 0.36, 0]} castShadow>
+          <coneGeometry args={[0.28, 0.54, 28]} />
+          {mat}
+        </mesh>
+      )
+    case 'torus':
+      return (
+        <mesh position={[0, 0.35, 0]} rotation={[0.4, 0, 0]} castShadow>
+          <torusGeometry args={[0.22, 0.09, 18, 32]} />
+          {mat}
+        </mesh>
+      )
+    case 'octahedron':
+      return (
+        <mesh position={[0, 0.35, 0]} castShadow>
+          <octahedronGeometry args={[0.3]} />
+          {mat}
+        </mesh>
+      )
+    case 'cylinder':
+      return (
+        <mesh position={[0, 0.34, 0]} castShadow>
+          <cylinderGeometry args={[0.23, 0.23, 0.5, 24]} />
+          {mat}
+        </mesh>
+      )
+  }
+}
 
 export function MemoryChallenge3D({
   config,
   progress,
+  actionProgress,
   phase,
   isPlaying,
-  totalDurationSec,
   roundSeed,
   onCue,
 }: GameSceneProps) {
   const tileRefs = useRef<Array<THREE.Group | null>>([])
+  const coverRefs = useRef<Array<THREE.Mesh | null>>([])
+  const curtainRef = useRef<THREE.Mesh>(null)
   const cameraOverrideRef = useRef<CameraTargetOverride | null>(null)
   const flippedRef = useRef(false)
   const revealCueRef = useRef(false)
@@ -71,7 +129,6 @@ export function MemoryChallenge3D({
     }
   }, [feltTex, walnutTex, textures])
 
-  // Lay cards in portrait-optimized symmetrical grids (2x3, 2x4, 2x5, 3x4) on the felt table
   const gridMeta = useMemo(() => {
     const cols = count === 12 ? 3 : 2
     const rows = Math.ceil(count / cols)
@@ -93,61 +150,124 @@ export function MemoryChallenge3D({
     })
   }, [gridMeta, scenario.items])
 
-  const studyEnd = useMemo(() => {
-    const ratio = config.memoryDisplaySec / Math.max(15, totalDurationSec)
-    return Math.min(0.56, Math.max(0.28, 0.14 + ratio))
-  }, [config.memoryDisplaySec, totalDurationSec])
-
   useFrame(() => {
-    if (progress < 0.14) {
+    if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
       flippedRef.current = false
       revealCueRef.current = false
     }
 
-    const isChallengeTime = progress >= studyEnd && progress < 0.86
-    const flipWindow = 0.08
-    const flipT =
-      progress < studyEnd
-        ? 0
-        : progress < studyEnd + flipWindow
-          ? easeInOutCubic((progress - studyEnd) / flipWindow)
-          : 1
+    // Within Main Game (actionProgress 0..1), first fraction shows items cleanly for study,
+    // then transitions smoothly into challenge state before thinking pause!
+    const studyFraction = Math.min(0.68, Math.max(0.32, config.memoryDisplaySec / 12))
+    const inChallengeHide =
+      (phase === 'action' && actionProgress >= studyFraction) || phase === 'thinking'
+    const inReveal = (phase === 'reveal' || phase === 'ending') && config.revealAnswer
 
-    if (isPlaying && isChallengeTime && !flippedRef.current) {
+    const hideT =
+      phase === 'action' && actionProgress >= studyFraction
+        ? easeInOutCubic(Math.min(1, (actionProgress - studyFraction) / 0.16))
+        : phase === 'thinking' || phase === 'reveal' || phase === 'ending'
+          ? 1
+          : 0
+
+    if (isPlaying && inChallengeHide && !flippedRef.current) {
       flippedRef.current = true
       onCue?.('flip')
     }
-
-    const isRevealing = config.revealAnswer && progress >= 0.86
-    if (isPlaying && isRevealing && !revealCueRef.current) {
+    if (isPlaying && inReveal && !revealCueRef.current) {
       revealCueRef.current = true
       onCue?.('pop')
     }
 
-    const revealT = isRevealing ? easeOutCubic(Math.min(1, (progress - 0.86) / 0.06)) : 0
+    const revealT = inReveal ? easeOutCubic(1) : 0
+
+    // Missing-object brief screen curtain right as object disappears
+    if (curtainRef.current) {
+      const curtainActive =
+        config.memoryMode === 'missing-object' &&
+        phase === 'action' &&
+        actionProgress >= studyFraction &&
+        actionProgress < studyFraction + 0.16
+      curtainRef.current.visible = curtainActive
+      if (curtainActive) {
+        const u = (actionProgress - studyFraction) / 0.16
+        curtainRef.current.position.y = THREE.MathUtils.lerp(2.4, 0.45, Math.sin(u * Math.PI))
+      }
+    }
 
     scenario.items.forEach((_, idx) => {
       const grp = tileRefs.current[idx]
+      const cover = coverRefs.current[idx]
       if (!grp) return
+
       const [bx, by, bz] = positions[idx]
       const isHighlight = idx === scenario.highlightSlot
-      const isMissingVanished =
-        (config.memoryMode === 'missing-object' || config.memoryMode === 'sequence-memory') &&
-        idx === scenario.missingSlot
 
-      // Realistic physical tile lift while flipping over on the felt tabletop
-      let rotZ = flipT * Math.PI
-      let liftY = progress >= studyEnd && progress < studyEnd + flipWindow ? Math.sin(flipT * Math.PI) * 0.55 : 0
-      let scale = 1
+      if (config.memoryMode === 'color-memory' || config.memoryMode === 'position-memory') {
+        // Mode B & C: Physical 3D spheres/relics; optional shuffle in position-memory, cover cups in color-memory
+        let px = bx
+        let pz = bz
+        if (config.memoryMode === 'position-memory' && config.memoryShuffleEnabled && phase === 'action' && actionProgress >= studyFraction) {
+          const swapIdx = (idx + 1) % count
+          const tSwap = Math.min(1, (actionProgress - studyFraction) / 0.25)
+          px = THREE.MathUtils.lerp(bx, positions[swapIdx][0], tSwap)
+          pz = THREE.MathUtils.lerp(bz, positions[swapIdx][2], tSwap)
+        }
+        if (config.memoryMode === 'position-memory' && config.memoryShuffleEnabled && (phase === 'thinking' || phase === 'reveal' || phase === 'ending')) {
+          const swapIdx = (idx + 1) % count
+          px = positions[swapIdx][0]
+          pz = positions[swapIdx][2]
+        }
+        grp.position.set(px, by, pz)
+        grp.rotation.set(0, 0, 0)
+        grp.scale.setScalar(inReveal && isHighlight ? 1.18 : 1)
 
-      if (isMissingVanished && progress >= studyEnd && !isRevealing) {
-        scale = Math.max(0.04, 1 - flipT)
+        if (cover) {
+          cover.visible = config.memoryMode === 'color-memory'
+          const lift = inReveal && isHighlight ? 1.1 : (1 - hideT) * 1.1
+          cover.position.set(px, 0.42 + lift, pz)
+        }
+        return
       }
 
-      if (isRevealing && isHighlight) {
-        rotZ = (1 - revealT) * Math.PI
-        liftY = Math.sin(revealT * Math.PI) * 0.45 + revealT * 0.25
-        scale = 1 + revealT * 0.18
+      if (cover) cover.visible = false
+
+      if (config.memoryMode === 'sequence-memory') {
+        const seqStep = scenario.sequenceOrder.indexOf(idx)
+        const pulse =
+          phase === 'action' && actionProgress < studyFraction && seqStep >= 0
+            ? Math.max(
+                0,
+                1 - Math.abs((actionProgress / studyFraction) * scenario.sequenceOrder.length - seqStep - 0.5) * 1.6,
+              )
+            : 0
+        const rotZ = hideT * Math.PI * (inReveal && isHighlight ? 1 - revealT : 1)
+        const scale =
+          seqStep === scenario.sequenceOrder.length - 1 && inChallengeHide && !inReveal
+            ? Math.max(0.04, 1 - hideT)
+            : 1 + pulse * 0.24
+        grp.position.set(bx, by + pulse * 0.35 + (inReveal && isHighlight ? 0.25 : 0), bz)
+        grp.rotation.set(0, 0, rotZ)
+        grp.scale.setScalar(scale)
+        return
+      }
+
+      // Mode A (Number Memory) & Mode E (Missing Object)
+      const isVanished = config.memoryMode === 'missing-object' && idx === scenario.missingSlot
+      let rotZ = config.memoryMode === 'number-memory' ? hideT * Math.PI : 0
+      let liftY =
+        config.memoryMode === 'number-memory' && hideT > 0 && hideT < 1
+          ? Math.sin(hideT * Math.PI) * 0.5
+          : 0
+      let scale = 1
+
+      if (isVanished && inChallengeHide && !inReveal) {
+        scale = Math.max(0.03, 1 - hideT)
+      }
+      if (inReveal && isHighlight) {
+        rotZ = 0
+        liftY = 0.28
+        scale = 1.18
       }
 
       grp.position.set(bx, by + liftY, bz)
@@ -155,14 +275,14 @@ export function MemoryChallenge3D({
       grp.scale.setScalar(scale)
     })
 
-    if (isRevealing) {
+    if (inReveal) {
       const [hx, , hz] = positions[scenario.highlightSlot]
       cameraOverrideRef.current = {
         pos: [hx * 0.55, 3.6, hz + 3.4],
         lookAt: [hx * 0.8, 0.2, hz],
       }
     } else {
-      const drift = Math.sin(progress * Math.PI * 2) * 0.18
+      const drift = Math.sin(progress * Math.PI * 2) * 0.16
       const baseH = gridMeta.rows >= 5 ? 5.8 : gridMeta.rows === 4 ? 5.2 : 4.7
       const baseD = gridMeta.rows >= 5 ? 5.2 : gridMeta.rows === 4 ? 4.8 : 4.3
       cameraOverrideRef.current = {
@@ -177,13 +297,13 @@ export function MemoryChallenge3D({
       <StudioLighting
         phase={phase}
         progress={progress}
+        cameraMode={config.cameraMode}
         baseCameraPos={[0, 5.1, 4.7]}
         lookAtPos={[0, 0.1, 0.12]}
         cameraOverrideRef={cameraOverrideRef}
         tableY={-0.12}
       />
 
-      {/* Felt & Walnut Game Board Grounded on Studio Desk */}
       <group position={[0, -0.04, 0]}>
         <mesh position={[0, 0.04, 0]} receiveShadow>
           <boxGeometry args={[gridMeta.boardW, 0.08, gridMeta.boardD]} />
@@ -195,6 +315,12 @@ export function MemoryChallenge3D({
         </mesh>
       </group>
 
+      {/* Brief Veil Screen for Missing Object Mode */}
+      <mesh ref={curtainRef} position={[0, 2.4, 0]} visible={false}>
+        <boxGeometry args={[gridMeta.boardW + 0.6, 0.15, gridMeta.boardD + 0.6]} />
+        <meshStandardMaterial color="#1e1b4b" metalness={0.35} roughness={0.3} />
+      </mesh>
+
       {scenario.items.map((item, idx) => {
         const isVanished =
           (config.memoryMode === 'missing-object' || config.memoryMode === 'sequence-memory') &&
@@ -202,34 +328,66 @@ export function MemoryChallenge3D({
         const backTex = isVanished ? textures[idx].question : textures[idx].back
 
         return (
-          <group
-            key={`${item.slot}-${item.numberLabel}`}
-            ref={(el) => {
-              tileRefs.current[idx] = el
-            }}
-            position={positions[idx]}
-          >
-            {/* Weighted Mahogany Playing Tile */}
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={[1.05, 0.12, 1.05]} />
-              <meshStandardMaterial map={walnutTex} metalness={0.2} roughness={0.32} />
-            </mesh>
+          <group key={`${item.slot}-${item.numberLabel}`}>
+            <group
+              ref={(el) => {
+                tileRefs.current[idx] = el
+              }}
+              position={positions[idx]}
+            >
+              {config.memoryMode === 'color-memory' || config.memoryMode === 'position-memory' ? (
+                <>
+                  <mesh castShadow receiveShadow>
+                    <cylinderGeometry args={[0.42, 0.46, 0.1, 28]} />
+                    <meshStandardMaterial map={walnutTex} roughness={0.34} />
+                  </mesh>
+                  {config.memoryMode === 'color-memory' ? (
+                    <mesh position={[0, 0.32, 0]} castShadow>
+                      <sphereGeometry args={[0.28, 28, 28]} />
+                      <meshPhysicalMaterial
+                        color={item.colorHex}
+                        roughness={0.12}
+                        metalness={0.12}
+                        clearcoat={0.9}
+                      />
+                    </mesh>
+                  ) : (
+                    <RelicMesh kind={item.relicKind} colorHex={item.colorHex} />
+                  )}
+                </>
+              ) : (
+                <>
+                  <mesh castShadow receiveShadow>
+                    <boxGeometry args={[1.05, 0.12, 1.05]} />
+                    <meshStandardMaterial map={walnutTex} metalness={0.2} roughness={0.32} />
+                  </mesh>
+                  <mesh position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                    <planeGeometry args={[0.96, 0.96]} />
+                    <meshPhysicalMaterial
+                      map={textures[idx].front}
+                      roughness={0.22}
+                      metalness={0.1}
+                      clearcoat={0.5}
+                    />
+                  </mesh>
+                  <mesh position={[0, -0.065, 0]} rotation={[Math.PI / 2, 0, Math.PI]}>
+                    <planeGeometry args={[0.96, 0.96]} />
+                    <meshStandardMaterial map={backTex} roughness={0.28} metalness={0.2} />
+                  </mesh>
+                </>
+              )}
+            </group>
 
-            {/* Top Enamel Front Face (visible initially & at reveal) */}
-            <mesh position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[0.96, 0.96]} />
-              <meshPhysicalMaterial
-                map={textures[idx].front}
-                roughness={0.22}
-                metalness={0.1}
-                clearcoat={0.5}
-              />
-            </mesh>
-
-            {/* Underside Back Face (rotates up when flipped to Challenge) */}
-            <mesh position={[0, -0.065, 0]} rotation={[Math.PI / 2, 0, Math.PI]}>
-              <planeGeometry args={[0.96, 0.96]} />
-              <meshStandardMaterial map={backTex} roughness={0.28} metalness={0.2} />
+            {/* Sliding Cover Cup for Mode B Color Memory */}
+            <mesh
+              ref={(el) => {
+                coverRefs.current[idx] = el
+              }}
+              visible={false}
+              castShadow
+            >
+              <cylinderGeometry args={[0.3, 0.42, 0.72, 24]} />
+              <meshStandardMaterial color="#b48619" metalness={0.85} roughness={0.2} />
             </mesh>
           </group>
         )

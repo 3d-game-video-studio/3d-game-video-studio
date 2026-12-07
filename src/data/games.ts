@@ -1,10 +1,11 @@
 import type {
-  FollowComplexity,
+  CameraMode,
+  DifficultyLevel,
   GameConfig,
   GameDefinition,
-  MemoryDifficulty,
   MemoryMode,
   RaceTrackId,
+  SpeedPreset,
   StudioSettings,
 } from '../types/studio'
 
@@ -23,49 +24,64 @@ export const COLOR_PALETTE: ColorOptionMeta[] = [
   { name: 'Rose', hex: '#e11d48' },
   { name: 'Teal', hex: '#0d9488' },
   { name: 'Gold', hex: '#eab308' },
-  { name: 'Indigo', hex: '#4f46e5' },
+  { name: 'White', hex: '#f8fafc' },
 ]
 
 export function getColorHex(name: string): string {
   return COLOR_PALETTE.find((c) => c.name === name)?.hex ?? '#f59e0b'
 }
 
+export const CUP_COUNT_OPTIONS = [3, 4, 6, 8, 10, 15, 20] as const
+
+export const CAMERA_MODE_OPTIONS: Array<{ id: CameraMode; label: string }> = [
+  { id: 'cinematic', label: 'Cinematic Follow' },
+  { id: 'top', label: 'Top View' },
+  { id: 'front', label: 'Front View' },
+  { id: 'side', label: 'Side View' },
+  { id: 'closeup', label: 'Close-up' },
+]
+
+export const SPEED_PRESET_MAP: Record<SpeedPreset, number> = {
+  slow: 0.75,
+  medium: 1.0,
+  fast: 1.55,
+}
+
+export const DIFFICULTY_META: Array<{ id: DifficultyLevel; label: string }> = [
+  { id: 'easy', label: 'Easy' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'hard', label: 'Hard' },
+]
+
 export const RACE_TRACK_META: Array<{ id: RaceTrackId; label: string; desc: string }> = [
+  {
+    id: 'mountain-track',
+    label: 'Mountain Track',
+    desc: 'High alpine drop with rock tunnel, sharp hairpins, and brass guardrails.',
+  },
   {
     id: 'serpentine-chute',
     label: 'Serpentine S-Chute',
-    desc: 'High-speed sweeping S-bends with mid-track speed bumpers and brass guardrails.',
+    desc: 'High-speed sweeping S-bends with mid-track deflection pegs.',
   },
   {
     id: 'canyon-slalom',
-    label: 'Canyon Obstacle Slalom',
-    desc: 'Steep drop incline with staggered deflection pillars and narrowing chicane.',
+    label: 'Canyon Slalom',
+    desc: 'Staggered pillar slalom and tunnel chicane.',
   },
   {
     id: 'spiral-ramp',
     label: 'Velocity Wave Ramp',
-    desc: 'Rolling dual-wave elevation drops, banked curve, and photo-finish straight.',
+    desc: 'Dual-wave elevation drops, banked curve, and photo-finish straight.',
   },
 ]
 
-export const FOLLOW_COMPLEXITY_META: Array<{ id: FollowComplexity; label: string }> = [
-  { id: 'standard', label: 'Standard Crosses' },
-  { id: 'pro', label: 'Pro Accelerating' },
-  { id: 'extreme', label: 'Extreme Simultaneous' },
-]
-
-export const MEMORY_MODE_META: Array<{ id: MemoryMode; label: string; promptPrefix: string }> = [
-  { id: 'number-memory', label: 'Number Memory', promptPrefix: 'WHICH SLOT HAD' },
-  { id: 'color-memory', label: 'Color Memory', promptPrefix: 'WHICH COLOR WAS IN' },
-  { id: 'position-memory', label: 'Object Position Memory', promptPrefix: 'WHERE WAS OBJECT' },
-  { id: 'sequence-memory', label: 'Sequence Memory', promptPrefix: 'WHAT CAME AFTER' },
-  { id: 'missing-object', label: 'Missing Object Challenge', promptPrefix: 'WHICH ONE VANISHED?' },
-]
-
-export const MEMORY_DIFFICULTY_META: Array<{ id: MemoryDifficulty; label: string }> = [
-  { id: 'easy', label: 'Easy (Orderly)' },
-  { id: 'medium', label: 'Medium (Swapped)' },
-  { id: 'hard', label: 'Hard (Dense Scramble)' },
+export const MEMORY_MODE_META: Array<{ id: MemoryMode; label: string }> = [
+  { id: 'number-memory', label: 'A: Number Memory' },
+  { id: 'color-memory', label: 'B: Color Memory' },
+  { id: 'position-memory', label: 'C: Position Memory' },
+  { id: 'sequence-memory', label: 'D: Sequence Memory' },
+  { id: 'missing-object', label: 'E: Missing Object' },
 ]
 
 export const GAMES: GameDefinition[] = [
@@ -73,130 +89,158 @@ export const GAMES: GameDefinition[] = [
     id: 'cup-ball-challenge',
     number: 1,
     title: 'Cup & Ball Challenge',
-    subtitle: '4-Cup Realistic Shell Shuffle',
-    badge: '4 CUPS • TRACK',
+    subtitle: 'Traditional Weighted Shell Shuffle',
+    badge: '3–20 CUPS',
     description:
-      'Four weighted metallic-trimmed shell cups accelerate across an emerald felt table while tracking camera motion reveals the exact final cup location.',
+      'Premium parlor shell cups reveal the starting ball, display "WATCH CAREFULLY!", shuffle smoothly across the dark walnut gaming table, and lift slowly to expose the true ball.',
     accentColor: '#f59e0b',
     stageBgCenter: '#0d3b2e',
     stageBgEdge: '#041410',
     sfxProfile: 'cup',
+    defaultHook: 'CAN YOU FIND THE BALL?',
+    defaultIntroPrompt: 'WATCH CAREFULLY!',
     defaultQuestion: 'WHICH CUP HOLDS THE BALL?',
+    defaultAnswerPrefix: 'CORRECT ANSWER:',
   },
   {
     id: 'lucky-number-wheel',
     number: 2,
     title: 'Lucky Number Wheel',
-    subtitle: '1–20 Precision Spin Wheel',
-    badge: '1–20 • SPINNER',
+    subtitle: '1–20 Precision Prize Wheel',
+    badge: '1–20 SPINNER',
     description:
-      'Brushed brass & mahogany wheel with customizable active numbers (1–20), spring steel peg clicks, and physical deceleration onto your selected result.',
+      'Weighted wood-and-brass prize wheel with customizable active numbers (1–20), Manual/Random/Custom Pool modes, real peg clicks, and precision slowdown onto your chosen number.',
     accentColor: '#fbbf24',
     stageBgCenter: '#27150b',
     stageBgEdge: '#0b0603',
     sfxProfile: 'wheel',
+    defaultHook: 'CHOOSE YOUR LUCKY NUMBER!',
+    defaultIntroPrompt: 'LOCK IN YOUR PICK!',
     defaultQuestion: 'WHICH NUMBER WILL WIN?',
+    defaultAnswerPrefix: 'WINNING NUMBER:',
   },
   {
     id: 'rolling-ball-race',
     number: 3,
     title: 'Rolling Ball Race',
-    subtitle: '3D Physics Slope & Track Race',
+    subtitle: '3D Marble Physics Track Simulation',
     badge: '4 OR 6 BALLS',
     description:
-      'Four or six polished spheres race down banked 3D tracks with real rolling inertia, bumps, and dynamic chase camera while finishing cleanly in your chosen order.',
+      'Four or six glossy swirl marbles line up behind a starting gate countdown, roll through curves, tunnel, slopes, and bumper collisions until your winning ball crosses first.',
     accentColor: '#38bdf8',
     stageBgCenter: '#10253f',
     stageBgEdge: '#050b16',
     sfxProfile: 'race',
+    defaultHook: 'PICK YOUR RACING BALL!',
+    defaultIntroPrompt: '3, 2, 1, GO!',
     defaultQuestion: 'WHICH BALL CROSSES FIRST?',
+    defaultAnswerPrefix: 'WINNER:',
   },
   {
     id: 'lucky-ball-machine',
     number: 4,
     title: 'Lucky Ball Machine',
     subtitle: 'Air-Jet Glass Mixing Chamber',
-    badge: 'LOTTERY DRAW',
+    badge: '10–50 BALLS',
     description:
-      'Refractive crystal mixing globe circulates numbered colored spheres via air turbulence until your chosen ball climbs the brass extraction tube to close-up view.',
+      'Refractive acrylic lottery sphere mixes 10–50 numbered billiard balls via air circulation and collisions, extracts your winning ball through the chimney into the collection tray.',
     accentColor: '#34d399',
     stageBgCenter: '#1b143a',
     stageBgEdge: '#080515',
     sfxProfile: 'lottery',
-    defaultQuestion: 'WHICH NUMBERED BALL EXITS?',
+    defaultHook: "LET'S FIND THE LUCKY BALL!",
+    defaultIntroPrompt: 'WATCH THE MIXING CHAMBER!',
+    defaultQuestion: 'WHICH BALL WILL EXIT?',
+    defaultAnswerPrefix: 'SELECTED BALL:',
   },
   {
     id: 'color-selector',
     number: 5,
     title: 'Color Selector',
-    subtitle: '6–10 Section Platter Wheel',
+    subtitle: '6–10 Section Spectral Platter',
     badge: '6–10 COLORS',
     description:
-      'Rich PBR rotating color platter with configurable 6 to 10 spectral wedges, spring pointer deflection, glossy lighting sweep, and spotlight reveal on your color.',
+      'Gloss-lacquered circular color selector with configurable 6 to 10 vibrant sections, spring metallic flapper, smooth slowdown, and spotlight illumination on the winning color.',
     accentColor: '#f43f5e',
     stageBgCenter: '#331124',
     stageBgEdge: '#10040b',
     sfxProfile: 'wheel',
-    defaultQuestion: 'WHICH COLOR WILL IT STOP ON?',
+    defaultHook: 'PICK YOUR COLOR!',
+    defaultIntroPrompt: 'FOCUS ON YOUR COLOR!',
+    defaultQuestion: 'WHICH COLOR WILL WIN?',
+    defaultAnswerPrefix: 'WINNING COLOR:',
   },
   {
     id: 'follow-the-ball',
     number: 6,
     title: 'Follow The Ball',
-    subtitle: 'Translucent Crystal Cup Tracking',
-    badge: '3 OR 4 CUPS',
+    subtitle: 'Optical Tracking & Cross-Path Matrix',
+    badge: 'CROSS PATHS',
     description:
-      'Three or four optical glass containers cross and swap along escalating trajectories while keeping the glowing golden sphere visibly tracked inside.',
+      'Translucent crystal containers numbered 1–N perform ascending cross-path lane exchanges with figure-8 depth weaves before a 5-second visual tracking countdown reveal.',
     accentColor: '#22d3ee',
     stageBgCenter: '#0f2d3a',
     stageBgEdge: '#040e14',
     sfxProfile: 'cup',
-    defaultQuestion: 'WHERE DID THE BALL END UP?',
+    defaultHook: 'WATCH THE BALL CAREFULLY!',
+    defaultIntroPrompt: 'TRACK EVERY CROSSOVER!',
+    defaultQuestion: 'CAN YOU FOLLOW THE BALL?',
+    defaultAnswerPrefix: 'CORRECT CUP:',
   },
   {
     id: 'memory-challenge',
     number: 7,
     title: 'Memory Challenge',
     subtitle: '5-Mode 3D Visual Recall Studio',
-    badge: '6–12 OBJECTS',
+    badge: '5 MODES',
     description:
-      'Interactive 3D plinth grid supporting Number, Color, Position, Sequence, and Missing Object modes with configurable display window before question & reveal.',
+      'Interactive 3D tabletop board supporting Number Memory, Color Memory (spheres), Object Position (3D geometric relics), Sequence Spotlight, and Missing Object challenges.',
     accentColor: '#a78bfa',
     stageBgCenter: '#1e1b4b',
     stageBgEdge: '#09081c',
     sfxProfile: 'memory',
-    defaultQuestion: 'DO YOU REMEMBER THE ANSWER?',
+    defaultHook: 'TEST YOUR MEMORY!',
+    defaultIntroPrompt: 'MEMORIZE EVERY DETAIL!',
+    defaultQuestion: 'DO YOU REMEMBER?',
+    defaultAnswerPrefix: 'ANSWER:',
   },
 ]
 
-export const CUP_COUNT_OPTIONS = [3, 4, 6, 8, 10, 15, 20] as const
-
 export const DEFAULT_GAME_CONFIG: GameConfig = {
+  resultMode: 'manual',
+  customPool: [],
+  cameraMode: 'cinematic',
   revealAnswer: true,
   speedMultiplier: 1.0,
+  speedPreset: 'medium',
   cupCount: 4,
   startingCup: 2,
   shuffleCount: 12,
+  cupDifficulty: 'medium',
   availableNumbers: Array.from({ length: 20 }, (_, i) => i + 1),
-  winningNumber: 7,
+  winningNumber: 14,
   raceBallCount: 6,
-  raceColors: ['Crimson', 'Cobalt', 'Emerald', 'Amber', 'Violet', 'Cyan'],
-  raceTrack: 'serpentine-chute',
-  winningBallColor: 'Gold',
-  lotteryNumbers: Array.from({ length: 15 }, (_, i) => i + 1),
+  raceColors: ['Crimson', 'Cobalt', 'Emerald', 'Gold', 'Violet', 'Amber'],
+  raceTrack: 'mountain-track',
+  obstaclesEnabled: true,
+  winningBallColor: 'Cobalt',
+  lotteryTotalBalls: 20,
+  lotteryNumbers: Array.from({ length: 20 }, (_, i) => i + 1),
   lotteryColors: ['Crimson', 'Cobalt', 'Emerald', 'Amber', 'Violet', 'Cyan', 'Rose', 'Gold'],
-  winningLotteryNumber: 9,
-  selectorColors: ['Crimson', 'Cobalt', 'Emerald', 'Amber', 'Violet', 'Cyan', 'Rose', 'Gold'],
+  winningLotteryNumber: 17,
+  lotteryCameraStyle: 'closeup',
+  selectorColors: ['Crimson', 'Cobalt', 'Emerald', 'Gold', 'Amber', 'Violet', 'Rose', 'White'],
   winningColor: 'Emerald',
   followContainerCount: 4,
   followStartPos: 2,
   followFinalPos: 4,
-  followComplexity: 'pro',
-  followShuffleCount: 10,
-  memoryMode: 'missing-object',
+  followComplexity: 'medium',
+  followShuffleCount: 12,
+  memoryMode: 'number-memory',
   memoryObjectCount: 8,
   memoryDifficulty: 'medium',
   memoryDisplaySec: 5,
+  memoryShuffleEnabled: true,
 }
 
 export const DEFAULT_SETTINGS: StudioSettings = {
@@ -206,12 +250,22 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   masterVolume: 0.85,
   videoQuality: '1080p',
   videoDurationSec: 45,
+  sectionDurations: {
+    openingSec: 4,
+    introSec: 4,
+    mainGameSec: 19,
+    thinkingSec: 8,
+    revealSec: 6,
+    outroSec: 4,
+  },
   fps: 30,
   overlays: {
     customTitle: '',
     openingText: 'CAN YOU FIND THE BALL?',
-    challengeText: 'FOCUS CAREFULLY!',
+    introText: 'FOCUS CAREFULLY!',
+    challengeText: 'WATCH CLOSELY!',
     questionText: 'WHICH NUMBER WILL WIN?',
+    answerPrefixText: '',
     engagementText: 'COMMENT YOUR ANSWER!',
     endingText: 'HOW MANY DID YOU GET RIGHT?',
   },

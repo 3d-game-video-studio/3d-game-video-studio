@@ -1,5 +1,7 @@
 import {
   ArrowLeft,
+  BookmarkPlus,
+  Check,
   Clock,
   Download,
   Lock,
@@ -24,13 +26,19 @@ import type {
   GameDefinition,
   GameId,
   RecordedVideoAsset,
+  SavedGamePreset,
   StudioSettings,
   TimelinePhase,
 } from '../types/studio'
 import { audioEngine } from '../utils/audioEngine'
 import { resolveGameOutcome } from '../utils/gameLogic'
 import { downloadRecordedClip } from '../utils/shareVideo'
-import { getPhaseFromProgress, getSpinMotionSpeed } from '../utils/timeline'
+import {
+  computePhaseBounds,
+  getActionProgress,
+  getPhaseFromProgress,
+  getSpinMotionSpeed,
+} from '../utils/timeline'
 import { studioVideoRecorder, type RecorderFrameState } from '../utils/videoRecorder'
 import { GameAdminControls } from './GameAdminControls'
 import { ShareInstagramModal } from './ShareInstagramModal'
@@ -41,11 +49,14 @@ interface GameWorkspaceProps {
   config: GameConfig
   settings: StudioSettings
   latestClip: RecordedVideoAsset | null
+  savedPresets: SavedGamePreset[]
   onBack: () => void
   onSwitchGame: (gameId: GameId) => void
   onUpdateConfig: (patch: Partial<GameConfig>) => void
   onUpdateSettings: (patch: Partial<StudioSettings>) => void
   onClipCreated: (clip: RecordedVideoAsset) => void
+  onSavePreset: (name: string) => Promise<void>
+  onLoadPreset: (preset: SavedGamePreset) => void
   onOpenPreview: () => void
 }
 
@@ -56,15 +67,15 @@ function getPhaseLabel(phase: TimelinePhase): string {
     case 'idle':
       return 'Ready • Configure & Start'
     case 'intro':
-      return 'Intro Hook'
+      return 'Opening Hook'
     case 'setup':
-      return 'Challenge Countdown'
+      return 'Game Introduction'
     case 'action':
-      return '3D Physics Action'
+      return 'Main 3D Gameplay'
     case 'thinking':
-      return 'Viewer Thinking Time'
+      return 'Thinking Time'
     case 'reveal':
-      return 'Answer Reveal'
+      return 'Result Reveal'
     case 'ending':
       return 'Outro CTA'
   }
@@ -75,11 +86,14 @@ export function GameWorkspace({
   config,
   settings,
   latestClip,
+  savedPresets,
   onBack,
   onSwitchGame,
   onUpdateConfig,
   onUpdateSettings,
   onClipCreated,
+  onSavePreset,
+  onLoadPreset,
   onOpenPreview,
 }: GameWorkspaceProps) {
   const [isPlaying, setIsPlaying] = useState(false)
@@ -96,6 +110,7 @@ export function GameWorkspace({
   )
   const [showShareModal, setShowShareModal] = useState(false)
   const [showOverlayEditor, setShowOverlayEditor] = useState(false)
+  const [presetSavedFlash, setPresetSavedFlash] = useState(false)
 
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const rafRef = useRef<number | null>(null)
@@ -104,10 +119,17 @@ export function GameWorkspace({
   const isPausedRef = useRef<boolean>(false)
   const revealPlayedRef = useRef<boolean>(false)
 
-  const { answerLabel: resolvedAnswerLabel, questionLabel: resolvedQuestionLabel } = useMemo(
-    () => resolveGameOutcome(game.id, config, roundSeed),
-    [game.id, config, roundSeed],
+  const bounds = useMemo(
+    () => computePhaseBounds(settings.sectionDurations),
+    [settings.sectionDurations],
   )
+  const actionProgress = useMemo(() => getActionProgress(progress, bounds), [progress, bounds])
+
+  const {
+    resolvedResultValue,
+    answerLabel: resolvedAnswerLabel,
+    questionLabel: resolvedQuestionLabel,
+  } = useMemo(() => resolveGameOutcome(game.id, config, roundSeed), [game.id, config, roundSeed])
 
   const frameStateRef = useRef<RecorderFrameState>({
     game,
@@ -116,6 +138,7 @@ export function GameWorkspace({
     questionLabel: resolvedQuestionLabel,
     phase: 'idle',
     progress: 0,
+    bounds,
     elapsedSec: 0,
     totalDurationSec: settings.videoDurationSec,
     settings,
@@ -129,11 +152,12 @@ export function GameWorkspace({
       questionLabel: resolvedQuestionLabel,
       phase,
       progress,
+      bounds,
       elapsedSec,
       totalDurationSec: settings.videoDurationSec,
       settings,
     }
-  }, [game, config, resolvedAnswerLabel, resolvedQuestionLabel, phase, progress, elapsedSec, settings])
+  }, [game, config, resolvedAnswerLabel, resolvedQuestionLabel, phase, progress, bounds, elapsedSec, settings])
 
   useEffect(() => {
     audioEngine.syncSettings(settings)
@@ -273,7 +297,7 @@ export function GameWorkspace({
 
       const elapsed = activeElapsedMsRef.current / 1000
       const p = Math.min(1, elapsed / durationSec)
-      const nextPhase = getPhaseFromProgress(p, true)
+      const nextPhase = getPhaseFromProgress(p, true, bounds)
 
       setElapsedSec(elapsed)
       setProgress(p)
@@ -283,12 +307,13 @@ export function GameWorkspace({
         ...frameStateRef.current,
         phase: nextPhase,
         progress: p,
+        bounds,
         elapsedSec: elapsed,
         totalDurationSec: durationSec,
       }
 
       if (nextPhase === 'action' && game.sfxProfile === 'wheel') {
-        audioEngine.updateSpinSound(getSpinMotionSpeed(p, 0.14, 0.72))
+        audioEngine.updateSpinSound(getSpinMotionSpeed(getActionProgress(p, bounds), 0, 1))
       }
 
       if (nextPhase !== prevPhase) {
@@ -317,7 +342,7 @@ export function GameWorkspace({
   }
 
   const handleCue = useCallback(
-    (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish') => {
+    (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish' | 'countdown') => {
       if (isPausedRef.current) return
       if (cue === 'shuffle') audioEngine.playCupShuffle()
       else if (cue === 'bounce') audioEngine.playDiceBounce(0.75)
@@ -325,6 +350,7 @@ export function GameWorkspace({
       else if (cue === 'pop') audioEngine.playLotteryPop()
       else if (cue === 'flip') audioEngine.playCardFlip()
       else if (cue === 'finish') audioEngine.playRevealFanfare()
+      else if (cue === 'countdown') audioEngine.playCountdownBeep(false)
     },
     [],
   )
@@ -336,6 +362,7 @@ export function GameWorkspace({
   const clipMatchesCurrent = latestClip?.gameId === game.id
   const ov = settings.overlays
   const displayTitle = (ov.customTitle.trim() || game.title).toUpperCase()
+  const gamePresets = savedPresets.filter((p) => p.gameId === game.id)
 
   return (
     <div className="space-y-5">
@@ -401,9 +428,11 @@ export function GameWorkspace({
                 config={config}
                 progress={progress}
                 phase={phase}
+                actionProgress={actionProgress}
                 isPlaying={isPlaying && !isPaused}
                 totalDurationSec={settings.videoDurationSec}
                 roundSeed={roundSeed}
+                resolvedResultValue={resolvedResultValue}
                 resolvedAnswerLabel={resolvedAnswerLabel}
                 resolvedQuestionLabel={resolvedQuestionLabel}
                 onCanvasReady={(canvas) => {
@@ -414,17 +443,22 @@ export function GameWorkspace({
               />
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/70 via-black/25 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-36 bg-gradient-to-b from-black/75 via-black/30 to-transparent" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
 
-            <div className="pointer-events-none absolute inset-x-4 top-7 z-20 text-center">
+            <div className="pointer-events-none absolute inset-x-4 top-3.5 z-20 flex flex-col items-center gap-1 text-center">
+              <img
+                src={`${import.meta.env.BASE_URL}youth-games-logo.jpg`}
+                alt="Youth Games"
+                className="h-11 w-11 rounded-full border border-amber-300/85 object-cover shadow-[0_4px_14px_rgba(0,0,0,0.8)] sm:h-12 sm:w-12"
+              />
               <h2 className="font-display text-sm font-extrabold tracking-wider text-amber-200 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] sm:text-base">
                 {displayTitle}
               </h2>
             </div>
 
             {phase === 'intro' && ov.openingText.trim() && (
-              <div className="pointer-events-none absolute inset-x-4 top-16 z-20 text-center">
+              <div className="pointer-events-none absolute inset-x-4 top-[5.75rem] z-20 text-center sm:top-24">
                 <p className="text-sm font-black tracking-wide text-white uppercase drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)] sm:text-base">
                   {ov.openingText}
                 </p>
@@ -432,19 +466,18 @@ export function GameWorkspace({
             )}
 
             {phase === 'setup' && (() => {
-              const rawCd = ((progress - 0.08) / 0.06) * 4
+              const span = Math.max(0.01, bounds.setupEnd - bounds.introEnd)
+              const rawCd = ((progress - bounds.introEnd) / span) * 4
               const cdIdx = Math.min(3, Math.max(0, Math.floor(rawCd)))
               const cdBeat = rawCd - cdIdx
               const zoomScale = 1.4 - Math.min(1, cdBeat) * 0.4
               return (
                 <>
-                  {ov.challengeText.trim() && (
-                    <div className="pointer-events-none absolute inset-x-4 top-16 z-20 text-center">
-                      <p className="text-xs font-extrabold tracking-wider text-amber-200 uppercase">
-                        {ov.challengeText}
-                      </p>
-                    </div>
-                  )}
+                  <div className="pointer-events-none absolute inset-x-4 top-[5.75rem] z-20 text-center sm:top-24">
+                    <p className="text-xs font-extrabold tracking-wider text-amber-200 uppercase">
+                      {ov.introText.trim() || game.defaultIntroPrompt}
+                    </p>
+                  </div>
                   <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
                     <span
                       style={{ transform: `scale(${zoomScale.toFixed(3)})` }}
@@ -459,26 +492,34 @@ export function GameWorkspace({
               )
             })()}
 
-            {phase === 'thinking' && (
-              <div className="pointer-events-none absolute inset-x-4 top-14 z-20 text-center">
-                <div className="rounded-2xl border border-amber-400/50 bg-black/65 px-3 py-2 backdrop-blur-sm">
-                  <p className="text-xs font-extrabold text-white uppercase">
-                    {ov.questionText.trim() || resolvedQuestionLabel}
-                  </p>
-                  <p className="mt-0.5 text-[10px] font-bold text-amber-300 uppercase">
-                    {ov.engagementText}
-                  </p>
+            {phase === 'thinking' && (() => {
+              const tSpan = Math.max(0.01, bounds.thinkingEnd - bounds.actionEnd)
+              const remRatio = 1 - Math.min(1, Math.max(0, (progress - bounds.actionEnd) / tSpan))
+              const secLeft = Math.max(
+                1,
+                Math.ceil(remRatio * Math.max(3, Math.round(tSpan * settings.videoDurationSec))),
+              )
+              return (
+                <div className="pointer-events-none absolute inset-x-4 top-[5.5rem] z-20 text-center sm:top-24">
+                  <div className="rounded-2xl border border-amber-400/50 bg-black/65 px-3 py-2 backdrop-blur-sm">
+                    <p className="text-xs font-extrabold text-white uppercase">
+                      {ov.questionText.trim() || resolvedQuestionLabel}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-bold text-amber-300 uppercase">
+                      TIME TO GUESS: {secLeft}s • {ov.engagementText}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )
+            })()}
 
             {phase === 'reveal' && config.revealAnswer && (
               <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4 text-center">
                 <div className="rounded-3xl bg-black/45 px-5 py-3 backdrop-blur-xs">
                   <p className="text-[10px] font-bold tracking-[0.28em] text-amber-300 uppercase">
-                    Final Answer
+                    {ov.answerPrefixText.trim() || 'FINAL RESULT'}
                   </p>
-                  <p className="font-display mt-1 text-4xl font-black text-white uppercase drop-shadow-[0_6px_26px_rgba(0,0,0,0.95)] sm:text-5xl">
+                  <p className="font-display mt-1 text-3xl font-black text-white uppercase drop-shadow-[0_6px_26px_rgba(0,0,0,0.95)] sm:text-4xl">
                     {resolvedAnswerLabel}
                   </p>
                 </div>
@@ -488,9 +529,9 @@ export function GameWorkspace({
             {phase === 'ending' && config.revealAnswer && (
               <div className="pointer-events-none absolute inset-x-4 top-14 z-20 text-center">
                 <p className="text-[10px] font-bold tracking-[0.24em] text-amber-300 uppercase">
-                  Winner
+                  Verified Result
                 </p>
-                <p className="font-display text-2xl font-black text-white uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
+                <p className="font-display text-xl font-black text-white uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
                   {resolvedAnswerLabel}
                 </p>
               </div>
@@ -518,9 +559,9 @@ export function GameWorkspace({
               />
             </div>
             <div className="mt-1.5 flex justify-between text-[9px] font-bold tracking-wider text-slate-500 uppercase">
+              <span>Opening</span>
               <span>Intro</span>
-              <span>Setup</span>
-              <span>Action</span>
+              <span>Main Game</span>
               <span>Thinking</span>
               <span>Reveal</span>
               <span>Outro</span>
@@ -604,22 +645,62 @@ export function GameWorkspace({
           </div>
         </section>
 
-        {/* Step 3 Below Time: Count & Game Options */}
+        {/* Step 3 Below Time: Count & Game Setup + Save/Reuse Presets */}
         <section className="glass-panel rounded-3xl p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-violet-800 uppercase">
               <Sliders className="h-4 w-4 text-violet-600" />
               2. Count &amp; Game Setup
             </h2>
-            <button
-              type="button"
-              onClick={() => setShowOverlayEditor((prev) => !prev)}
-              className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
-            >
-              <Type className="h-3.5 w-3.5" />
-              {showOverlayEditor ? 'Hide Text Overlays' : 'Edit Text Overlays'}
-            </button>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  const name = `${game.title} (${resolvedAnswerLabel})`
+                  await onSavePreset(name)
+                  setPresetSavedFlash(true)
+                  window.setTimeout(() => setPresetSavedFlash(false), 1800)
+                }}
+                className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
+              >
+                {presetSavedFlash ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                ) : (
+                  <BookmarkPlus className="h-3.5 w-3.5" />
+                )}
+                {presetSavedFlash ? 'Saved Config' : 'Save Config'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowOverlayEditor((prev) => !prev)}
+                className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
+              >
+                <Type className="h-3.5 w-3.5" />
+                {showOverlayEditor ? 'Hide Overlays' : 'Edit Overlays'}
+              </button>
+            </div>
           </div>
+
+          {gamePresets.length > 0 && (
+            <div className="mb-3 rounded-xl border border-violet-100 bg-violet-50/40 p-2.5">
+              <p className="mb-1.5 text-[10px] font-bold tracking-wider text-violet-700 uppercase">
+                Reuse Saved Configurations ({gamePresets.length})
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {gamePresets.map((pr) => (
+                  <button
+                    key={pr.id}
+                    type="button"
+                    disabled={isPlaying}
+                    onClick={() => onLoadPreset(pr)}
+                    className="rounded-lg border border-violet-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:border-violet-500 hover:bg-violet-50"
+                  >
+                    {pr.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <GameAdminControls
             gameId={game.id}
@@ -631,10 +712,12 @@ export function GameWorkspace({
           {showOverlayEditor && (
             <div className="mt-4 space-y-2.5 border-t border-violet-100 pt-4">
               {[
-                { key: 'customTitle', label: 'Custom Header Title (leave blank for Game Name)', placeholder: game.title },
+                { key: 'customTitle', label: 'Custom Title', placeholder: game.title },
                 { key: 'openingText', label: 'Opening Hook', placeholder: 'CAN YOU FIND THE BALL?' },
-                { key: 'challengeText', label: 'Challenge Prompt', placeholder: 'FOCUS CAREFULLY!' },
-                { key: 'questionText', label: 'Viewer Question', placeholder: 'WHICH NUMBER WILL WIN?' },
+                { key: 'introText', label: 'Game Intro Prompt', placeholder: game.defaultIntroPrompt },
+                { key: 'challengeText', label: 'Mid-Game Challenge', placeholder: 'FOCUS CAREFULLY!' },
+                { key: 'questionText', label: 'Viewer Question', placeholder: game.defaultQuestion },
+                { key: 'answerPrefixText', label: 'Answer Label Prefix', placeholder: 'FINAL RESULT' },
                 { key: 'engagementText', label: 'Engagement CTA', placeholder: 'COMMENT YOUR ANSWER!' },
                 { key: 'endingText', label: 'Ending Outro', placeholder: 'HOW MANY DID YOU GET RIGHT?' },
               ].map((f) => (
@@ -668,7 +751,7 @@ export function GameWorkspace({
             {isLocked && (
               <span className="inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold text-violet-800">
                 <Lock className="h-3 w-3" />
-                Target: {resolvedAnswerLabel}
+                Locked: {resolvedAnswerLabel}
               </span>
             )}
           </div>

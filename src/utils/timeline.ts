@@ -1,13 +1,66 @@
-import type { TimelinePhase } from '../types/studio'
+import type { TimelinePhase, TimelineSectionDurations } from '../types/studio'
 
-export function getPhaseFromProgress(progress: number, isPlaying: boolean): TimelinePhase {
+export interface PhaseBounds {
+  introEnd: number
+  setupEnd: number
+  actionEnd: number
+  thinkingEnd: number
+  revealEnd: number
+  totalSec: number
+}
+
+export function computePhaseBounds(sections: TimelineSectionDurations): PhaseBounds {
+  const o = Math.max(2, sections.openingSec)
+  const i = Math.max(2, sections.introSec)
+  const a = Math.max(5, sections.mainGameSec)
+  const t = Math.max(2, sections.thinkingSec)
+  const r = Math.max(2, sections.revealSec)
+  const e = Math.max(2, sections.outroSec)
+  const totalSec = o + i + a + t + r + e
+  return {
+    introEnd: o / totalSec,
+    setupEnd: (o + i) / totalSec,
+    actionEnd: (o + i + a) / totalSec,
+    thinkingEnd: (o + i + a + t) / totalSec,
+    revealEnd: (o + i + a + t + r) / totalSec,
+    totalSec,
+  }
+}
+
+export function getPhaseFromProgress(
+  progress: number,
+  isPlaying: boolean,
+  bounds?: PhaseBounds,
+): TimelinePhase {
   if (!isPlaying && progress <= 0) return 'idle'
-  if (progress < 0.08) return 'intro'
-  if (progress < 0.14) return 'setup'
-  if (progress < 0.72) return 'action'
-  if (progress < 0.86) return 'thinking'
-  if (progress < 0.94) return 'reveal'
+  const b = bounds ?? {
+    introEnd: 5 / 60,
+    setupEnd: 10 / 60,
+    actionEnd: 35 / 60,
+    thinkingEnd: 45 / 60,
+    revealEnd: 53 / 60,
+    totalSec: 60,
+  }
+  if (progress < b.introEnd) return 'intro'
+  if (progress < b.setupEnd) return 'setup'
+  if (progress < b.actionEnd) return 'action'
+  if (progress < b.thinkingEnd) return 'thinking'
+  if (progress < b.revealEnd) return 'reveal'
   return 'ending'
+}
+
+export function getActionProgress(progress: number, bounds?: PhaseBounds): number {
+  const b = bounds ?? {
+    introEnd: 5 / 60,
+    setupEnd: 10 / 60,
+    actionEnd: 35 / 60,
+    thinkingEnd: 45 / 60,
+    revealEnd: 53 / 60,
+    totalSec: 60,
+  }
+  if (progress <= b.setupEnd) return 0
+  if (progress >= b.actionEnd) return 1
+  return (progress - b.setupEnd) / Math.max(0.01, b.actionEnd - b.setupEnd)
 }
 
 export function clamp01(v: number): number {
@@ -25,8 +78,8 @@ export function easeInOutCubic(t: number): number {
 }
 
 /**
- * Smooth C1-continuous spin/action curve across 0.14..0.72:
- * Accelerate -> high-speed peak -> smooth gradual deceleration to clean settle.
+ * Smooth C1-continuous acceleration -> peak cruise -> gradual deceleration
+ * parameterized directly across normalized 0..1 action progress.
  */
 const SEG1_END = 0.16
 const SEG2_END = 0.52
@@ -38,11 +91,11 @@ const AREA_2 = SEG2_WIDTH + BOOST_AMP * ((2 * SEG2_WIDTH) / Math.PI)
 const AREA_3 = SEG3_WIDTH / 2.9
 const TOTAL_AREA = AREA_1 + AREA_2 + AREA_3
 
-export function getSpinMotionCurve(progress: number, start = 0.14, end = 0.72): number {
-  if (progress <= start) return 0
-  if (progress >= end) return 1
+export function getSpinMotionCurve(tNorm: number, start = 0, end = 1): number {
+  if (tNorm <= start) return 0
+  if (tNorm >= end) return 1
 
-  const t = (progress - start) / (end - start)
+  const t = (tNorm - start) / Math.max(0.0001, end - start)
 
   if (t <= SEG1_END) {
     const integral = (t * t) / (2 * SEG1_END)
@@ -61,9 +114,9 @@ export function getSpinMotionCurve(progress: number, start = 0.14, end = 0.72): 
   return integral / TOTAL_AREA
 }
 
-export function getSpinMotionSpeed(progress: number, start = 0.14, end = 0.72): number {
-  if (progress <= start || progress >= end) return 0
-  const t = (progress - start) / (end - start)
+export function getSpinMotionSpeed(tNorm: number, start = 0, end = 1): number {
+  if (tNorm <= start || tNorm >= end) return 0
+  const t = (tNorm - start) / Math.max(0.0001, end - start)
   const peak = 1 + BOOST_AMP
 
   if (t <= SEG1_END) {

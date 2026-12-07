@@ -7,6 +7,7 @@ import type {
   VideoQuality,
 } from '../types/studio'
 import { audioEngine } from './audioEngine'
+import type { PhaseBounds } from './timeline'
 
 export interface RecorderFrameState {
   game: GameDefinition
@@ -15,6 +16,7 @@ export interface RecorderFrameState {
   questionLabel: string
   phase: TimelinePhase
   progress: number
+  bounds: PhaseBounds
   elapsedSec: number
   totalDurationSec: number
   settings: StudioSettings
@@ -62,6 +64,7 @@ export function detectBestMimeType(): {
 
 export class StudioVideoRecorder {
   private ctx: CanvasRenderingContext2D | null = null
+  private compositorCanvas: HTMLCanvasElement | null = null
   private recorder: MediaRecorder | null = null
   private chunks: BlobPart[] = []
   private rafId: number | null = null
@@ -69,11 +72,30 @@ export class StudioVideoRecorder {
   private activeStream: MediaStream | null = null
   private isActive = false
   private isPaused = false
+  private capturedThumbUrl = ''
+  private logoImage: HTMLImageElement | null = null
+  private logoReady = false
   private mimeInfo: { mimeType: string; extension: 'mp4' | 'webm' } = {
     mimeType: 'video/webm',
     extension: 'webm',
   }
   private dimensions = { width: 1080, height: 1920 }
+
+  constructor() {
+    if (typeof Image !== 'undefined') {
+      this.ensureLogoLoaded()
+    }
+  }
+
+  private ensureLogoLoaded(): void {
+    if (this.logoImage) return
+    const img = new Image()
+    img.onload = () => {
+      this.logoReady = true
+    }
+    img.src = `${import.meta.env.BASE_URL}youth-games-logo.jpg`
+    this.logoImage = img
+  }
 
   public start(
     getWebGLCanvas: () => HTMLCanvasElement | null,
@@ -82,6 +104,7 @@ export class StudioVideoRecorder {
     onError: (msg: string) => void,
   ): boolean {
     if (this.isActive) return false
+    this.ensureLogoLoaded()
     const state = getState()
     const preset = QUALITY_MAP[state.settings.videoQuality]
     this.dimensions = { width: preset.width, height: preset.height }
@@ -100,9 +123,11 @@ export class StudioVideoRecorder {
       return false
     }
 
+    this.compositorCanvas = compositor
     this.ctx = ctx
     this.chunks = []
     this.isPaused = false
+    this.capturedThumbUrl = ''
     this.mimeInfo = detectBestMimeType()
 
     this.drawFrame(getWebGLCanvas(), state)
@@ -146,16 +171,29 @@ export class StudioVideoRecorder {
         const objectUrl = URL.createObjectURL(blob)
         const latestState = getState()
 
+        if (!this.capturedThumbUrl && this.compositorCanvas) {
+          try {
+            this.capturedThumbUrl = this.compositorCanvas.toDataURL('image/jpeg', 0.6)
+          } catch {
+            // Ignore tainted canvas errors
+          }
+        }
+
+        const thumb = this.capturedThumbUrl
         this.chunks = []
         this.cleanupTracks()
         this.isActive = false
         this.isPaused = false
+        this.compositorCanvas = null
 
         onStopComplete({
           id: `clip-${Date.now()}`,
           gameId: latestState.game.id,
           gameTitle: latestState.settings.overlays.customTitle.trim() || latestState.game.title,
           resultLabel: latestState.config.revealAnswer ? latestState.resultLabel : 'Challenge (Mystery)',
+          thumbnailDataUrl: thumb || undefined,
+          configSnapshot: structuredClone(latestState.config),
+          overlaysSnapshot: structuredClone(latestState.settings.overlays),
           blob,
           objectUrl,
           mimeType: finalMime,
@@ -177,7 +215,15 @@ export class StudioVideoRecorder {
         if (!this.isActive) return
         if (!this.isPaused && now - this.lastDrawAt >= 31) {
           this.lastDrawAt = now
-          this.drawFrame(getWebGLCanvas(), getState())
+          const curState = getState()
+          this.drawFrame(getWebGLCanvas(), curState)
+          if (!this.capturedThumbUrl && curState.progress >= 0.2 && this.compositorCanvas) {
+            try {
+              this.capturedThumbUrl = this.compositorCanvas.toDataURL('image/jpeg', 0.55)
+            } catch {
+              // Ignore thumbnail capture failures
+            }
+          }
         }
         this.rafId = window.requestAnimationFrame(tick)
       }
@@ -197,7 +243,7 @@ export class StudioVideoRecorder {
       try {
         this.recorder.pause()
       } catch {
-        // Ignore if unsupported
+        // Ignore
       }
     }
   }
@@ -208,7 +254,7 @@ export class StudioVideoRecorder {
       try {
         this.recorder.resume()
       } catch {
-        // Ignore if unsupported
+        // Ignore
       }
     }
   }
@@ -268,7 +314,6 @@ export class StudioVideoRecorder {
     ctx.fillStyle = '#110d0a'
     ctx.fillRect(0, 0, W, H)
 
-    // Full-bleed 9:16 real camera shot (cover-fit across entire 1080x1920 frame)
     if (webglCanvas && webglCanvas.width > 0 && webglCanvas.height > 0) {
       const srcRatio = webglCanvas.width / webglCanvas.height
       const dstRatio = W / H
@@ -293,12 +338,11 @@ export class StudioVideoRecorder {
       }
     }
 
-    // Subtle cinematic top/bottom vignette for clear typography
-    const topVig = ctx.createLinearGradient(0, 0, 0, 360 * s)
-    topVig.addColorStop(0, 'rgba(0, 0, 0, 0.72)')
+    const topVig = ctx.createLinearGradient(0, 0, 0, 410 * s)
+    topVig.addColorStop(0, 'rgba(0, 0, 0, 0.76)')
     topVig.addColorStop(1, 'rgba(0, 0, 0, 0)')
     ctx.fillStyle = topVig
-    ctx.fillRect(0, 0, W, 360 * s)
+    ctx.fillRect(0, 0, W, 410 * s)
 
     const botVig = ctx.createLinearGradient(0, H - 380 * s, 0, H)
     botVig.addColorStop(0, 'rgba(0, 0, 0, 0)')
@@ -306,10 +350,34 @@ export class StudioVideoRecorder {
     ctx.fillStyle = botVig
     ctx.fillRect(0, H - 380 * s, W, 380 * s)
 
-    const stageTop = 320 * s
-    const stageH = 1140 * s
+    if (this.logoReady && this.logoImage && this.logoImage.naturalWidth > 0) {
+      const logoCx = W / 2
+      const logoCy = 104 * s
+      const logoRadius = 56 * s
+      ctx.save()
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)'
+      ctx.shadowBlur = 18 * s
+      ctx.beginPath()
+      ctx.arc(logoCx, logoCy, logoRadius, 0, Math.PI * 2)
+      ctx.clip()
+      ctx.drawImage(
+        this.logoImage,
+        logoCx - logoRadius,
+        logoCy - logoRadius,
+        logoRadius * 2,
+        logoRadius * 2,
+      )
+      ctx.restore()
 
-    // Top Safe-Zone Title Bar (customTitle or Game Title)
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(logoCx, logoCy, logoRadius, 0, Math.PI * 2)
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.85)'
+      ctx.lineWidth = 2.5 * s
+      ctx.stroke()
+      ctx.restore()
+    }
+
     const displayTitle = (state.settings.overlays.customTitle.trim() || state.game.title).toUpperCase()
     ctx.save()
     ctx.textAlign = 'center'
@@ -318,12 +386,11 @@ export class StudioVideoRecorder {
     ctx.font = `800 ${46 * s}px "Cinzel", serif`
     ctx.shadowColor = 'rgba(0, 0, 0, 0.7)'
     ctx.shadowBlur = 16 * s
-    ctx.fillText(displayTitle, W / 2, 210 * s, W - 120 * s)
+    ctx.fillText(displayTitle, W / 2, 198 * s, W - 120 * s)
     ctx.restore()
 
-    // Phase-specific Overlays matching Intro -> Setup -> Action -> Thinking -> Reveal -> Ending
     const ov = state.settings.overlays
-    const centerY = stageTop + stageH / 2
+    const centerY = H / 2
 
     if (state.phase === 'intro' && ov.openingText.trim()) {
       ctx.save()
@@ -333,46 +400,51 @@ export class StudioVideoRecorder {
       ctx.shadowBlur = 22 * s
       ctx.fillStyle = '#ffffff'
       ctx.font = `900 ${52 * s}px "Plus Jakarta Sans", sans-serif`
-      drawWrappedText(ctx, ov.openingText.toUpperCase(), W / 2, 310 * s, W - 140 * s, 64 * s, 2)
+      drawWrappedText(ctx, ov.openingText.toUpperCase(), W / 2, 315 * s, W - 140 * s, 64 * s, 2)
       ctx.restore()
     } else if (state.phase === 'setup') {
-      const rawCd = ((state.progress - 0.08) / 0.06) * 4
+      const span = Math.max(0.01, state.bounds.setupEnd - state.bounds.introEnd)
+      const rawCd = ((state.progress - state.bounds.introEnd) / span) * 4
       const cdIdx = Math.min(3, Math.max(0, Math.floor(rawCd)))
       const cdBeat = Math.min(1, Math.max(0, rawCd - cdIdx))
       const zoomScale = 1.38 - cdBeat * 0.4
 
-      if (ov.challengeText.trim()) {
-        ctx.save()
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillStyle = '#fde68a'
-        ctx.font = `800 ${36 * s}px "Plus Jakarta Sans", sans-serif`
-        ctx.fillText(ov.challengeText.toUpperCase(), W / 2, 305 * s, W - 140 * s)
-        ctx.restore()
-      }
-
+      const msg = (ov.introText.trim() || state.game.defaultIntroPrompt).toUpperCase()
       ctx.save()
-      ctx.translate(W / 2, centerY)
-      ctx.scale(zoomScale, zoomScale)
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
-      ctx.shadowBlur = 26 * s
-      ctx.fillStyle = cdIdx === 3 ? '#fbbf24' : '#ffffff'
-      ctx.font = `900 ${cdIdx === 3 ? 148 * s : 210 * s}px "Cinzel", serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText(['3', '2', '1', 'GO!'][cdIdx], 0, 0)
+      ctx.fillStyle = '#fde68a'
+      ctx.font = `800 ${36 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(msg, W / 2, 315 * s, W - 140 * s)
       ctx.restore()
-    } else if (state.phase === 'action' && state.progress > 0.36 && ov.challengeText.trim()) {
+
+      if (state.game.id === 'rolling-ball-race' || cdIdx >= 0) {
+        ctx.save()
+        ctx.translate(W / 2, centerY)
+        ctx.scale(zoomScale, zoomScale)
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
+        ctx.shadowBlur = 26 * s
+        ctx.fillStyle = cdIdx === 3 ? '#fbbf24' : '#ffffff'
+        ctx.font = `900 ${cdIdx === 3 ? 136 * s : 196 * s}px "Cinzel", serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(['3', '2', '1', 'GO!'][cdIdx], 0, 0)
+        ctx.restore()
+      }
+    } else if (state.phase === 'action' && state.progress > state.bounds.setupEnd + 0.12 && ov.challengeText.trim()) {
       ctx.save()
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillStyle = 'rgba(253, 230, 138, 0.92)'
       ctx.font = `800 ${30 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(ov.challengeText.toUpperCase(), W / 2, 295 * s, W - 140 * s)
+      ctx.fillText(ov.challengeText.toUpperCase(), W / 2, 305 * s, W - 140 * s)
       ctx.restore()
     } else if (state.phase === 'thinking') {
+      const tSpan = Math.max(0.01, state.bounds.thinkingEnd - state.bounds.actionEnd)
+      const remRatio = 1 - Math.min(1, Math.max(0, (state.progress - state.bounds.actionEnd) / tSpan))
+      const secLeft = Math.max(1, Math.ceil(remRatio * Math.max(3, Math.round(tSpan * state.totalDurationSec))))
       const prompt = (ov.questionText.trim() || state.questionLabel).toUpperCase()
-      drawCenteredBanner(ctx, W / 2, 305 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
+      drawCenteredBanner(ctx, W / 2, 325 * s, W - 120 * s, 130 * s, s, prompt, `TIME TO GUESS: ${secLeft}S`)
     } else if (state.phase === 'reveal') {
       if (state.config.revealAnswer) {
         ctx.save()
@@ -382,34 +454,31 @@ export class StudioVideoRecorder {
         ctx.shadowBlur = 30 * s
         ctx.fillStyle = '#fde68a'
         ctx.font = `800 ${36 * s}px "Plus Jakarta Sans", sans-serif`
-        ctx.fillText('FINAL ANSWER', W / 2, centerY - 90 * s)
+        ctx.fillText(ov.answerPrefixText.trim() || 'FINAL RESULT', W / 2, centerY - 90 * s)
 
         ctx.fillStyle = '#ffffff'
-        ctx.font = `900 ${116 * s}px "Cinzel", serif`
+        ctx.font = `900 ${90 * s}px "Cinzel", serif`
         ctx.fillText(state.resultLabel.toUpperCase(), W / 2, centerY + 18 * s, W - 120 * s)
         ctx.restore()
       } else {
         const prompt = (ov.questionText.trim() || state.questionLabel).toUpperCase()
-        drawCenteredBanner(ctx, W / 2, 305 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
+        drawCenteredBanner(ctx, W / 2, 325 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
       }
-    } else if (state.phase === 'ending') {
-      if (state.config.revealAnswer) {
-        ctx.save()
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
-        ctx.shadowBlur = 24 * s
-        ctx.fillStyle = '#fde68a'
-        ctx.font = `800 ${32 * s}px "Plus Jakarta Sans", sans-serif`
-        ctx.fillText('WINNER', W / 2, 305 * s)
-        ctx.fillStyle = '#ffffff'
-        ctx.font = `900 ${86 * s}px "Cinzel", serif`
-        ctx.fillText(state.resultLabel.toUpperCase(), W / 2, 385 * s, W - 120 * s)
-        ctx.restore()
-      }
+    } else if (state.phase === 'ending' && state.config.revealAnswer) {
+      ctx.save()
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
+      ctx.shadowBlur = 24 * s
+      ctx.fillStyle = '#fde68a'
+      ctx.font = `800 ${30 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText('VERIFIED RESULT', W / 2, 305 * s)
+      ctx.fillStyle = '#ffffff'
+      ctx.font = `900 ${66 * s}px "Cinzel", serif`
+      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, 380 * s, W - 120 * s)
+      ctx.restore()
     }
 
-    // Bottom Safe-Zone Engagement & Ending Card
     const capX = 64 * s
     const capY = 1520 * s
     const capW = W - 128 * s
@@ -428,7 +497,6 @@ export class StudioVideoRecorder {
       state.phase === 'ending'
         ? ov.endingText.trim() || ov.engagementText
         : ov.questionText.trim() || state.questionLabel
-    const bottomSub = state.phase === 'ending' ? ov.engagementText : ov.engagementText
 
     ctx.fillStyle = '#fde68a'
     ctx.font = `800 ${32 * s}px "Plus Jakarta Sans", sans-serif`
@@ -436,7 +504,7 @@ export class StudioVideoRecorder {
 
     ctx.fillStyle = '#e2e8f0'
     ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
-    ctx.fillText(bottomSub.toUpperCase(), W / 2, capY + 185 * s, capW - 80 * s)
+    ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 185 * s, capW - 80 * s)
   }
 }
 
@@ -459,7 +527,7 @@ function drawCenteredBanner(
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#ffffff'
-  ctx.font = `800 ${34 * s}px "Plus Jakarta Sans", sans-serif`
+  ctx.font = `800 ${32 * s}px "Plus Jakarta Sans", sans-serif`
   ctx.fillText(title, cx, cy - 18 * s, w - 60 * s)
   ctx.fillStyle = '#fde68a'
   ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`

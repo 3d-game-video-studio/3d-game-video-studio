@@ -20,6 +20,7 @@ interface VideoStudioViewProps {
   settings: StudioSettings
   onSelectClip: (clipId: string) => void
   onDeleteClip: (clipId: string) => void
+  onDuplicateClip: (clip: RecordedVideoAsset) => void
   onRecordNew: (gameId: GameId) => void
   onNavigateMode: (mode: 'video-preview' | 'my-videos' | 'export-videos') => void
   onBrowseGames: () => void
@@ -32,6 +33,7 @@ export function VideoStudioView({
   settings,
   onSelectClip,
   onDeleteClip,
+  onDuplicateClip,
   onRecordNew,
   onNavigateMode,
   onBrowseGames,
@@ -66,7 +68,7 @@ export function VideoStudioView({
         <h2 className="font-display text-2xl font-bold text-slate-900">No Recorded Reels Yet</h2>
         <p className="mt-2 max-w-md text-sm text-slate-600">
           Open any of the 7 3D games and press{' '}
-          <span className="font-semibold text-violet-700">Start &amp; Create Video</span> to capture a 9:16 (1080×1920) Instagram Reel.
+          <span className="font-semibold text-violet-700">Start &amp; Create Video</span> to capture a 9:16 (1080×1920) Instagram Reel saved in IndexedDB.
         </p>
         <button
           type="button"
@@ -88,7 +90,7 @@ export function VideoStudioView({
               My Videos ({clips.length})
             </h1>
             <p className="text-xs text-slate-600">
-              All 9:16 3D Challenge Reels generated during this studio session.
+              Saved in browser IndexedDB storage. Preview, export, delete, or duplicate configuration into Create New Video.
             </p>
           </div>
           <button
@@ -106,13 +108,22 @@ export function VideoStudioView({
             return (
               <div key={clip.id} className="glass-panel flex flex-col justify-between rounded-3xl p-4">
                 <div>
+                  {clip.thumbnailDataUrl && (
+                    <div className="mb-3 overflow-hidden rounded-2xl border border-violet-100 bg-slate-950">
+                      <img
+                        src={clip.thumbnailDataUrl}
+                        alt={clip.gameTitle}
+                        className="h-44 w-full object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase">
                     <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-violet-700">
                       {clip.fileExtension.toUpperCase()} • {clip.width}×{clip.height}
                     </span>
                     <span className="text-slate-500">{clip.createdAtLabel}</span>
                   </div>
-                  <h3 className="font-display mt-3 text-base font-bold text-slate-900">
+                  <h3 className="font-display mt-2.5 text-base font-bold text-slate-900">
                     {clip.gameTitle}
                   </h3>
                   <p className="mt-1 text-xs font-semibold text-violet-700">Outcome: {clip.resultLabel}</p>
@@ -121,33 +132,43 @@ export function VideoStudioView({
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 space-y-2">
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectClip(clip.id)
+                        onNavigateMode('video-preview')
+                      }}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 py-2 text-xs font-bold text-violet-800 hover:bg-violet-100"
+                    >
+                      <PlaySquare className="h-3.5 w-3.5" />
+                      Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadRecordedClip(clip)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Delete video"
+                      onClick={() => onDeleteClip(clip.id)}
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-rose-500 hover:border-rose-300 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      onSelectClip(clip.id)
-                      onNavigateMode('video-preview')
-                    }}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 py-2 text-xs font-bold text-violet-800 hover:bg-violet-100"
+                    onClick={() => onDuplicateClip(clip)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-white py-2 text-xs font-bold text-violet-800 hover:bg-violet-50"
                   >
-                    <PlaySquare className="h-3.5 w-3.5" />
-                    Preview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => downloadRecordedClip(clip)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    Export
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Delete video"
-                    onClick={() => onDeleteClip(clip.id)}
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-rose-500 hover:border-rose-300 hover:bg-rose-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" />
+                    Duplicate Config
                   </button>
                 </div>
               </div>

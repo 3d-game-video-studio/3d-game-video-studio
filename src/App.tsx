@@ -10,11 +10,20 @@ import type {
   GameId,
   NavSection,
   RecordedVideoAsset,
+  SavedGamePreset,
   StudioSettings,
 } from './types/studio'
+import {
+  deleteGamePreset,
+  deleteStoredVideo,
+  loadSavedPresets,
+  loadStoredVideos,
+  saveGamePreset,
+  saveRecordedVideo,
+} from './utils/studioStorage'
 
-const SETTINGS_KEY = 'realistic_3d_reels_settings_v2'
-const CONFIG_KEY = 'realistic_3d_reels_config_v2'
+const SETTINGS_KEY = 'realistic_3d_reels_settings_v3'
+const CONFIG_KEY = 'realistic_3d_reels_config_v3'
 
 function loadSettings(): StudioSettings {
   try {
@@ -24,6 +33,10 @@ function loadSettings(): StudioSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      sectionDurations: {
+        ...DEFAULT_SETTINGS.sectionDurations,
+        ...(parsed.sectionDurations ?? {}),
+      },
       instagramAccounts:
         parsed.instagramAccounts && parsed.instagramAccounts.length > 0
           ? parsed.instagramAccounts
@@ -55,12 +68,33 @@ export function App() {
   const [config, setConfig] = useState<GameConfig>(loadConfig)
   const [settings, setSettings] = useState<StudioSettings>(loadSettings)
   const [clips, setClips] = useState<RecordedVideoAsset[]>([])
+  const [savedPresets, setSavedPresets] = useState<SavedGamePreset[]>([])
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null)
   const clipsRef = useRef<RecordedVideoAsset[]>([])
 
   useEffect(() => {
     clipsRef.current = clips
   }, [clips])
+
+  useEffect(() => {
+    let active = true
+    void Promise.all([loadStoredVideos(), loadSavedPresets()]).then(([loadedClips, loadedPresets]) => {
+      if (!active) {
+        loadedClips.forEach((c) => {
+          if (c.objectUrl) URL.revokeObjectURL(c.objectUrl)
+        })
+        return
+      }
+      if (loadedClips.length > 0) {
+        setClips(loadedClips)
+        setSelectedClipId(loadedClips[0].id)
+      }
+      setSavedPresets(loadedPresets)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -97,6 +131,7 @@ export function App() {
   const handleClipCreated = useCallback((asset: RecordedVideoAsset) => {
     setClips((prev) => [asset, ...prev])
     setSelectedClipId(asset.id)
+    void saveRecordedVideo(asset)
   }, [])
 
   const handleDeleteClip = useCallback((clipId: string) => {
@@ -107,6 +142,46 @@ export function App() {
       setSelectedClipId((curr) => (curr === clipId ? (remaining[0]?.id ?? null) : curr))
       return remaining
     })
+    void deleteStoredVideo(clipId)
+  }, [])
+
+  const handleDuplicateClip = useCallback((clip: RecordedVideoAsset) => {
+    setActiveGameId(clip.gameId)
+    if (clip.configSnapshot) {
+      setConfig({ ...DEFAULT_GAME_CONFIG, ...clip.configSnapshot })
+    }
+    if (clip.overlaysSnapshot) {
+      setSettings((prev) => ({ ...prev, overlays: { ...prev.overlays, ...clip.overlaysSnapshot } }))
+    }
+    setActiveSection('create-video')
+  }, [])
+
+  const handleSavePreset = useCallback(
+    async (name: string) => {
+      const preset: SavedGamePreset = {
+        id: `preset-${Date.now()}`,
+        name,
+        gameId: activeGameId,
+        config: structuredClone(config),
+        overlays: structuredClone(settings.overlays),
+        createdAtLabel: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      }
+      setSavedPresets((prev) => [preset, ...prev])
+      await saveGamePreset(preset)
+    },
+    [activeGameId, config, settings.overlays],
+  )
+
+  const handleLoadPreset = useCallback((preset: SavedGamePreset) => {
+    setActiveGameId(preset.gameId)
+    setConfig({ ...DEFAULT_GAME_CONFIG, ...preset.config })
+    setSettings((prev) => ({ ...prev, overlays: { ...prev.overlays, ...preset.overlays } }))
+    setActiveSection('create-video')
+  }, [])
+
+  const handleDeletePreset = useCallback((id: string) => {
+    setSavedPresets((prev) => prev.filter((p) => p.id !== id))
+    void deleteGamePreset(id)
   }, [])
 
   const handleOpenGame = useCallback((gameId: GameId) => {
@@ -117,7 +192,10 @@ export function App() {
         ...prev,
         overlays: {
           ...prev.overlays,
+          openingText: found.defaultHook,
+          introText: found.defaultIntroPrompt,
           questionText: found.defaultQuestion,
+          answerPrefixText: found.defaultAnswerPrefix,
         },
       }))
     }
@@ -153,11 +231,14 @@ export function App() {
               config={config}
               settings={settings}
               latestClip={latestClip}
+              savedPresets={savedPresets}
               onBack={() => setActiveSection('all-games')}
               onSwitchGame={handleOpenGame}
               onUpdateConfig={handleUpdateConfig}
               onUpdateSettings={handleUpdateSettings}
               onClipCreated={handleClipCreated}
+              onSavePreset={handleSavePreset}
+              onLoadPreset={handleLoadPreset}
               onOpenPreview={() => setActiveSection('video-preview')}
             />
           )}
@@ -172,6 +253,7 @@ export function App() {
               settings={settings}
               onSelectClip={setSelectedClipId}
               onDeleteClip={handleDeleteClip}
+              onDuplicateClip={handleDuplicateClip}
               onRecordNew={handleOpenGame}
               onNavigateMode={setActiveSection}
               onBrowseGames={() => setActiveSection('all-games')}
@@ -181,7 +263,10 @@ export function App() {
           {activeSection === 'game-settings' && (
             <SettingsView
               settings={settings}
+              savedPresets={savedPresets}
               onUpdateSettings={handleUpdateSettings}
+              onLoadPreset={handleLoadPreset}
+              onDeletePreset={handleDeletePreset}
               onResetDefaults={() => {
                 setSettings(DEFAULT_SETTINGS)
                 setConfig(DEFAULT_GAME_CONFIG)

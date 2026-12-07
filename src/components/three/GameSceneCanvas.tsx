@@ -43,14 +43,16 @@ interface GameSceneCanvasProps {
   config: GameConfig
   progress: number
   phase: TimelinePhase
+  actionProgress: number
   isPlaying: boolean
   totalDurationSec: number
   roundSeed: number
+  resolvedResultValue: string
   resolvedAnswerLabel: string
   resolvedQuestionLabel: string
   onCanvasReady: (canvas: HTMLCanvasElement | null) => void
   onWheelTick: (pitchFactor?: number) => void
-  onCue: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish') => void
+  onCue: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish' | 'countdown') => void
 }
 
 export function GameSceneCanvas({
@@ -59,9 +61,11 @@ export function GameSceneCanvas({
   config,
   progress,
   phase,
+  actionProgress,
   isPlaying,
   totalDurationSec,
   roundSeed,
+  resolvedResultValue,
   resolvedAnswerLabel,
   resolvedQuestionLabel,
   onCanvasReady,
@@ -73,9 +77,11 @@ export function GameSceneCanvas({
     config,
     progress,
     phase,
+    actionProgress,
     isPlaying,
     totalDurationSec,
     roundSeed,
+    resolvedResultValue,
     resolvedAnswerLabel,
     resolvedQuestionLabel,
     onWheelTick,

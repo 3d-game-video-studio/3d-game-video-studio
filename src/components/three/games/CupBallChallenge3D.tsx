@@ -4,6 +4,7 @@ import { CupShuffleArena3D } from './CupShuffleArena3D'
 export function CupBallChallenge3D({
   config,
   progress,
+  actionProgress,
   phase,
   isPlaying,
   roundSeed,
@@ -16,11 +17,13 @@ export function CupBallChallenge3D({
       cupCount={config.cupCount}
       startSlot={startSlot}
       shuffleCount={config.shuffleCount}
-      complexity="pro"
+      difficulty={config.cupDifficulty}
       speedMultiplier={config.speedMultiplier}
       revealAnswer={config.revealAnswer}
       translucent={false}
+      cameraMode={config.cameraMode}
       progress={progress}
+      actionProgress={actionProgress}
       phase={phase}
       isPlaying={isPlaying}
       roundSeed={roundSeed}

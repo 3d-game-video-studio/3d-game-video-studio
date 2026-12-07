@@ -16,6 +16,11 @@ const BALL_RADIUS = 0.27
 function evalTrackCenter(u: number, trackId: RaceTrackId): { x: number; y: number; z: number } {
   const z = THREE.MathUtils.lerp(-12, 12, u)
   const slopeY = THREE.MathUtils.lerp(4.4, -0.35, u)
+  if (trackId === 'mountain-track') {
+    const x = Math.sin(u * Math.PI * 2.2) * 1.45 * Math.sin(u * Math.PI)
+    const ridgeY = slopeY + Math.cos(u * Math.PI * 3) * 0.24 * (1 - u)
+    return { x, y: ridgeY, z }
+  }
   if (trackId === 'canyon-slalom') {
     const x = Math.sin(u * Math.PI * 2.5) * 1.45 * Math.sin(u * Math.PI)
     return { x, y: slopeY - Math.sin(u * Math.PI * 2) * 0.25, z }
@@ -32,9 +37,11 @@ function evalTrackCenter(u: number, trackId: RaceTrackId): { x: number; y: numbe
 export function RollingBallRace3D({
   config,
   progress,
+  actionProgress,
   phase,
   isPlaying,
   roundSeed,
+  resolvedResultValue,
   onCue,
 }: GameSceneProps) {
   const ballRefs = useRef<Array<THREE.Mesh | null>>([])
@@ -52,9 +59,9 @@ export function RollingBallRace3D({
   const count = config.raceBallCount
   const activeColors = useMemo(() => {
     const list = config.raceColors.slice(0, count)
-    if (!list.includes(config.winningBallColor)) list[0] = config.winningBallColor
+    if (!list.includes(resolvedResultValue)) list[0] = resolvedResultValue
     return list
-  }, [config.raceColors, config.winningBallColor, count])
+  }, [config.raceColors, resolvedResultValue, count])
 
   const marbleTextures = useMemo(
     () => activeColors.map((c) => createMarbleSwirlTexture(getColorHex(c))),
@@ -70,7 +77,7 @@ export function RollingBallRace3D({
     }
   }, [finishTex, birchWoodTex, mahoganyTex, marbleTextures])
 
-  const winnerIndex = Math.max(0, activeColors.indexOf(config.winningBallColor))
+  const winnerIndex = Math.max(0, activeColors.indexOf(resolvedResultValue))
 
   const trackSegments = useMemo(() => {
     const steps = 36
@@ -99,15 +106,18 @@ export function RollingBallRace3D({
     })
   }, [config.raceTrack])
 
+  const tunnelMid = useMemo(() => evalTrackCenter(0.5, config.raceTrack), [config.raceTrack])
+
   const obstacles = useMemo(() => {
+    if (!config.obstaclesEnabled) return []
     const posUs =
-      config.raceTrack === 'canyon-slalom' ? [0.22, 0.42, 0.62, 0.78] : [0.28, 0.54, 0.74]
+      config.raceTrack === 'canyon-slalom' ? [0.22, 0.42, 0.62, 0.78] : [0.28, 0.56, 0.74]
     return posUs.map((u, idx) => {
       const c = evalTrackCenter(u, config.raceTrack)
       const lateral = (idx % 2 === 0 ? 1 : -1) * 0.72
       return { x: c.x + lateral, y: c.y + 0.24, z: c.z }
     })
-  }, [config.raceTrack])
+  }, [config.raceTrack, config.obstaclesEnabled])
 
   const ballCurves = useMemo(() => {
     const rng = seededRandom(roundSeed + 311)
@@ -117,28 +127,25 @@ export function RollingBallRace3D({
         surgePhase: rng() * Math.PI * 2,
         surgeFreq: 2.3 + rng() * 1.4,
         surgeAmp: 0.032 + rng() * 0.02,
-        finishGap: isWin ? 0 : 0.035 + rng() * 0.06,
+        finishGap: isWin ? 0 : 0.038 + rng() * 0.06,
         weaveAmp: 0.14 + rng() * 0.08,
       }
     })
   }, [count, roundSeed, winnerIndex])
 
   useFrame((_, delta) => {
-    const raceStart = 0.14
-    const raceEnd = 0.72
     const laneSpacing = count === 6 ? 0.56 : 0.78
     const halfLane = (count - 1) / 2
 
-    if (progress < raceStart) {
+    if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
       finishFiredRef.current = false
       rotAccumRef.current.fill(0)
       prevSRef.current.fill(0)
     }
 
-    // Physical Drop Gate lifts cleanly right as GO! fires
     if (gateBarRef.current) {
-      const gateLift = progress < 0.12 ? 0 : Math.min(1, (progress - 0.12) / 0.04)
-      gateBarRef.current.position.y = easeOutCubic(gateLift) * 0.9
+      const gateLift = phase === 'action' || phase === 'thinking' || phase === 'reveal' || phase === 'ending' ? 1 : 0
+      gateBarRef.current.position.y = THREE.MathUtils.lerp(gateBarRef.current.position.y, gateLift * 0.9, 0.2)
     }
 
     let leadU = 0
@@ -151,16 +158,16 @@ export function RollingBallRace3D({
       const laneOffset = (i - halfLane) * laneSpacing
 
       let u = 0.03
-      if (progress >= raceStart && progress < raceEnd) {
-        const rawT = (progress - raceStart) / (raceEnd - raceStart)
+      if (phase === 'action') {
+        const rawT = Math.min(1, actionProgress * (0.94 + config.speedMultiplier * 0.06))
         const baseMove = Math.pow(rawT, 1.05) * 0.87
         const midSurge =
           Math.sin(rawT * Math.PI * curve.surgeFreq + curve.surgePhase) *
           curve.surgeAmp *
           Math.sin(rawT * Math.PI)
         const finishFactor = Math.max(0, (rawT - 0.52) / 0.48)
-        const winnerLead = i === winnerIndex ? finishFactor * 0.055 : -finishFactor * curve.finishGap
-        u = Math.min(0.95, Math.max(0.03, 0.03 + baseMove + midSurge + winnerLead))
+        const winnerLead = i === winnerIndex ? finishFactor * 0.062 : -finishFactor * curve.finishGap
+        u = Math.min(0.96, Math.max(0.03, 0.03 + baseMove + midSurge + winnerLead))
 
         if (isPlaying && Math.sin(rawT * Math.PI * 6 + i) > 0.985) {
           const now = performance.now()
@@ -169,18 +176,18 @@ export function RollingBallRace3D({
             onCue?.('bounce')
           }
         }
-      } else if (progress >= raceEnd) {
-        if (isPlaying && !finishFiredRef.current) {
+      } else if (phase === 'thinking' || phase === 'reveal' || phase === 'ending') {
+        if (isPlaying && !finishFiredRef.current && phase === 'reveal') {
           finishFiredRef.current = true
           onCue?.('finish')
         }
-        const settleT = easeOutCubic(Math.min(1, (progress - raceEnd) / 0.08))
-        u = (i === winnerIndex ? 0.955 : 0.88 - curve.finishGap * 0.55) + settleT * 0.025
+        const settleT = easeOutCubic(phase === 'reveal' || phase === 'ending' ? 1 : 0.6)
+        u = (i === winnerIndex ? 0.96 : 0.88 - curve.finishGap * 0.55) + settleT * 0.025
       }
 
       const pt = evalTrackCenter(u, config.raceTrack)
       const sway =
-        progress >= raceStart && progress < raceEnd
+        phase === 'action'
           ? Math.sin(u * Math.PI * 5 + curve.surgePhase) * curve.weaveAmp * (1 - u * 0.4)
           : 0
       const wx = pt.x + laneOffset + sway
@@ -192,7 +199,7 @@ export function RollingBallRace3D({
       const ds = Math.max(0, u - prevSRef.current[i])
       prevSRef.current[i] = u
       rotAccumRef.current[i] +=
-        ds * (24 / BALL_RADIUS) + (isPlaying && progress >= raceStart && progress < raceEnd ? delta * 0.8 : 0)
+        ds * (24 / BALL_RADIUS) + (isPlaying && phase === 'action' ? delta * 0.8 : 0)
       mesh.rotation.x = rotAccumRef.current[i]
       mesh.rotation.z = -sway * 0.7
 
@@ -203,13 +210,13 @@ export function RollingBallRace3D({
     }
 
     const winPt = evalTrackCenter(0.96, config.raceTrack)
-    if (progress < raceStart) {
+    if (phase === 'idle' || phase === 'intro' || phase === 'setup') {
       const startPt = evalTrackCenter(0.05, config.raceTrack)
       cameraOverrideRef.current = {
         pos: [startPt.x, startPt.y + 3.2, startPt.z + 5.8],
         lookAt: [startPt.x, startPt.y, startPt.z + 1.5],
       }
-    } else if (progress < raceEnd) {
+    } else if (phase === 'action') {
       cameraOverrideRef.current = {
         pos: [leadPos.x * 0.65, leadPos.y + 3.3, leadPos.z + 5.1],
         lookAt: [leadPos.x * 0.8, leadPos.y - 0.1, leadPos.z - 1.2],
@@ -232,13 +239,13 @@ export function RollingBallRace3D({
       <StudioLighting
         phase={phase}
         progress={progress}
+        cameraMode={config.cameraMode}
         baseCameraPos={[0, 7.6, -6.2]}
         lookAtPos={[0, 3.6, -10]}
         cameraOverrideRef={cameraOverrideRef}
         tableY={-1.05}
       />
 
-      {/* Birch Wood Chute & Mahogany Guardrails */}
       {trackSegments.map((seg, idx) => (
         <group
           key={idx}
@@ -258,7 +265,7 @@ export function RollingBallRace3D({
         </group>
       ))}
 
-      {/* Wooden Support Trestles Grounded onto Studio Floor */}
+      {/* Wooden Support Trestles */}
       {trestleSupports.map((sup, idx) => {
         const legHeight = Math.max(0.5, sup.topY + 1.05)
         return (
@@ -273,7 +280,21 @@ export function RollingBallRace3D({
         )
       })}
 
-      {/* Physical Drop Starting Gate */}
+      {/* Translucent Smoke-Glass & Brass Tunnel Section Mid-Track */}
+      <group position={[tunnelMid.x, tunnelMid.y + 0.85, tunnelMid.z]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[trackWidth * 0.54, trackWidth * 0.54, 2.4, 24, 1, true, 0, Math.PI]} />
+          <meshPhysicalMaterial
+            color="#94a3b8"
+            transparent
+            opacity={0.32}
+            roughness={0.14}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
+
+      {/* Drop Starting Gate */}
       <group position={[startCenter.x, startCenter.y + 0.35, startCenter.z]}>
         <group ref={gateBarRef}>
           <mesh castShadow>
@@ -283,7 +304,6 @@ export function RollingBallRace3D({
         </group>
       </group>
 
-      {/* Turned Brass Bumper Pegs */}
       {obstacles.map((ob, idx) => (
         <mesh key={idx} position={[ob.x, ob.y, ob.z]} castShadow>
           <cylinderGeometry args={[0.2, 0.24, 0.46, 24]} />
@@ -291,7 +311,6 @@ export function RollingBallRace3D({
         </mesh>
       ))}
 
-      {/* Finish Line Bridge */}
       <group position={[finishCenter.x, finishCenter.y, finishCenter.z]}>
         {[-trackWidth / 2 - 0.1, trackWidth / 2 + 0.1].map((px, i) => (
           <mesh key={i} position={[px, 1.15, 0]} castShadow>
@@ -309,9 +328,11 @@ export function RollingBallRace3D({
         </mesh>
       </group>
 
-      {/* Glossy Glass/Agate Swirl Marbles */}
       {activeColors.map((colName, idx) => {
-        const isWin = idx === winnerIndex && progress >= 0.86 && config.revealAnswer
+        const isWin =
+          idx === winnerIndex &&
+          (phase === 'reveal' || phase === 'ending') &&
+          config.revealAnswer
         return (
           <mesh
             key={`${colName}-${idx}`}

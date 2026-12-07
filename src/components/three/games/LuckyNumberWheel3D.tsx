@@ -5,8 +5,10 @@ import { SpinWheelPlatter3D } from './SpinWheelPlatter3D'
 export function LuckyNumberWheel3D({
   config,
   progress,
+  actionProgress,
   phase,
   isPlaying,
+  resolvedResultValue,
   onWheelTick,
 }: GameSceneProps) {
   const options = useMemo(() => {
@@ -17,11 +19,13 @@ export function LuckyNumberWheel3D({
   return (
     <SpinWheelPlatter3D
       options={options}
-      targetValue={String(config.winningNumber)}
+      targetValue={resolvedResultValue}
       mode="lucky"
       speedMultiplier={config.speedMultiplier}
       revealAnswer={config.revealAnswer}
+      cameraMode={config.cameraMode}
       progress={progress}
+      actionProgress={actionProgress}
       phase={phase}
       isPlaying={isPlaying}
       onWheelTick={onWheelTick}
