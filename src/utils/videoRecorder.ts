@@ -418,7 +418,7 @@ export class StudioVideoRecorder {
       ctx.fillText(msg, W / 2, 315 * s, W - 140 * s)
       ctx.restore()
 
-      if (state.game.id === 'rolling-ball-race' || cdIdx >= 0) {
+      if (cdIdx >= 0) {
         ctx.save()
         ctx.translate(W / 2, centerY)
         ctx.scale(zoomScale, zoomScale)

@@ -26,7 +26,7 @@ export function Dashboard({ mode, videoCount, onOpenGame, onNavigate }: Dashboar
                 9:16 Instagram Reels 3D Challenge Generator
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-                Operate 7 physically lit 3D challenge games, configure winning targets, tracks, speeds,
+                Operate {GAMES.length} physically lit 3D challenge games, configure winning targets, speeds,
                 and editable hook/question overlays, record 45–60s portrait Reels at 1080×1920 30 FPS,
                 and export or share cleanly.
               </p>
@@ -95,7 +95,7 @@ export function Dashboard({ mode, videoCount, onOpenGame, onNavigate }: Dashboar
               </div>
               <div>
                 <h1 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                  All 7 Realistic 3D Games
+                  All {GAMES.length} Realistic 3D Games
                 </h1>
                 <p className="text-xs text-slate-600">
                   Press Start on any game card to choose Time, Count, and create a 9:16 video Reel.
@@ -107,7 +107,7 @@ export function Dashboard({ mode, videoCount, onOpenGame, onNavigate }: Dashboar
       )}
 
       {/* Individual 3D Preview Cards Grid */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {GAMES.map((game) => (
           <GamePreviewCard3D
             key={game.id}

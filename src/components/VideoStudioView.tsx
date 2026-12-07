@@ -67,7 +67,7 @@ export function VideoStudioView({
         </div>
         <h2 className="font-display text-2xl font-bold text-slate-900">No Recorded Reels Yet</h2>
         <p className="mt-2 max-w-md text-sm text-slate-600">
-          Open any of the 7 3D games and press{' '}
+          Open either of the 2 3D games and press{' '}
           <span className="font-semibold text-violet-700">Start &amp; Create Video</span> to capture a 9:16 (1080×1920) Instagram Reel saved in IndexedDB.
         </p>
         <button
@@ -75,7 +75,7 @@ export function VideoStudioView({
           onClick={onBrowseGames}
           className="btn-gold mt-6 rounded-xl px-6 py-3 text-xs tracking-wider uppercase"
         >
-          Open All 7 Games
+          Open All 2 Games
         </button>
       </div>
     )

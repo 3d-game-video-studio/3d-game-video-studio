@@ -3,8 +3,6 @@ import type {
   DifficultyLevel,
   GameConfig,
   GameDefinition,
-  MemoryMode,
-  RaceTrackId,
   SpeedPreset,
   StudioSettings,
 } from '../types/studio'
@@ -53,37 +51,6 @@ export const DIFFICULTY_META: Array<{ id: DifficultyLevel; label: string }> = [
   { id: 'hard', label: 'Hard' },
 ]
 
-export const RACE_TRACK_META: Array<{ id: RaceTrackId; label: string; desc: string }> = [
-  {
-    id: 'mountain-track',
-    label: 'Mountain Track',
-    desc: 'High alpine drop with rock tunnel, sharp hairpins, and brass guardrails.',
-  },
-  {
-    id: 'serpentine-chute',
-    label: 'Serpentine S-Chute',
-    desc: 'High-speed sweeping S-bends with mid-track deflection pegs.',
-  },
-  {
-    id: 'canyon-slalom',
-    label: 'Canyon Slalom',
-    desc: 'Staggered pillar slalom and tunnel chicane.',
-  },
-  {
-    id: 'spiral-ramp',
-    label: 'Velocity Wave Ramp',
-    desc: 'Dual-wave elevation drops, banked curve, and photo-finish straight.',
-  },
-]
-
-export const MEMORY_MODE_META: Array<{ id: MemoryMode; label: string }> = [
-  { id: 'number-memory', label: 'A: Number Memory' },
-  { id: 'color-memory', label: 'B: Color Memory' },
-  { id: 'position-memory', label: 'C: Position Memory' },
-  { id: 'sequence-memory', label: 'D: Sequence Memory' },
-  { id: 'missing-object', label: 'E: Missing Object' },
-]
-
 export const GAMES: GameDefinition[] = [
   {
     id: 'cup-ball-challenge',
@@ -119,91 +86,6 @@ export const GAMES: GameDefinition[] = [
     defaultQuestion: 'WHICH NUMBER WILL WIN?',
     defaultAnswerPrefix: 'WINNING NUMBER:',
   },
-  {
-    id: 'rolling-ball-race',
-    number: 3,
-    title: 'Rolling Ball Race',
-    subtitle: '3D Marble Physics Track Simulation',
-    badge: '4 OR 6 BALLS',
-    description:
-      'Four or six glossy swirl marbles line up behind a starting gate countdown, roll through curves, tunnel, slopes, and bumper collisions until your winning ball crosses first.',
-    accentColor: '#38bdf8',
-    stageBgCenter: '#10253f',
-    stageBgEdge: '#050b16',
-    sfxProfile: 'race',
-    defaultHook: 'PICK YOUR RACING BALL!',
-    defaultIntroPrompt: '3, 2, 1, GO!',
-    defaultQuestion: 'WHICH BALL CROSSES FIRST?',
-    defaultAnswerPrefix: 'WINNER:',
-  },
-  {
-    id: 'lucky-ball-machine',
-    number: 4,
-    title: 'Lucky Ball Machine',
-    subtitle: 'Air-Jet Glass Mixing Chamber',
-    badge: '10–50 BALLS',
-    description:
-      'Refractive acrylic lottery sphere mixes 10–50 numbered billiard balls via air circulation and collisions, extracts your winning ball through the chimney into the collection tray.',
-    accentColor: '#34d399',
-    stageBgCenter: '#1b143a',
-    stageBgEdge: '#080515',
-    sfxProfile: 'lottery',
-    defaultHook: "LET'S FIND THE LUCKY BALL!",
-    defaultIntroPrompt: 'WATCH THE MIXING CHAMBER!',
-    defaultQuestion: 'WHICH BALL WILL EXIT?',
-    defaultAnswerPrefix: 'SELECTED BALL:',
-  },
-  {
-    id: 'color-selector',
-    number: 5,
-    title: 'Color Selector',
-    subtitle: '6–10 Section Spectral Platter',
-    badge: '6–10 COLORS',
-    description:
-      'Gloss-lacquered circular color selector with configurable 6 to 10 vibrant sections, spring metallic flapper, smooth slowdown, and spotlight illumination on the winning color.',
-    accentColor: '#f43f5e',
-    stageBgCenter: '#331124',
-    stageBgEdge: '#10040b',
-    sfxProfile: 'wheel',
-    defaultHook: 'PICK YOUR COLOR!',
-    defaultIntroPrompt: 'FOCUS ON YOUR COLOR!',
-    defaultQuestion: 'WHICH COLOR WILL WIN?',
-    defaultAnswerPrefix: 'WINNING COLOR:',
-  },
-  {
-    id: 'follow-the-ball',
-    number: 6,
-    title: 'Follow The Ball',
-    subtitle: 'Optical Tracking & Cross-Path Matrix',
-    badge: 'CROSS PATHS',
-    description:
-      'Translucent crystal containers numbered 1–N perform ascending cross-path lane exchanges with figure-8 depth weaves before a 5-second visual tracking countdown reveal.',
-    accentColor: '#22d3ee',
-    stageBgCenter: '#0f2d3a',
-    stageBgEdge: '#040e14',
-    sfxProfile: 'cup',
-    defaultHook: 'WATCH THE BALL CAREFULLY!',
-    defaultIntroPrompt: 'TRACK EVERY CROSSOVER!',
-    defaultQuestion: 'CAN YOU FOLLOW THE BALL?',
-    defaultAnswerPrefix: 'CORRECT CUP:',
-  },
-  {
-    id: 'memory-challenge',
-    number: 7,
-    title: 'Memory Challenge',
-    subtitle: '5-Mode 3D Visual Recall Studio',
-    badge: '5 MODES',
-    description:
-      'Interactive 3D tabletop board supporting Number Memory, Color Memory (spheres), Object Position (3D geometric relics), Sequence Spotlight, and Missing Object challenges.',
-    accentColor: '#a78bfa',
-    stageBgCenter: '#1e1b4b',
-    stageBgEdge: '#09081c',
-    sfxProfile: 'memory',
-    defaultHook: 'TEST YOUR MEMORY!',
-    defaultIntroPrompt: 'MEMORIZE EVERY DETAIL!',
-    defaultQuestion: 'DO YOU REMEMBER?',
-    defaultAnswerPrefix: 'ANSWER:',
-  },
 ]
 
 export const DEFAULT_GAME_CONFIG: GameConfig = {
@@ -219,28 +101,6 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   cupDifficulty: 'medium',
   availableNumbers: Array.from({ length: 20 }, (_, i) => i + 1),
   winningNumber: 14,
-  raceBallCount: 6,
-  raceColors: ['Crimson', 'Cobalt', 'Emerald', 'Gold', 'Violet', 'Amber'],
-  raceTrack: 'mountain-track',
-  obstaclesEnabled: true,
-  winningBallColor: 'Cobalt',
-  lotteryTotalBalls: 20,
-  lotteryNumbers: Array.from({ length: 20 }, (_, i) => i + 1),
-  lotteryColors: ['Crimson', 'Cobalt', 'Emerald', 'Amber', 'Violet', 'Cyan', 'Rose', 'Gold'],
-  winningLotteryNumber: 17,
-  lotteryCameraStyle: 'closeup',
-  selectorColors: ['Crimson', 'Cobalt', 'Emerald', 'Gold', 'Amber', 'Violet', 'Rose', 'White'],
-  winningColor: 'Emerald',
-  followContainerCount: 4,
-  followStartPos: 2,
-  followFinalPos: 4,
-  followComplexity: 'medium',
-  followShuffleCount: 12,
-  memoryMode: 'number-memory',
-  memoryObjectCount: 8,
-  memoryDifficulty: 'medium',
-  memoryDisplaySec: 5,
-  memoryShuffleEnabled: true,
 }
 
 export const DEFAULT_SETTINGS: StudioSettings = {

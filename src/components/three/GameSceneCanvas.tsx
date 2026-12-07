@@ -1,13 +1,8 @@
 import { Canvas } from '@react-three/fiber'
 import { Component, Suspense, type ReactNode } from 'react'
 import type { GameConfig, GameId, TimelinePhase } from '../../types/studio'
-import { ColorSelector3D } from './games/ColorSelector3D'
 import { CupBallChallenge3D } from './games/CupBallChallenge3D'
-import { FollowTheBall3D } from './games/FollowTheBall3D'
-import { LuckyBallMachine3D } from './games/LuckyBallMachine3D'
 import { LuckyNumberWheel3D } from './games/LuckyNumberWheel3D'
-import { MemoryChallenge3D } from './games/MemoryChallenge3D'
-import { RollingBallRace3D } from './games/RollingBallRace3D'
 import { StageBgContext } from './stageContext'
 
 interface ErrorBoundaryState {
@@ -94,16 +89,6 @@ export function GameSceneCanvas({
         return <CupBallChallenge3D {...sceneProps} />
       case 'lucky-number-wheel':
         return <LuckyNumberWheel3D {...sceneProps} />
-      case 'rolling-ball-race':
-        return <RollingBallRace3D {...sceneProps} />
-      case 'lucky-ball-machine':
-        return <LuckyBallMachine3D {...sceneProps} />
-      case 'color-selector':
-        return <ColorSelector3D {...sceneProps} />
-      case 'follow-the-ball':
-        return <FollowTheBall3D {...sceneProps} />
-      case 'memory-challenge':
-        return <MemoryChallenge3D {...sceneProps} />
     }
   }
 

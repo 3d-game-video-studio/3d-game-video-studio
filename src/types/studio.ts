@@ -1,11 +1,4 @@
-export type GameId =
-  | 'cup-ball-challenge'
-  | 'lucky-number-wheel'
-  | 'rolling-ball-race'
-  | 'lucky-ball-machine'
-  | 'color-selector'
-  | 'follow-the-ball'
-  | 'memory-challenge'
+export type GameId = 'cup-ball-challenge' | 'lucky-number-wheel'
 
 export type NavSection =
   | 'home'
@@ -36,19 +29,6 @@ export type CameraMode = 'cinematic' | 'top' | 'front' | 'side' | 'closeup'
 export type SpeedPreset = 'slow' | 'medium' | 'fast'
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard'
-
-export type RaceTrackId =
-  | 'mountain-track'
-  | 'serpentine-chute'
-  | 'canyon-slalom'
-  | 'spiral-ramp'
-
-export type MemoryMode =
-  | 'number-memory'
-  | 'color-memory'
-  | 'position-memory'
-  | 'sequence-memory'
-  | 'missing-object'
 
 export type CupCountOption = 3 | 4 | 6 | 8 | 10 | 15 | 20
 
@@ -91,38 +71,6 @@ export interface GameConfig {
   // Game 2: Lucky Number Wheel (1..20)
   availableNumbers: number[]
   winningNumber: number
-
-  // Game 3: Rolling Ball Race (4 or 6 balls)
-  raceBallCount: 4 | 6
-  raceColors: string[]
-  raceTrack: RaceTrackId
-  winningBallColor: string
-  obstaclesEnabled: boolean
-
-  // Game 4: Lucky Ball Machine (10..50 or 1-5/10/20 presets)
-  lotteryTotalBalls: number // 5..50
-  lotteryNumbers: number[]
-  lotteryColors: string[]
-  winningLotteryNumber: number
-  lotteryCameraStyle: 'wide' | 'closeup'
-
-  // Game 5: Color Selector (6..10 colors)
-  selectorColors: string[]
-  winningColor: string
-
-  // Game 6: Follow The Ball (3, 4, 6..20 containers)
-  followContainerCount: CupCountOption
-  followStartPos: number
-  followFinalPos: number
-  followComplexity: DifficultyLevel
-  followShuffleCount: number // 5..25
-
-  // Game 7: Memory Challenge (6..12 objects, 5 modes)
-  memoryMode: MemoryMode
-  memoryObjectCount: 6 | 8 | 10 | 12
-  memoryDifficulty: DifficultyLevel
-  memoryDisplaySec: number // 3..10
-  memoryShuffleEnabled: boolean
 }
 
 export interface VideoTextOverlays {
@@ -169,7 +117,7 @@ export interface GameDefinition {
   accentColor: string
   stageBgCenter: string
   stageBgEdge: string
-  sfxProfile: 'cup' | 'wheel' | 'race' | 'lottery' | 'memory'
+  sfxProfile: 'cup' | 'wheel'
   defaultHook: string
   defaultIntroPrompt: string
   defaultQuestion: string

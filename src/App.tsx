@@ -89,7 +89,7 @@ export function App() {
         setClips(loadedClips)
         setSelectedClipId(loadedClips[0].id)
       }
-      setSavedPresets(loadedPresets)
+      setSavedPresets(loadedPresets.filter((p) => GAMES.some((g) => g.id === p.gameId)))
     })
     return () => {
       active = false
@@ -146,7 +146,8 @@ export function App() {
   }, [])
 
   const handleDuplicateClip = useCallback((clip: RecordedVideoAsset) => {
-    setActiveGameId(clip.gameId)
+    const safeGameId = GAMES.some((g) => g.id === clip.gameId) ? clip.gameId : GAMES[0].id
+    setActiveGameId(safeGameId)
     if (clip.configSnapshot) {
       setConfig({ ...DEFAULT_GAME_CONFIG, ...clip.configSnapshot })
     }
@@ -173,7 +174,8 @@ export function App() {
   )
 
   const handleLoadPreset = useCallback((preset: SavedGamePreset) => {
-    setActiveGameId(preset.gameId)
+    const safeGameId = GAMES.some((g) => g.id === preset.gameId) ? preset.gameId : GAMES[0].id
+    setActiveGameId(safeGameId)
     setConfig({ ...DEFAULT_GAME_CONFIG, ...preset.config })
     setSettings((prev) => ({ ...prev, overlays: { ...prev.overlays, ...preset.overlays } }))
     setActiveSection('create-video')
