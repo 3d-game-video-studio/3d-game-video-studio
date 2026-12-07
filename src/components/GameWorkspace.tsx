@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Clock,
   Download,
   Lock,
   Music,
@@ -7,6 +8,8 @@ import {
   Play,
   PlaySquare,
   RotateCcw,
+  Share2,
+  Sliders,
   Sparkles,
   Type,
   Video,
@@ -30,6 +33,7 @@ import { downloadRecordedClip } from '../utils/shareVideo'
 import { getPhaseFromProgress, getSpinMotionSpeed } from '../utils/timeline'
 import { studioVideoRecorder, type RecorderFrameState } from '../utils/videoRecorder'
 import { GameAdminControls } from './GameAdminControls'
+import { ShareInstagramModal } from './ShareInstagramModal'
 import { GameSceneCanvas } from './three/GameSceneCanvas'
 
 interface GameWorkspaceProps {
@@ -87,8 +91,9 @@ export function GameWorkspace({
   const [phase, setPhase] = useState<TimelinePhase>('idle')
   const [roundSeed, setRoundSeed] = useState(1)
   const [recordError, setRecordError] = useState('')
-  const [recordingStatus, setRecordingStatus] = useState('Idle • Configure game controls below')
-  const [activeTab, setActiveTab] = useState<'controls' | 'overlays' | 'video'>('controls')
+  const [recordingStatus, setRecordingStatus] = useState('Idle • Choose Time & Count below, then press Start & Create Video')
+  const [showShareModal, setShowShareModal] = useState(false)
+  const [showOverlayEditor, setShowOverlayEditor] = useState(false)
 
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const rafRef = useRef<number | null>(null)
@@ -369,10 +374,10 @@ export function GameWorkspace({
         </select>
       </div>
 
-      {/* Main Split Studio */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Left: True 9:16 Portrait Reels Stage */}
-        <div className="glass-panel rounded-3xl p-4 sm:p-5 xl:col-span-6">
+      {/* Vertical Flow: Top 9:16 Game -> Time -> Count -> Start & Create Video -> Share */}
+      <div className="mx-auto max-w-2xl space-y-5">
+        {/* Step 1 Top: True 9:16 Portrait Reels Stage */}
+        <div className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
@@ -527,247 +532,237 @@ export function GameWorkspace({
           </div>
         </div>
 
-        {/* Right: Admin Controls, Text Overlays, Video & Export */}
-        <div className="space-y-4 xl:col-span-6">
-          {/* Primary Action & Transport Deck */}
-          <section className="glass-panel rounded-3xl p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-sm font-bold tracking-wider text-amber-300 uppercase">
-                Studio Transport &amp; Recording
-              </h2>
-              {isLocked && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
-                  <Lock className="h-3 w-3" />
-                  Target: {resolvedAnswerLabel}
-                </span>
-              )}
-            </div>
+        {/* Step 2 Below Game: Time Selector */}
+        <section className="glass-panel rounded-3xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-amber-300 uppercase">
+              <Clock className="h-4 w-4" />
+              1. Time (Reel Duration)
+            </h2>
+            <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-200">
+              {settings.videoDurationSec}s @ {settings.fps} FPS
+            </span>
+          </div>
 
-            <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {DURATION_PRESETS.map((sec) => (
               <button
+                key={sec}
                 type="button"
                 disabled={isPlaying}
-                onClick={() => startRound(true)}
-                className="btn-gold flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs tracking-wider uppercase"
+                onClick={() => onUpdateSettings({ videoDurationSec: sec })}
+                className={`rounded-xl border py-2.5 text-xs font-extrabold transition ${
+                  settings.videoDurationSec === sec
+                    ? 'border-amber-400 bg-amber-400/22 text-amber-200'
+                    : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700'
+                }`}
               >
-                <Video className="h-4 w-4" />
-                {isRecording ? 'Recording MP4 Reel...' : `Start & Record (${settings.videoDurationSec}s Reel)`}
+                {sec}s
               </button>
-              {!isPlaying ? (
-                <button
-                  type="button"
-                  onClick={() => startRound(false)}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-100 transition hover:border-amber-400/50 hover:text-amber-200"
-                >
-                  <Play className="h-4 w-4 text-amber-300" />
-                  Preview Only
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleTogglePause}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-xs font-bold text-amber-200"
-                >
-                  {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                  {isPaused ? 'Resume' : 'Pause'}
-                </button>
-              )}
+            ))}
+          </div>
+
+          <div className="mt-3 flex items-center gap-3">
+            <span className="text-[11px] font-medium text-slate-400">Custom (15s–120s):</span>
+            <input
+              type="range"
+              aria-label="Custom duration slider"
+              min={15}
+              max={120}
+              step={5}
+              disabled={isPlaying}
+              value={settings.videoDurationSec}
+              onChange={(e) => onUpdateSettings({ videoDurationSec: Number(e.target.value) })}
+              className="flex-1 accent-amber-400"
+            />
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-800/80 pt-3">
+            {(
+              [
+                { id: 'sfx-only', label: 'Realistic SFX', icon: <Volume2 className="h-3.5 w-3.5" /> },
+                { id: 'music-and-sfx', label: 'Music + SFX', icon: <Music className="h-3.5 w-3.5" /> },
+                { id: 'muted', label: 'Muted', icon: <VolumeX className="h-3.5 w-3.5" /> },
+              ] as Array<{ id: AudioMode; label: string; icon: React.ReactNode }>
+            ).map((m) => (
               <button
+                key={m.id}
                 type="button"
-                onClick={handleReset}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-300 transition hover:border-rose-400/50 hover:text-rose-200"
+                onClick={() =>
+                  onUpdateSettings({
+                    audioMode: m.id,
+                    sfxEnabled: m.id !== 'muted',
+                    musicEnabled: m.id === 'music-and-sfx',
+                  })
+                }
+                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold ${
+                  settings.audioMode === m.id
+                    ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+                    : 'border-slate-800 bg-slate-900 text-slate-300'
+                }`}
               >
-                <RotateCcw className="h-4 w-4" />
-                Restart
+                {m.icon}
+                {m.label}
               </button>
-            </div>
+            ))}
+          </div>
+        </section>
 
-            <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/75 px-3.5 py-2.5 text-xs">
-              <p className="font-medium text-slate-200">{recordingStatus}</p>
-              {recordError && <p className="mt-1 text-rose-400">{recordError}</p>}
-            </div>
+        {/* Step 3 Below Time: Count & Game Options */}
+        <section className="glass-panel rounded-3xl p-4 sm:p-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-amber-300 uppercase">
+              <Sliders className="h-4 w-4" />
+              2. Count &amp; Game Setup
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowOverlayEditor((prev) => !prev)}
+              className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-amber-400/50 hover:text-amber-200"
+            >
+              <Type className="h-3.5 w-3.5" />
+              {showOverlayEditor ? 'Hide Text Overlays' : 'Edit Text Overlays'}
+            </button>
+          </div>
 
-            {clipMatchesCurrent && latestClip && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={onOpenPreview}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
-                >
-                  <PlaySquare className="h-4 w-4" />
-                  Open Video Preview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadRecordedClip(latestClip)}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
-                >
-                  <Download className="h-4 w-4" />
-                  Export .{latestClip.fileExtension.toUpperCase()}
-                </button>
-              </div>
-            )}
-          </section>
+          <GameAdminControls
+            gameId={game.id}
+            config={config}
+            isLocked={isLocked}
+            onUpdateConfig={onUpdateConfig}
+          />
 
-          {/* Studio Config Tabs */}
-          <div className="glass-panel rounded-3xl p-4 sm:p-5">
-            <div className="mb-4 grid grid-cols-3 gap-2 rounded-2xl border border-slate-800 bg-slate-950/80 p-1">
+          {showOverlayEditor && (
+            <div className="mt-4 space-y-2.5 border-t border-slate-800 pt-4">
               {[
-                { id: 'controls', label: 'Game Controls', icon: <Sparkles className="h-3.5 w-3.5" /> },
-                { id: 'overlays', label: 'Text Overlays', icon: <Type className="h-3.5 w-3.5" /> },
-                { id: 'video', label: 'Reel & Audio', icon: <Music className="h-3.5 w-3.5" /> },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setActiveTab(t.id as 'controls' | 'overlays' | 'video')}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition ${
-                    activeTab === t.id
-                      ? 'bg-amber-400/20 text-amber-200 shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {t.icon}
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {activeTab === 'controls' && (
-              <GameAdminControls
-                gameId={game.id}
-                config={config}
-                isLocked={isLocked}
-                onUpdateConfig={onUpdateConfig}
-              />
-            )}
-
-            {activeTab === 'overlays' && (
-              <div className="space-y-3">
-                {[
-                  { key: 'customTitle', label: 'Custom Header Title (leave blank for Game Name)', placeholder: game.title },
-                  { key: 'openingText', label: 'Opening Hook', placeholder: 'CAN YOU FIND THE BALL?' },
-                  { key: 'challengeText', label: 'Challenge Prompt', placeholder: 'FOCUS CAREFULLY!' },
-                  { key: 'questionText', label: 'Viewer Question', placeholder: 'WHICH NUMBER WILL WIN?' },
-                  { key: 'engagementText', label: 'Engagement CTA', placeholder: 'COMMENT YOUR ANSWER!' },
-                  { key: 'endingText', label: 'Ending Outro', placeholder: 'HOW MANY DID YOU GET RIGHT?' },
-                ].map((f) => (
-                  <div key={f.key}>
-                    <label className="mb-1 block text-[11px] font-semibold text-slate-400">
-                      {f.label}
-                    </label>
-                    <input
-                      type="text"
-                      value={ov[f.key as keyof typeof ov]}
-                      placeholder={f.placeholder}
-                      onChange={(e) =>
-                        onUpdateSettings({
-                          overlays: { ...ov, [f.key]: e.target.value },
-                        })
-                      }
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-white outline-none focus:border-amber-400"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeTab === 'video' && (
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                      Instagram Reel Duration (45–60s Target)
-                    </p>
-                    <span className="text-xs font-bold text-amber-300">{settings.videoDurationSec}s</span>
-                  </div>
-                  <div className="mt-2 grid grid-cols-4 gap-2">
-                    {DURATION_PRESETS.map((sec) => (
-                      <button
-                        key={sec}
-                        type="button"
-                        disabled={isPlaying}
-                        onClick={() => onUpdateSettings({ videoDurationSec: sec })}
-                        className={`rounded-xl border py-2 text-xs font-bold ${
-                          settings.videoDurationSec === sec
-                            ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                            : 'border-slate-800 bg-slate-900 text-slate-300'
-                        }`}
-                      >
-                        {sec}s
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-2.5 flex items-center gap-3">
-                    <span className="text-[11px] text-slate-400">Custom (15s–120s):</span>
-                    <input
-                      type="range"
-                      min={15}
-                      max={120}
-                      step={5}
-                      disabled={isPlaying}
-                      value={settings.videoDurationSec}
-                      onChange={(e) => onUpdateSettings({ videoDurationSec: Number(e.target.value) })}
-                      className="flex-1 accent-amber-400"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                    Audio Track Mode
-                  </p>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(
-                      [
-                        { id: 'sfx-only', label: 'Realistic SFX', icon: <Volume2 className="h-3.5 w-3.5" /> },
-                        { id: 'music-and-sfx', label: 'Music + SFX', icon: <Music className="h-3.5 w-3.5" /> },
-                        { id: 'muted', label: 'Muted', icon: <VolumeX className="h-3.5 w-3.5" /> },
-                      ] as Array<{ id: AudioMode; label: string; icon: React.ReactNode }>
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() =>
-                          onUpdateSettings({
-                            audioMode: m.id,
-                            sfxEnabled: m.id !== 'muted',
-                            musicEnabled: m.id === 'music-and-sfx',
-                          })
-                        }
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold ${
-                          settings.audioMode === m.id
-                            ? 'border-amber-400 bg-amber-400/20 text-amber-200'
-                            : 'border-slate-800 bg-slate-900 text-slate-300'
-                        }`}
-                      >
-                        {m.icon}
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
-                    <span>Master Volume</span>
-                    <span className="text-amber-300">{Math.round(settings.masterVolume * 100)}%</span>
-                  </div>
+                { key: 'customTitle', label: 'Custom Header Title (leave blank for Game Name)', placeholder: game.title },
+                { key: 'openingText', label: 'Opening Hook', placeholder: 'CAN YOU FIND THE BALL?' },
+                { key: 'challengeText', label: 'Challenge Prompt', placeholder: 'FOCUS CAREFULLY!' },
+                { key: 'questionText', label: 'Viewer Question', placeholder: 'WHICH NUMBER WILL WIN?' },
+                { key: 'engagementText', label: 'Engagement CTA', placeholder: 'COMMENT YOUR ANSWER!' },
+                { key: 'endingText', label: 'Ending Outro', placeholder: 'HOW MANY DID YOU GET RIGHT?' },
+              ].map((f) => (
+                <div key={f.key}>
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-400">
+                    {f.label}
+                  </label>
                   <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={settings.masterVolume}
-                    onChange={(e) => onUpdateSettings({ masterVolume: Number(e.target.value) })}
-                    className="mt-1.5 w-full accent-amber-400"
+                    type="text"
+                    value={ov[f.key as keyof typeof ov]}
+                    placeholder={f.placeholder}
+                    onChange={(e) =>
+                      onUpdateSettings({
+                        overlays: { ...ov, [f.key]: e.target.value },
+                      })
+                    }
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-white outline-none focus:border-amber-400"
                   />
                 </div>
-              </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Step 4 Below Count: Start & Create Video + Share Button */}
+        <section className="glass-panel rounded-3xl p-4 sm:p-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="font-display text-sm font-bold tracking-wider text-amber-300 uppercase">
+              3. Start &amp; Create Video
+            </h2>
+            {isLocked && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
+                <Lock className="h-3 w-3" />
+                Target: {resolvedAnswerLabel}
+              </span>
             )}
           </div>
-        </div>
+
+          <div className="flex flex-col gap-2.5 sm:flex-row">
+            <button
+              type="button"
+              disabled={isPlaying}
+              onClick={() => startRound(true)}
+              className="btn-gold flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-xs tracking-wider uppercase"
+            >
+              <Video className="h-4 w-4" />
+              {isRecording
+                ? 'Creating MP4 Video...'
+                : `Start & Create Video (${settings.videoDurationSec}s)`}
+            </button>
+            {!isPlaying ? (
+              <button
+                type="button"
+                onClick={() => startRound(false)}
+                className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-100 transition hover:border-amber-400/50 hover:text-amber-200"
+              >
+                <Play className="h-4 w-4 text-amber-300" />
+                Preview
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleTogglePause}
+                className="flex items-center justify-center gap-2 rounded-xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-xs font-bold text-amber-200"
+              >
+                {isPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                {isPaused ? 'Resume' : 'Pause'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleReset}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-300 transition hover:border-rose-400/50 hover:text-rose-200"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Restart
+            </button>
+          </div>
+
+          <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/75 px-3.5 py-2.5 text-xs">
+            <p className="font-medium text-slate-200">{recordingStatus}</p>
+            {recordError && <p className="mt-1 text-rose-400">{recordError}</p>}
+          </div>
+
+          {/* After Recording Completes -> Share Button + Preview + Export */}
+          {clipMatchesCurrent && latestClip && (
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => setShowShareModal(true)}
+                className="btn-gold flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs tracking-wider uppercase"
+              >
+                <Share2 className="h-4 w-4" />
+                Share to Instagram
+              </button>
+              <button
+                type="button"
+                onClick={onOpenPreview}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-3 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
+              >
+                <PlaySquare className="h-4 w-4" />
+                Video Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadRecordedClip(latestClip)}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3 py-3 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+              >
+                <Download className="h-4 w-4" />
+                Export .{latestClip.fileExtension.toUpperCase()}
+              </button>
+            </div>
+          )}
+        </section>
       </div>
+
+      {showShareModal && latestClip && (
+        <ShareInstagramModal
+          clip={latestClip}
+          settings={settings}
+          onUpdateSettings={onUpdateSettings}
+          onClose={() => setShowShareModal(false)}
+        />
+      )}
     </div>
   )
 }

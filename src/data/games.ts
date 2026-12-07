@@ -169,9 +169,12 @@ export const GAMES: GameDefinition[] = [
   },
 ]
 
+export const CUP_COUNT_OPTIONS = [3, 4, 6, 8, 10, 15, 20] as const
+
 export const DEFAULT_GAME_CONFIG: GameConfig = {
   revealAnswer: true,
   speedMultiplier: 1.0,
+  cupCount: 4,
   startingCup: 2,
   shuffleCount: 12,
   availableNumbers: Array.from({ length: 20 }, (_, i) => i + 1),
@@ -212,4 +215,9 @@ export const DEFAULT_SETTINGS: StudioSettings = {
     engagementText: 'COMMENT YOUR ANSWER!',
     endingText: 'HOW MANY DID YOU GET RIGHT?',
   },
+  instagramAccounts: [
+    { id: 'ig-1', handle: '@reels_page_1', displayName: 'Instagram Page 1' },
+    { id: 'ig-2', handle: '@reels_page_2', displayName: 'Instagram Page 2' },
+  ],
+  publishingWebhookUrl: '',
 }

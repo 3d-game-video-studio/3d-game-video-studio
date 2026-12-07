@@ -24,6 +24,10 @@ function loadSettings(): StudioSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      instagramAccounts:
+        parsed.instagramAccounts && parsed.instagramAccounts.length > 0
+          ? parsed.instagramAccounts
+          : DEFAULT_SETTINGS.instagramAccounts,
       overlays: {
         ...DEFAULT_SETTINGS.overlays,
         ...(parsed.overlays ?? {}),

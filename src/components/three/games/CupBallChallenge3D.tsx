@@ -9,11 +9,11 @@ export function CupBallChallenge3D({
   roundSeed,
   onCue,
 }: GameSceneProps) {
-  const startSlot = Math.max(0, Math.min(3, config.startingCup - 1))
+  const startSlot = Math.max(0, Math.min(config.cupCount - 1, config.startingCup - 1))
 
   return (
     <CupShuffleArena3D
-      cupCount={4}
+      cupCount={config.cupCount}
       startSlot={startSlot}
       shuffleCount={config.shuffleCount}
       complexity="pro"

@@ -149,7 +149,7 @@ export function GamePreviewCard3D({ game, onOpen }: GamePreviewCard3DProps) {
         }}
         className="btn-gold mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs tracking-wider uppercase"
       >
-        Open &amp; Create 9:16 Video
+        Start
       </button>
     </article>
   )

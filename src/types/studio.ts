@@ -48,14 +48,23 @@ export interface ResultOption {
   colorHex?: string
 }
 
+export type CupCountOption = 3 | 4 | 6 | 8 | 10 | 15 | 20
+
+export interface InstagramAccount {
+  id: string
+  handle: string
+  displayName: string
+}
+
 export interface GameConfig {
   // Common
   revealAnswer: boolean
   speedMultiplier: number // 0.6..2.0
-  // Game 1: Cup & Ball Challenge (4 cups)
-  startingCup: number // 1..4
+  // Game 1: Cup & Ball Challenge (3, 4, 6, 8, 10, 15, 20 cups)
+  cupCount: CupCountOption
+  startingCup: number // 1..cupCount
   shuffleCount: number // 6..24
-  // Game 2: Lucky Number Wheel (1..20)
+  // Game 2: Lucky Number Wheel (1-5, 1-10, 1-20)
   availableNumbers: number[]
   winningNumber: number
   // Game 3: Rolling Ball Race (4 or 6 balls)
@@ -70,10 +79,10 @@ export interface GameConfig {
   // Game 5: Color Selector (6..10 colors)
   selectorColors: string[]
   winningColor: string
-  // Game 6: Follow The Ball (3 or 4 transparent containers)
-  followContainerCount: 3 | 4
-  followStartPos: number // 1..4
-  followFinalPos: number // 1..4
+  // Game 6: Follow The Ball (3, 4, 6, 8, 10, 15, 20 translucent cups)
+  followContainerCount: CupCountOption
+  followStartPos: number // 1..followContainerCount
+  followFinalPos: number // 1..followContainerCount
   followComplexity: FollowComplexity
   followShuffleCount: number // 6..20
   // Game 7: Memory Challenge (6..12 objects)
@@ -101,6 +110,8 @@ export interface StudioSettings {
   videoDurationSec: number // 45-60 primary presets, 15-120 custom testing range
   fps: 30
   overlays: VideoTextOverlays
+  instagramAccounts: InstagramAccount[]
+  publishingWebhookUrl: string
 }
 
 export interface GameDefinition {

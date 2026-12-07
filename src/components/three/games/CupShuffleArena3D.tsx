@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import type { FollowComplexity, TimelinePhase } from '../../../types/studio'
+import type { CupCountOption, FollowComplexity, TimelinePhase } from '../../../types/studio'
 import {
   createCupNumberBadgeTexture,
   createFeltTableTexture,
@@ -12,7 +12,7 @@ import { easeInOutCubic, easeOutCubic } from '../../../utils/timeline'
 import { StudioLighting, type CameraTargetOverride } from '../StudioLighting'
 
 interface CupShuffleArena3DProps {
-  cupCount: 3 | 4
+  cupCount: CupCountOption
   startSlot: number
   desiredFinalSlot?: number
   shuffleCount: number
@@ -25,6 +25,25 @@ interface CupShuffleArena3DProps {
   isPlaying: boolean
   roundSeed: number
   onCue?: (cue: 'shuffle' | 'bounce' | 'rattle' | 'pop' | 'flip' | 'finish') => void
+}
+
+function getCupGridLayout(count: CupCountOption) {
+  switch (count) {
+    case 3:
+      return { cols: 3, rows: 1, spacingX: 1.48, spacingZ: 0, cupScale: 0.96, camY: 4.3, camZ: 6.6 }
+    case 4:
+      return { cols: 4, rows: 1, spacingX: 1.18, spacingZ: 0, cupScale: 0.88, camY: 4.4, camZ: 6.8 }
+    case 6:
+      return { cols: 3, rows: 2, spacingX: 1.24, spacingZ: 1.28, cupScale: 0.78, camY: 4.7, camZ: 6.9 }
+    case 8:
+      return { cols: 4, rows: 2, spacingX: 0.98, spacingZ: 1.26, cupScale: 0.68, camY: 4.9, camZ: 7.0 }
+    case 10:
+      return { cols: 5, rows: 2, spacingX: 0.82, spacingZ: 1.18, cupScale: 0.58, camY: 5.1, camZ: 7.1 }
+    case 15:
+      return { cols: 5, rows: 3, spacingX: 0.8, spacingZ: 1.04, cupScale: 0.54, camY: 5.4, camZ: 7.4 }
+    case 20:
+      return { cols: 5, rows: 4, spacingX: 0.76, spacingZ: 0.96, cupScale: 0.5, camY: 5.8, camZ: 7.6 }
+  }
 }
 
 export function CupShuffleArena3D({
@@ -60,7 +79,6 @@ export function CupShuffleArena3D({
     [cupCount],
   )
 
-  // Turned lathe profile for a realistic bell-shaped parlor cup / crystal bar tumbler
   const cupLatheGeom = useMemo(() => {
     const pts = [
       new THREE.Vector2(0.54, 0.0),
@@ -71,7 +89,7 @@ export function CupShuffleArena3D({
       new THREE.Vector2(0.35, 1.24),
       new THREE.Vector2(0.0, 1.25),
     ]
-    return new THREE.LatheGeometry(pts, 40)
+    return new THREE.LatheGeometry(pts, 36)
   }, [])
 
   useEffect(() => {
@@ -84,22 +102,35 @@ export function CupShuffleArena3D({
     }
   }, [feltTex, woodRailTex, cupWoodTex, cupLatheGeom, badgeTextures])
 
+  const layout = useMemo(() => getCupGridLayout(cupCount), [cupCount])
+
   const slots = useMemo<[number, number][]>(() => {
-    const spacing = cupCount === 3 ? 1.54 : 1.24
-    const half = (cupCount - 1) / 2
-    return Array.from({ length: cupCount }, (_, i) => [(i - half) * spacing, 0])
-  }, [cupCount])
+    const { cols, rows, spacingX, spacingZ } = layout
+    return Array.from({ length: cupCount }, (_, i) => {
+      const r = Math.floor(i / cols)
+      const c = i % cols
+      const x = (c - (cols - 1) / 2) * spacingX
+      const z = (r - (rows - 1) / 2) * spacingZ
+      return [x, z]
+    })
+  }, [cupCount, layout])
+
+  const safeStart = Math.max(0, Math.min(cupCount - 1, startSlot))
+  const safeFinal =
+    desiredFinalSlot !== undefined
+      ? Math.max(0, Math.min(cupCount - 1, desiredFinalSlot))
+      : undefined
 
   const plan = useMemo(
     () =>
       buildSwapPlan(
         cupCount,
         shuffleCount,
-        startSlot,
+        safeStart,
         roundSeed + (translucent ? 101 : 19),
-        desiredFinalSlot,
+        safeFinal,
       ),
-    [cupCount, shuffleCount, startSlot, roundSeed, translucent, desiredFinalSlot],
+    [cupCount, shuffleCount, safeStart, roundSeed, translucent, safeFinal],
   )
 
   useFrame(() => {
@@ -110,16 +141,13 @@ export function CupShuffleArena3D({
     const cupTiltZ = new Array(cupCount).fill(0)
     const cupAtSlot = Array.from({ length: cupCount }, (_, i) => i)
 
-    // Natural human-like hand lift & slight backward wrist tilt before shuffle
     if (progress < 0.14) {
       revealCueRef.current = false
       lastSwapRef.current = -1
       const u = progress / 0.14
       const liftRatio =
-        u < 0.45
-          ? easeOutCubic(u / 0.45)
-          : 1 - easeInOutCubic((u - 0.45) / 0.55)
-      cupY[plan.ballId] = liftRatio * 0.92
+        u < 0.45 ? easeOutCubic(u / 0.45) : 1 - easeInOutCubic((u - 0.45) / 0.55)
+      cupY[plan.ballId] = liftRatio * 0.95 * layout.cupScale
       cupTiltX[plan.ballId] = -liftRatio * 0.36
     }
 
@@ -165,8 +193,8 @@ export function CupShuffleArena3D({
         const nx = -dz / dist
         const nz = dx / dist
         const arcAmp =
-          Math.min(1.65, Math.max(0.85, dist * 0.56)) *
-          (complexity === 'extreme' ? 1.2 : 1) *
+          Math.min(1.45, Math.max(0.6, dist * 0.5)) *
+          (complexity === 'extreme' ? 1.15 : 1) *
           active.arcSign
         const arcOffset = Math.sin(frac * Math.PI) * arcAmp
 
@@ -175,13 +203,12 @@ export function CupShuffleArena3D({
         cupX[cupB] = THREE.MathUtils.lerp(xB, xA, frac) - nx * arcOffset
         cupZ[cupB] = THREE.MathUtils.lerp(zB, zA, frac) - nz * arcOffset
 
-        // Subtle momentum lean while sliding on felt
         const lean = Math.sin(frac * Math.PI) * 0.06 * Math.sign(xB - xA || 1)
         cupTiltZ[cupA] = -lean
         cupTiltZ[cupB] = lean
 
-        camFocusX = ((cupX[cupA] + cupX[cupB]) / 2) * 0.28
-        camFocusZ = ((cupZ[cupA] + cupZ[cupB]) / 2) * 0.18
+        camFocusX = ((cupX[cupA] + cupX[cupB]) / 2) * 0.22
+        camFocusZ = ((cupZ[cupA] + cupZ[cupB]) / 2) * 0.16
       }
     } else if (progress >= shuffleEnd) {
       for (const { slotA, slotB } of plan.swaps) {
@@ -199,9 +226,9 @@ export function CupShuffleArena3D({
           onCue?.('pop')
         }
         const revealLift = easeOutCubic(Math.min(1, (progress - 0.86) / 0.06))
-        cupY[plan.ballId] = revealLift * 1.15
+        cupY[plan.ballId] = revealLift * 1.15 * layout.cupScale
         cupTiltX[plan.ballId] = -revealLift * 0.42
-        camFocusX = cupX[plan.ballId] * 0.36
+        camFocusX = cupX[plan.ballId] * 0.28
       }
     }
 
@@ -213,6 +240,7 @@ export function CupShuffleArena3D({
       if (grp) {
         grp.position.set(cupX[cid], cupY[cid], cupZ[cid])
         grp.rotation.set(cupTiltX[cid], 0, cupTiltZ[cid])
+        grp.scale.setScalar(layout.cupScale)
       }
       const badge = badgeRefs.current[cid]
       if (badge) {
@@ -222,25 +250,29 @@ export function CupShuffleArena3D({
     }
 
     if (ballRef.current) {
-      ballRef.current.position.set(cupX[plan.ballId], 0.23, cupZ[plan.ballId])
+      ballRef.current.position.set(cupX[plan.ballId], 0.22 * layout.cupScale, cupZ[plan.ballId])
+      ballRef.current.scale.setScalar(layout.cupScale)
       const isInitialInspect = progress < 0.14
       const isFinalReveal = revealAnswer && progress >= 0.86
       ballRef.current.visible = translucent || isInitialInspect || isFinalReveal
     }
 
     cameraOverrideRef.current = {
-      pos: [camFocusX, progress >= 0.86 && revealAnswer ? 3.8 : 4.4, 6.8],
-      lookAt: [camFocusX, 0.4, camFocusZ],
+      pos: [camFocusX, progress >= 0.86 && revealAnswer ? layout.camY * 0.86 : layout.camY, layout.camZ],
+      lookAt: [camFocusX, 0.35, camFocusZ],
     }
   })
+
+  const boardW = Math.max(4.6, (layout.cols - 1) * layout.spacingX + 1.8)
+  const boardD = Math.max(3.2, (layout.rows - 1) * layout.spacingZ + 1.8)
 
   return (
     <>
       <StudioLighting
         phase={phase}
         progress={progress}
-        baseCameraPos={[0, 4.4, 6.8]}
-        lookAtPos={[0, 0.4, 0]}
+        baseCameraPos={[0, layout.camY, layout.camZ]}
+        lookAtPos={[0, 0.35, 0]}
         cameraOverrideRef={cameraOverrideRef}
         tableY={-0.18}
       />
@@ -248,18 +280,18 @@ export function CupShuffleArena3D({
       {/* Woven Baize Playing Mat + Carved Mahogany Border on Walnut Desk */}
       <group position={[0, -0.14, 0]}>
         <mesh position={[0, 0.01, 0]} receiveShadow>
-          <boxGeometry args={[7.4, 0.06, 4.2]} />
+          <boxGeometry args={[boardW, 0.06, boardD]} />
           <meshStandardMaterial map={feltTex} metalness={0.04} roughness={0.92} />
         </mesh>
         <mesh position={[0, -0.02, 0]} castShadow receiveShadow>
-          <boxGeometry args={[7.75, 0.08, 4.55]} />
+          <boxGeometry args={[boardW + 0.36, 0.08, boardD + 0.36]} />
           <meshStandardMaterial map={woodRailTex} metalness={0.14} roughness={0.36} />
         </mesh>
       </group>
 
       {/* Weighted Parlor Ball */}
-      <mesh ref={ballRef} position={[slots[startSlot][0], 0.23, 0]} castShadow>
-        <sphereGeometry args={[0.23, 32, 32]} />
+      <mesh ref={ballRef} position={[slots[safeStart][0], 0.22 * layout.cupScale, slots[safeStart][1]]} castShadow>
+        <sphereGeometry args={[0.23, 28, 28]} />
         <meshStandardMaterial
           color="#fbbf24"
           metalness={0.22}
@@ -300,9 +332,8 @@ export function CupShuffleArena3D({
             )}
           </mesh>
 
-          {/* Heavy Brass Base Lip */}
           <mesh position={[0, 0.035, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <torusGeometry args={[0.54, 0.032, 16, 40]} />
+            <torusGeometry args={[0.54, 0.032, 14, 36]} />
             <meshStandardMaterial
               color={translucent ? '#cbd5e1' : '#d4af37'}
               metalness={0.94}
@@ -310,9 +341,8 @@ export function CupShuffleArena3D({
             />
           </mesh>
 
-          {/* Mid-Body Decorative Brass Collar Ring */}
           <mesh position={[0, 0.65, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.455, 0.018, 12, 36]} />
+            <torusGeometry args={[0.455, 0.018, 12, 32]} />
             <meshStandardMaterial
               color={translucent ? '#94a3b8' : '#f5d77a'}
               metalness={0.95}
@@ -320,9 +350,8 @@ export function CupShuffleArena3D({
             />
           </mesh>
 
-          {/* Top Knurled Handle Finial */}
           <mesh position={[0, 1.32, 0]} castShadow>
-            <sphereGeometry args={[0.1, 20, 20]} />
+            <sphereGeometry args={[0.1, 18, 18]} />
             <meshStandardMaterial
               color={translucent ? '#e2e8f0' : '#d4af37'}
               metalness={0.94}
@@ -330,15 +359,14 @@ export function CupShuffleArena3D({
             />
           </mesh>
 
-          {/* Post-Shuffle Position Number Medallion */}
           <mesh
             ref={(el) => {
               badgeRefs.current[idx] = el
             }}
-            position={[0, 1.88, 0]}
+            position={[0, 1.9, 0]}
             visible={false}
           >
-            <planeGeometry args={[0.68, 0.68]} />
+            <planeGeometry args={[0.74, 0.74]} />
             <meshBasicMaterial map={badgeTextures[idx]} transparent />
           </mesh>
         </group>

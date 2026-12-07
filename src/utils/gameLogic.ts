@@ -170,11 +170,12 @@ export function resolveGameOutcome(
 ): { answerLabel: string; questionLabel: string } {
   switch (gameId) {
     case 'cup-ball-challenge': {
-      const start = Math.max(0, Math.min(3, config.startingCup - 1))
-      const plan = buildSwapPlan(4, config.shuffleCount, start, roundSeed + 19)
+      const count = config.cupCount
+      const start = Math.max(0, Math.min(count - 1, config.startingCup - 1))
+      const plan = buildSwapPlan(count, config.shuffleCount, start, roundSeed + 19)
       return {
         answerLabel: `CUP #${plan.finalBallSlot + 1}`,
-        questionLabel: 'WHICH CUP HOLDS THE BALL?',
+        questionLabel: `WHICH CUP HOLDS THE BALL? (1–${count})`,
       }
     }
     case 'lucky-number-wheel':
