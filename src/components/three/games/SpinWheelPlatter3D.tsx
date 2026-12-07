@@ -80,8 +80,8 @@ export function SpinWheelPlatter3D({
 
     if ((phase === 'reveal' || phase === 'ending') && revealAnswer) {
       cameraOverrideRef.current = {
-        pos: [0, 2.25, 4.75],
-        lookAt: [0, 1.55, 0],
+        pos: [0, 1.85, 5.45],
+        lookAt: [0, 1.05, 0],
       }
     } else {
       cameraOverrideRef.current = { pos: [0, 1.35, 6.4], lookAt: [0, 1.15, 0] }

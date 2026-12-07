@@ -5,7 +5,7 @@ import {
   DIFFICULTY_META,
   SPEED_PRESET_MAP,
 } from '../data/games'
-import type { CupCountOption, GameConfig, GameId, ResultMode, SpeedPreset } from '../types/studio'
+import type { CupCountOption, GameConfig, GameId, SpeedPreset } from '../types/studio'
 import { getActiveOptionsForGame } from '../utils/gameLogic'
 
 interface GameAdminControlsProps {
@@ -34,86 +34,61 @@ export function GameAdminControls({
 
   return (
     <div className="space-y-4">
-      {/* Central Result Control Mode: Manual | Random | Custom Pool */}
+      {/* Central Result Control Mode: Custom Pool */}
       <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-3.5">
-        <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-800 uppercase">
-          <Shuffle className="h-3.5 w-3.5 text-violet-600" />
-          Result Control Mode (Locked Before Start)
-        </p>
-        <div className="grid grid-cols-3 gap-2">
-          {(
-            [
-              { id: 'manual', label: 'Manual Pick' },
-              { id: 'random', label: 'Random Mode' },
-              { id: 'custom-pool', label: 'Custom Pool' },
-            ] as Array<{ id: ResultMode; label: string }>
-          ).map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              disabled={isLocked}
-              onClick={() => onUpdateConfig({ resultMode: m.id })}
-              className={`rounded-xl border py-2 text-xs font-extrabold transition ${
-                config.resultMode === m.id
-                  ? 'border-violet-600 bg-violet-600 text-white shadow-xs'
-                  : 'border-violet-200 bg-white text-slate-700 hover:bg-violet-50'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-800 uppercase">
+            <Shuffle className="h-3.5 w-3.5 text-violet-600" />
+            Custom Pool (Locked Before Start)
+          </p>
+          <span className="rounded-lg bg-violet-600 px-2.5 py-1 text-[10px] font-extrabold text-white uppercase">
+            Custom Pool
+          </span>
         </div>
 
-        {config.resultMode === 'custom-pool' && (
-          <div className="mt-3">
-            <p className="mb-1.5 text-[10px] font-semibold text-slate-600">
-              Select Allowed Pool Subset (system randomly picks one at Start):
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {activePoolOptions.map((opt) => {
-                const inPool = config.customPool.includes(opt)
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() =>
-                      onUpdateConfig({
-                        customPool: toggleItemInList(config.customPool, opt, 0, activePoolOptions.length),
-                      })
-                    }
-                    className={`rounded-lg border px-2 py-1 text-[11px] font-bold ${
-                      inPool
-                        ? 'border-violet-600 bg-violet-600 text-white'
-                        : 'border-violet-200 bg-white text-slate-700'
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        )}
+        <p className="mb-1.5 text-[10px] font-semibold text-slate-600">
+          Pick 1 exact result or multiple allowed options (leave empty to allow all):
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {activePoolOptions.map((opt) => {
+            const inPool = config.customPool.includes(opt)
+            return (
+              <button
+                key={opt}
+                type="button"
+                disabled={isLocked}
+                onClick={() =>
+                  onUpdateConfig({
+                    resultMode: 'custom-pool',
+                    customPool: toggleItemInList(config.customPool, opt, 0, activePoolOptions.length),
+                  })
+                }
+                className={`rounded-lg border px-2 py-1 text-[11px] font-bold ${
+                  inPool
+                    ? 'border-violet-600 bg-violet-600 text-white'
+                    : 'border-violet-200 bg-white text-slate-700'
+                }`}
+              >
+                {opt}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
-      {/* Camera View Switcher across both games */}
+      {/* Camera View: Cinematic Follow */}
       <div>
         <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
           <Camera className="h-3.5 w-3.5 text-violet-600" />
           Camera Angle Control
         </p>
-        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+        <div className="inline-flex">
           {CAMERA_MODE_OPTIONS.map((cam) => (
             <button
               key={cam.id}
               type="button"
               onClick={() => onUpdateConfig({ cameraMode: cam.id })}
-              className={`rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
-                config.cameraMode === cam.id
-                  ? 'border-violet-600 bg-violet-600 text-white'
-                  : 'border-violet-200 bg-white text-slate-700 hover:bg-violet-50'
-              }`}
+              className="rounded-xl border border-violet-600 bg-violet-600 px-4 py-1.5 text-[11px] font-bold text-white"
             >
               {cam.label}
             </button>
@@ -152,30 +127,28 @@ export function GameAdminControls({
             </div>
           </div>
 
-          {config.resultMode === 'manual' && (
-            <div>
-              <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                Starting Cup Position (Before Shuffle)
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {Array.from({ length: config.cupCount }, (_, i) => i + 1).map((cup) => (
-                  <button
-                    key={cup}
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() => onUpdateConfig({ startingCup: cup })}
-                    className={`min-w-[44px] rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
-                      config.startingCup === cup
-                        ? 'border-violet-600 bg-violet-100 text-violet-800'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300'
-                    }`}
-                  >
-                    #{cup}
-                  </button>
-                ))}
-              </div>
+          <div>
+            <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              Starting Cup Position (Before Shuffle)
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {Array.from({ length: config.cupCount }, (_, i) => i + 1).map((cup) => (
+                <button
+                  key={cup}
+                  type="button"
+                  disabled={isLocked}
+                  onClick={() => onUpdateConfig({ startingCup: cup })}
+                  className={`min-w-[44px] rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                    config.startingCup === cup
+                      ? 'border-violet-600 bg-violet-100 text-violet-800'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-violet-300'
+                  }`}
+                >
+                  #{cup}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
@@ -295,31 +268,6 @@ export function GameAdminControls({
               })}
             </div>
           </div>
-
-          {config.resultMode === 'manual' && (
-            <div>
-              <label className="mb-1.5 block text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                Set Winning Number Before Start
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {config.availableNumbers.map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() => onUpdateConfig({ winningNumber: n })}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
-                      config.winningNumber === n
-                        ? 'border-violet-600 bg-violet-600 text-white'
-                        : 'border-slate-200 bg-white text-slate-700'
-                    }`}
-                  >
-                    #{n}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
 

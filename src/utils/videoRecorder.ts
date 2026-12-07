@@ -445,66 +445,54 @@ export class StudioVideoRecorder {
       const secLeft = Math.max(1, Math.ceil(remRatio * Math.max(3, Math.round(tSpan * state.totalDurationSec))))
       const prompt = (ov.questionText.trim() || state.questionLabel).toUpperCase()
       drawCenteredBanner(ctx, W / 2, 325 * s, W - 120 * s, 130 * s, s, prompt, `TIME TO GUESS: ${secLeft}S`)
-    } else if (state.phase === 'reveal') {
-      if (state.config.revealAnswer) {
-        ctx.save()
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)'
-        ctx.shadowBlur = 30 * s
-        ctx.fillStyle = '#fde68a'
-        ctx.font = `800 ${36 * s}px "Plus Jakarta Sans", sans-serif`
-        ctx.fillText(ov.answerPrefixText.trim() || 'FINAL RESULT', W / 2, centerY - 90 * s)
-
-        ctx.fillStyle = '#ffffff'
-        ctx.font = `900 ${90 * s}px "Cinzel", serif`
-        ctx.fillText(state.resultLabel.toUpperCase(), W / 2, centerY + 18 * s, W - 120 * s)
-        ctx.restore()
-      } else {
-        const prompt = (ov.questionText.trim() || state.questionLabel).toUpperCase()
-        drawCenteredBanner(ctx, W / 2, 325 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
-      }
-    } else if (state.phase === 'ending' && state.config.revealAnswer) {
-      ctx.save()
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
-      ctx.shadowBlur = 24 * s
-      ctx.fillStyle = '#fde68a'
-      ctx.font = `800 ${30 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText('VERIFIED RESULT', W / 2, 305 * s)
-      ctx.fillStyle = '#ffffff'
-      ctx.font = `900 ${66 * s}px "Cinzel", serif`
-      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, 380 * s, W - 120 * s)
-      ctx.restore()
+    } else if (state.phase === 'reveal' && !state.config.revealAnswer) {
+      const prompt = (ov.questionText.trim() || state.questionLabel).toUpperCase()
+      drawCenteredBanner(ctx, W / 2, 325 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
     }
 
     const capX = 64 * s
-    const capY = 1520 * s
+    const capY = 1495 * s
     const capW = W - 128 * s
-    const capH = 245 * s
+    const capH = 270 * s
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.62)'
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'
     roundRectFill(ctx, capX, capY, capW, capH, 30 * s)
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)'
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)'
     ctx.lineWidth = 3 * s
     roundRectStroke(ctx, capX, capY, capW, capH, 30 * s)
 
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
-    const bottomTop =
-      state.phase === 'ending'
-        ? ov.endingText.trim() || ov.engagementText
-        : ov.questionText.trim() || state.questionLabel
+    if ((state.phase === 'reveal' || state.phase === 'ending') && state.config.revealAnswer) {
+      ctx.fillStyle = '#fde68a'
+      ctx.font = `800 ${26 * s}px "Plus Jakarta Sans", sans-serif`
+      const prefix =
+        ov.answerPrefixText.trim() || (state.phase === 'ending' ? 'VERIFIED RESULT' : 'FINAL RESULT')
+      ctx.fillText(prefix.toUpperCase(), W / 2, capY + 54 * s, capW - 80 * s)
 
-    ctx.fillStyle = '#fde68a'
-    ctx.font = `800 ${32 * s}px "Plus Jakarta Sans", sans-serif`
-    drawWrappedText(ctx, bottomTop.toUpperCase(), W / 2, capY + 80 * s, capW - 80 * s, 42 * s, 2)
+      ctx.fillStyle = '#ffffff'
+      ctx.font = `900 ${54 * s}px "Cinzel", serif`
+      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, capY + 132 * s, capW - 70 * s)
 
-    ctx.fillStyle = '#e2e8f0'
-    ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
-    ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 185 * s, capW - 80 * s)
+      ctx.fillStyle = '#fde68a'
+      ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
+      const subText = state.phase === 'ending' ? ov.endingText : ov.engagementText
+      ctx.fillText(subText.toUpperCase(), W / 2, capY + 216 * s, capW - 80 * s)
+    } else {
+      const bottomTop =
+        state.phase === 'ending'
+          ? ov.endingText.trim() || ov.engagementText
+          : ov.questionText.trim() || state.questionLabel
+
+      ctx.fillStyle = '#fde68a'
+      ctx.font = `800 ${32 * s}px "Plus Jakarta Sans", sans-serif`
+      drawWrappedText(ctx, bottomTop.toUpperCase(), W / 2, capY + 86 * s, capW - 80 * s, 42 * s, 2)
+
+      ctx.fillStyle = '#e2e8f0'
+      ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 205 * s, capW - 80 * s)
+    }
   }
 }
 

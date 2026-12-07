@@ -11,10 +11,6 @@ export const CUP_COUNT_OPTIONS = [3, 4, 6, 8, 10, 15, 20] as const
 
 export const CAMERA_MODE_OPTIONS: Array<{ id: CameraMode; label: string }> = [
   { id: 'cinematic', label: 'Cinematic Follow' },
-  { id: 'top', label: 'Top View' },
-  { id: 'front', label: 'Front View' },
-  { id: 'side', label: 'Side View' },
-  { id: 'closeup', label: 'Close-up' },
 ]
 
 export const SPEED_PRESET_MAP: Record<SpeedPreset, number> = {
@@ -67,7 +63,7 @@ export const GAMES: GameDefinition[] = [
 ]
 
 export const DEFAULT_GAME_CONFIG: GameConfig = {
-  resultMode: 'manual',
+  resultMode: 'custom-pool',
   customPool: [],
   cameraMode: 'cinematic',
   revealAnswer: true,

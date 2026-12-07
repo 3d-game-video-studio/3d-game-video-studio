@@ -5,7 +5,6 @@ import {
   Clock,
   Download,
   Lock,
-  Music,
   Pause,
   Play,
   PlaySquare,
@@ -16,12 +15,10 @@ import {
   Type,
   Video,
   Volume2,
-  VolumeX,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { GAMES } from '../data/games'
 import type {
-  AudioMode,
   GameConfig,
   GameDefinition,
   GameId,
@@ -118,6 +115,7 @@ export function GameWorkspace({
   const lastFrameNowRef = useRef<number>(0)
   const isPausedRef = useRef<boolean>(false)
   const revealPlayedRef = useRef<boolean>(false)
+  const countdownStepRef = useRef<number>(-1)
 
   const bounds = useMemo(
     () => computePhaseBounds(settings.sectionDurations),
@@ -168,7 +166,6 @@ export function GameWorkspace({
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
       studioVideoRecorder.abort()
       audioEngine.stopSpinSound()
-      audioEngine.stopMusic()
     }
   }, [])
 
@@ -202,8 +199,8 @@ export function GameWorkspace({
     }
     studioVideoRecorder.abort()
     audioEngine.stopSpinSound()
-    audioEngine.stopMusic()
     isPausedRef.current = false
+    countdownStepRef.current = -1
     setIsPlaying(false)
     setIsPaused(false)
     setIsRecording(false)
@@ -222,12 +219,11 @@ export function GameWorkspace({
     setIsPaused(nextPaused)
     if (nextPaused) {
       audioEngine.stopSpinSound()
-      audioEngine.stopMusic()
       if (isRecording) studioVideoRecorder.pause()
       setRecordingStatus('Paused — Press Resume to continue')
     } else {
       lastFrameNowRef.current = performance.now()
-      if (settings.audioMode === 'music-and-sfx') audioEngine.startMusic(settings)
+      audioEngine.syncSettings(settings)
       if (phase === 'action' && game.sfxProfile === 'wheel') audioEngine.startSpinSound()
       if (isRecording) studioVideoRecorder.resume()
       setRecordingStatus(isRecording ? `Recording ${settings.videoQuality} Reel...` : 'Playing Preview...')
@@ -238,6 +234,7 @@ export function GameWorkspace({
     if (isPlaying) return
     setRecordError('')
     revealPlayedRef.current = false
+    countdownStepRef.current = -1
     isPausedRef.current = false
     setIsPaused(false)
     const nextSeed = (Date.now() % 100000) + Math.floor(Math.random() * 500)
@@ -250,11 +247,12 @@ export function GameWorkspace({
     setElapsedSec(0)
     setPhase('intro')
 
-    if (settings.audioMode === 'music-and-sfx') {
-      audioEngine.startMusic(settings)
-    } else {
-      audioEngine.stopMusic()
-    }
+    audioEngine.syncSettings({
+      ...settings,
+      audioMode: 'sfx-only',
+      sfxEnabled: true,
+      musicEnabled: false,
+    })
 
     if (recordVideo) {
       const started = studioVideoRecorder.start(
@@ -312,6 +310,16 @@ export function GameWorkspace({
         totalDurationSec: durationSec,
       }
 
+      if (nextPhase === 'setup') {
+        const span = Math.max(0.01, bounds.setupEnd - bounds.introEnd)
+        const rawCd = ((p - bounds.introEnd) / span) * 4
+        const cdIdx = Math.min(3, Math.max(0, Math.floor(rawCd)))
+        if (cdIdx !== countdownStepRef.current) {
+          countdownStepRef.current = cdIdx
+          audioEngine.playCountdownBeep(cdIdx === 3)
+        }
+      }
+
       if (nextPhase === 'action' && game.sfxProfile === 'wheel') {
         audioEngine.updateSpinSound(getSpinMotionSpeed(getActionProgress(p, bounds), 0, 1))
       }
@@ -326,7 +334,6 @@ export function GameWorkspace({
       } else {
         rafRef.current = null
         audioEngine.stopSpinSound()
-        audioEngine.stopMusic()
         setIsPlaying(false)
         setIsPaused(false)
         setIsLocked(false)
@@ -505,40 +512,33 @@ export function GameWorkspace({
               )
             })()}
 
-            {phase === 'reveal' && config.revealAnswer && (
-              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4 text-center">
-                <div className="rounded-3xl bg-black/45 px-5 py-3 backdrop-blur-xs">
-                  <p className="text-[10px] font-bold tracking-[0.28em] text-amber-300 uppercase">
-                    {ov.answerPrefixText.trim() || 'FINAL RESULT'}
-                  </p>
-                  <p className="font-display mt-1 text-3xl font-black text-white uppercase drop-shadow-[0_6px_26px_rgba(0,0,0,0.95)] sm:text-4xl">
-                    {resolvedAnswerLabel}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {phase === 'ending' && config.revealAnswer && (
-              <div className="pointer-events-none absolute inset-x-4 top-14 z-20 text-center">
-                <p className="text-[10px] font-bold tracking-[0.24em] text-amber-300 uppercase">
-                  Verified Result
-                </p>
-                <p className="font-display text-xl font-black text-white uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
-                  {resolvedAnswerLabel}
-                </p>
-              </div>
-            )}
-
             <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 text-center">
-              <div className="rounded-2xl border border-amber-400/45 bg-slate-950/65 px-3 py-2.5 backdrop-blur-sm">
-                <p className="text-[11px] font-bold text-amber-200 uppercase">
-                  {phase === 'ending'
-                    ? ov.endingText
-                    : ov.questionText.trim() || resolvedQuestionLabel}
-                </p>
-                <p className="mt-0.5 text-[10px] font-semibold text-slate-200 uppercase">
-                  {ov.engagementText}
-                </p>
+              <div className="rounded-2xl border border-amber-400/55 bg-slate-950/75 px-3 py-2.5 backdrop-blur-sm">
+                {(phase === 'reveal' || phase === 'ending') && config.revealAnswer ? (
+                  <>
+                    <p className="text-[10px] font-bold tracking-[0.22em] text-amber-300 uppercase">
+                      {ov.answerPrefixText.trim() ||
+                        (phase === 'ending' ? 'VERIFIED RESULT' : 'FINAL RESULT')}
+                    </p>
+                    <p className="font-display mt-0.5 text-lg font-black text-white uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xl">
+                      {resolvedAnswerLabel}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-semibold text-amber-200 uppercase">
+                      {phase === 'ending' ? ov.endingText : ov.engagementText}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-[11px] font-bold text-amber-200 uppercase">
+                      {phase === 'ending'
+                        ? ov.endingText
+                        : ov.questionText.trim() || resolvedQuestionLabel}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-semibold text-slate-200 uppercase">
+                      {ov.engagementText}
+                    </p>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -606,34 +606,11 @@ export function GameWorkspace({
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-violet-100 pt-3">
-            {(
-              [
-                { id: 'sfx-only', label: 'Realistic SFX', icon: <Volume2 className="h-3.5 w-3.5" /> },
-                { id: 'music-and-sfx', label: 'Music + SFX', icon: <Music className="h-3.5 w-3.5" /> },
-                { id: 'muted', label: 'Muted', icon: <VolumeX className="h-3.5 w-3.5" /> },
-              ] as Array<{ id: AudioMode; label: string; icon: React.ReactNode }>
-            ).map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() =>
-                  onUpdateSettings({
-                    audioMode: m.id,
-                    sfxEnabled: m.id !== 'muted',
-                    musicEnabled: m.id === 'music-and-sfx',
-                  })
-                }
-                className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold ${
-                  settings.audioMode === m.id
-                    ? 'border-violet-600 bg-violet-600 text-white'
-                    : 'border-violet-200 bg-white text-slate-700'
-                }`}
-              >
-                {m.icon}
-                {m.label}
-              </button>
-            ))}
+          <div className="mt-4 border-t border-violet-100 pt-3">
+            <div className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-600 bg-violet-600 py-2 text-xs font-bold text-white">
+              <Volume2 className="h-4 w-4" />
+              Realistic SFX (3-2-1-GO!, Cups &amp; Wheel Spin)
+            </div>
           </div>
         </section>
 

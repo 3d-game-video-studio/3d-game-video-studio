@@ -75,22 +75,15 @@ export function getActiveOptionsForGame(gameId: GameId, config: GameConfig): str
 
 function pickFromCentralControl(
   allOptions: string[],
-  manualValue: string,
   config: GameConfig,
   seed: number,
 ): string {
   const safeAll = allOptions.length > 0 ? allOptions : ['1']
-  if (config.resultMode === 'manual') {
-    return safeAll.includes(manualValue) ? manualValue : safeAll[0]
-  }
+  const validPool = config.customPool.filter((v) => safeAll.includes(v))
+  const pool = validPool.length > 0 ? validPool : safeAll
+  if (pool.length === 1) return pool[0]
   const rng = seededRandom(seed + 503)
-  if (config.resultMode === 'custom-pool') {
-    const validPool = config.customPool.filter((v) => safeAll.includes(v))
-    const pool = validPool.length > 0 ? validPool : safeAll
-    return pool[Math.floor(rng() * pool.length)]
-  }
-  // random
-  return safeAll[Math.floor(rng() * safeAll.length)]
+  return pool[Math.floor(rng() * pool.length)]
 }
 
 export function resolveGameOutcome(
@@ -108,16 +101,17 @@ export function resolveGameOutcome(
     case 'cup-ball-challenge': {
       const count = config.cupCount
       const startSlot = Math.max(0, Math.min(count - 1, config.startingCup - 1))
+      const validPool = config.customPool.filter((v) => options.includes(v))
       const desiredFinal =
-        config.resultMode === 'manual'
-          ? undefined
-          : Math.max(
+        validPool.length > 0
+          ? Math.max(
               0,
               Math.min(
                 count - 1,
-                Number(pickFromCentralControl(options, String(config.startingCup), config, roundSeed)) - 1,
+                Number(pickFromCentralControl(options, config, roundSeed)) - 1,
               ),
             )
+          : undefined
       const plan = buildSwapPlan(
         count,
         config.shuffleCount,
@@ -134,7 +128,7 @@ export function resolveGameOutcome(
       }
     }
     case 'lucky-number-wheel': {
-      const chosen = pickFromCentralControl(options, String(config.winningNumber), config, roundSeed)
+      const chosen = pickFromCentralControl(options, config, roundSeed)
       return {
         resolvedResultValue: chosen,
         answerLabel: `WINNING NUMBER: ${chosen}`,

@@ -24,7 +24,7 @@ interface StudioLightingProps {
 export function StudioLighting({
   phase,
   progress: _progress,
-  cameraMode = 'cinematic',
+  cameraMode: _cameraMode = 'cinematic',
   baseCameraPos = [0, 4.2, 6.4],
   lookAtPos = [0, 0.35, 0],
   cameraOverrideRef,
@@ -44,35 +44,18 @@ export function StudioLighting({
 
   useFrame((_, delta) => {
     const ov = cameraOverrideRef?.current
-    let [bx, by, bz] = ov ? ov.pos : baseCameraPos
-    let [lx, ly, lz] = ov ? ov.lookAt : lookAtPos
-
-    if (cameraMode === 'top') {
-      bx = lx
-      by = Math.max(7.6, by * 1.5)
-      bz = lz + 1.15
-    } else if (cameraMode === 'front') {
-      by = Math.max(1.8, by * 0.58)
-      bz = Math.max(5.8, bz * 1.05)
-    } else if (cameraMode === 'side') {
-      bx = Math.max(5.2, Math.abs(bz) * 0.72)
-      by = Math.max(2.9, by * 0.78)
-      bz = Math.max(3.6, bz * 0.65)
-    } else if (cameraMode === 'closeup') {
-      bx *= 0.72
-      by *= 0.76
-      bz *= 0.72
-    }
+    const [bx, by, bz] = ov ? ov.pos : baseCameraPos
+    const [lx, ly, lz] = ov ? ov.lookAt : lookAtPos
 
     const aspect = size.width / Math.max(1, size.height)
     const portraitScale =
       aspect >= 1 ? 1 : Math.min(1.82, 1.06 / Math.max(0.54, aspect))
-    const fullViewScale = ov && cameraMode === 'cinematic' ? portraitScale * 1.08 : 1.12 * portraitScale
+    const fullViewScale = ov ? portraitScale * 1.08 : 1.12 * portraitScale
 
     const now = performance.now() * 0.001
     const breathX =
       Math.sin(now * 0.85) * 0.032 +
-      (phase === 'idle' && !ov && cameraMode === 'cinematic' ? Math.sin(now * 0.35) * 0.14 : 0)
+      (phase === 'idle' && !ov ? Math.sin(now * 0.35) * 0.14 : 0)
     const breathY = Math.cos(now * 0.65) * 0.02
 
     const tx = bx * fullViewScale + breathX

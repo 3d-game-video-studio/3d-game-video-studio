@@ -33,6 +33,9 @@ function loadSettings(): StudioSettings {
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      audioMode: 'sfx-only',
+      sfxEnabled: true,
+      musicEnabled: false,
       sectionDurations: {
         ...DEFAULT_SETTINGS.sectionDurations,
         ...(parsed.sectionDurations ?? {}),
@@ -56,7 +59,12 @@ function loadConfig(): GameConfig {
     const raw = localStorage.getItem(CONFIG_KEY)
     if (!raw) return DEFAULT_GAME_CONFIG
     const parsed = JSON.parse(raw) as Partial<GameConfig>
-    return { ...DEFAULT_GAME_CONFIG, ...parsed }
+    return {
+      ...DEFAULT_GAME_CONFIG,
+      ...parsed,
+      resultMode: 'custom-pool',
+      cameraMode: 'cinematic',
+    }
   } catch {
     return DEFAULT_GAME_CONFIG
   }
@@ -149,7 +157,12 @@ export function App() {
     const safeGameId = GAMES.some((g) => g.id === clip.gameId) ? clip.gameId : GAMES[0].id
     setActiveGameId(safeGameId)
     if (clip.configSnapshot) {
-      setConfig({ ...DEFAULT_GAME_CONFIG, ...clip.configSnapshot })
+      setConfig({
+        ...DEFAULT_GAME_CONFIG,
+        ...clip.configSnapshot,
+        resultMode: 'custom-pool',
+        cameraMode: 'cinematic',
+      })
     }
     if (clip.overlaysSnapshot) {
       setSettings((prev) => ({ ...prev, overlays: { ...prev.overlays, ...clip.overlaysSnapshot } }))
@@ -176,7 +189,12 @@ export function App() {
   const handleLoadPreset = useCallback((preset: SavedGamePreset) => {
     const safeGameId = GAMES.some((g) => g.id === preset.gameId) ? preset.gameId : GAMES[0].id
     setActiveGameId(safeGameId)
-    setConfig({ ...DEFAULT_GAME_CONFIG, ...preset.config })
+    setConfig({
+      ...DEFAULT_GAME_CONFIG,
+      ...preset.config,
+      resultMode: 'custom-pool',
+      cameraMode: 'cinematic',
+    })
     setSettings((prev) => ({ ...prev, overlays: { ...prev.overlays, ...preset.overlays } }))
     setActiveSection('create-video')
   }, [])
@@ -186,23 +204,29 @@ export function App() {
     void deleteGamePreset(id)
   }, [])
 
-  const handleOpenGame = useCallback((gameId: GameId) => {
-    setActiveGameId(gameId)
-    const found = GAMES.find((g) => g.id === gameId)
-    if (found) {
-      setSettings((prev) => ({
-        ...prev,
-        overlays: {
-          ...prev.overlays,
-          openingText: found.defaultHook,
-          introText: found.defaultIntroPrompt,
-          questionText: found.defaultQuestion,
-          answerPrefixText: found.defaultAnswerPrefix,
-        },
-      }))
-    }
-    setActiveSection('create-video')
-  }, [])
+  const handleOpenGame = useCallback(
+    (gameId: GameId) => {
+      if (gameId !== activeGameId) {
+        setConfig((prev) => ({ ...prev, customPool: [] }))
+      }
+      setActiveGameId(gameId)
+      const found = GAMES.find((g) => g.id === gameId)
+      if (found) {
+        setSettings((prev) => ({
+          ...prev,
+          overlays: {
+            ...prev.overlays,
+            openingText: found.defaultHook,
+            introText: found.defaultIntroPrompt,
+            questionText: found.defaultQuestion,
+            answerPrefixText: '',
+          },
+        }))
+      }
+      setActiveSection('create-video')
+    },
+    [activeGameId],
+  )
 
   const activeGame = GAMES.find((g) => g.id === activeGameId) ?? GAMES[0]
   const latestClip = clips.find((c) => c.id === selectedClipId) ?? clips[0] ?? null

@@ -20,11 +20,11 @@ export type TimelinePhase =
 
 export type VideoQuality = '1080p' | '720p' | '540p'
 
-export type AudioMode = 'sfx-only' | 'music-and-sfx' | 'muted'
+export type AudioMode = 'sfx-only'
 
-export type ResultMode = 'manual' | 'random' | 'custom-pool'
+export type ResultMode = 'custom-pool'
 
-export type CameraMode = 'cinematic' | 'top' | 'front' | 'side' | 'closeup'
+export type CameraMode = 'cinematic'
 
 export type SpeedPreset = 'slow' | 'medium' | 'fast'
 

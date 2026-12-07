@@ -1,7 +1,6 @@
 import { Bookmark, Clock, RotateCcw, Sliders, Trash2, Type, Video, Volume2 } from 'lucide-react'
 import { DEFAULT_SETTINGS } from '../data/games'
 import type {
-  AudioMode,
   SavedGamePreset,
   StudioSettings,
   TimelineSectionDurations,
@@ -108,33 +107,8 @@ export function SettingsView({
               <Volume2 className="h-3.5 w-3.5 text-violet-600" />
               Audio Track Mode
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: 'sfx-only', label: 'SFX Only' },
-                  { id: 'music-and-sfx', label: 'Music + SFX' },
-                  { id: 'muted', label: 'Muted' },
-                ] as Array<{ id: AudioMode; label: string }>
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() =>
-                    onUpdateSettings({
-                      audioMode: m.id,
-                      sfxEnabled: m.id !== 'muted',
-                      musicEnabled: m.id === 'music-and-sfx',
-                    })
-                  }
-                  className={`rounded-xl border py-2 text-xs font-bold ${
-                    settings.audioMode === m.id
-                      ? 'border-violet-600 bg-violet-600 text-white'
-                      : 'border-violet-200 bg-white text-slate-700'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
+            <div className="rounded-xl border border-violet-600 bg-violet-600 py-2 text-center text-xs font-bold text-white">
+              Realistic SFX Only (Active)
             </div>
           </div>
 

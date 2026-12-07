@@ -4,10 +4,7 @@ class StudioAudioEngine {
   private ctx: AudioContext | null = null
   private masterGain: GainNode | null = null
   private sfxGain: GainNode | null = null
-  private musicGain: GainNode | null = null
   private streamDest: MediaStreamAudioDestinationNode | null = null
-  private musicTimer: number | null = null
-  private musicActive = false
   private lastTickTime = 0
 
   // Continuous spinning rotor sound nodes
@@ -28,11 +25,9 @@ class StudioAudioEngine {
       this.ctx = new AudioCtx()
       this.masterGain = this.ctx.createGain()
       this.sfxGain = this.ctx.createGain()
-      this.musicGain = this.ctx.createGain()
       this.streamDest = this.ctx.createMediaStreamDestination()
 
       this.sfxGain.connect(this.masterGain)
-      this.musicGain.connect(this.masterGain)
 
       this.masterGain.connect(this.ctx.destination)
       this.masterGain.connect(this.streamDest)
@@ -46,76 +41,15 @@ class StudioAudioEngine {
 
   public syncSettings(settings: StudioSettings): void {
     const ctx = this.ensureContext()
-    if (!ctx || !this.masterGain || !this.sfxGain || !this.musicGain) return
+    if (!ctx || !this.masterGain || !this.sfxGain) return
     const now = ctx.currentTime
-    const isMuted = settings.audioMode === 'muted'
-    const allowSfx = !isMuted && settings.sfxEnabled
-    const allowMusic = !isMuted && settings.audioMode === 'music-and-sfx'
-    this.masterGain.gain.setTargetAtTime(isMuted ? 0 : settings.masterVolume, now, 0.03)
-    this.sfxGain.gain.setTargetAtTime(allowSfx ? 0.95 : 0, now, 0.03)
-    this.musicGain.gain.setTargetAtTime(allowMusic ? 0.24 : 0, now, 0.08)
+    this.masterGain.gain.setTargetAtTime(settings.masterVolume, now, 0.03)
+    this.sfxGain.gain.setTargetAtTime(0.95, now, 0.03)
   }
 
   public getRecordingAudioStream(settings: StudioSettings): MediaStream | null {
     this.syncSettings(settings)
     return this.streamDest ? this.streamDest.stream : null
-  }
-
-  public startMusic(settings: StudioSettings): void {
-    this.syncSettings(settings)
-    if (settings.audioMode !== 'music-and-sfx' || this.musicActive) return
-    const ctx = this.ensureContext()
-    if (!ctx || !this.musicGain) return
-
-    this.musicActive = true
-    const chords = [
-      [220, 261.63, 329.63, 392.0],
-      [174.61, 220, 261.63, 349.23],
-      [196.0, 246.94, 293.66, 392.0],
-      [164.81, 196.0, 246.94, 329.63],
-    ]
-    let step = 0
-
-    const playBar = () => {
-      if (!this.musicActive || !this.ctx || !this.musicGain) return
-      const now = this.ctx.currentTime
-      const chord = chords[step % chords.length]
-      step += 1
-
-      chord.forEach((freq, idx) => {
-        if (!this.ctx || !this.musicGain) return
-        const osc = this.ctx.createOscillator()
-        const filter = this.ctx.createBiquadFilter()
-        const gain = this.ctx.createGain()
-
-        osc.type = idx === 0 ? 'triangle' : 'sine'
-        osc.frequency.setValueAtTime(freq, now)
-        filter.type = 'lowpass'
-        filter.frequency.setValueAtTime(950, now)
-
-        gain.gain.setValueAtTime(0.0001, now)
-        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.35)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.35)
-
-        osc.connect(filter)
-        filter.connect(gain)
-        gain.connect(this.musicGain)
-
-        osc.start(now)
-        osc.stop(now + 2.4)
-      })
-    }
-
-    playBar()
-    this.musicTimer = window.setInterval(playBar, 2200)
-  }
-
-  public stopMusic(): void {
-    this.musicActive = false
-    if (this.musicTimer !== null) {
-      window.clearInterval(this.musicTimer)
-      this.musicTimer = null
-    }
   }
 
   /**
@@ -301,6 +235,29 @@ class StudioAudioEngine {
     gain.connect(this.sfxGain)
     osc.start(now)
     osc.stop(now + 0.22)
+  }
+
+  public playCountdownBeep(isGo = false): void {
+    const ctx = this.ensureContext()
+    if (!ctx || !this.sfxGain) return
+    const now = ctx.currentTime
+
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = isGo ? 'triangle' : 'sine'
+    osc.frequency.setValueAtTime(isGo ? 1046.5 : 680, now)
+    if (isGo) {
+      osc.frequency.setValueAtTime(1318.5, now + 0.09)
+    }
+
+    gain.gain.setValueAtTime(0.001, now)
+    gain.gain.linearRampToValueAtTime(isGo ? 0.38 : 0.28, now + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.42 : 0.22))
+
+    osc.connect(gain)
+    gain.connect(this.sfxGain)
+    osc.start(now)
+    osc.stop(now + (isGo ? 0.45 : 0.24))
   }
 
   public playSuspensePulse(): void {
