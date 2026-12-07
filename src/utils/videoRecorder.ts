@@ -265,41 +265,26 @@ export class StudioVideoRecorder {
     const H = this.dimensions.height
     const s = W / 1080
 
-    const centerHex = state.game.stageBgCenter || '#0f2d3a'
-    const edgeHex = state.game.stageBgEdge || '#040e14'
-    const bg = ctx.createRadialGradient(W / 2, H * 0.48, 80 * s, W / 2, H * 0.5, H * 0.7)
-    bg.addColorStop(0, centerHex)
-    bg.addColorStop(0.55, centerHex)
-    bg.addColorStop(1, edgeHex)
-    ctx.fillStyle = bg
+    ctx.fillStyle = '#110d0a'
     ctx.fillRect(0, 0, W, H)
 
-    const stageTop = 320 * s
-    const stageH = 1140 * s
-    const stageX = 0
-    const stageW = W
-
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(stageX, stageTop, stageW, stageH)
-    ctx.clip()
-
+    // Full-bleed 9:16 real camera shot (cover-fit across entire 1080x1920 frame)
     if (webglCanvas && webglCanvas.width > 0 && webglCanvas.height > 0) {
       const srcRatio = webglCanvas.width / webglCanvas.height
-      const dstRatio = stageW / stageH
-      let dw = stageW
-      let dh = stageH
-      let dx = stageX
-      let dy = stageTop
+      const dstRatio = W / H
+      let dw = W
+      let dh = H
+      let dx = 0
+      let dy = 0
 
       if (srcRatio > dstRatio) {
-        dw = stageW
-        dh = dw / srcRatio
-        dy = stageTop + (stageH - dh) / 2
-      } else {
-        dh = stageH
+        dh = H
         dw = dh * srcRatio
-        dx = stageX + (stageW - dw) / 2
+        dx = (W - dw) / 2
+      } else {
+        dw = W
+        dh = dw / srcRatio
+        dy = (H - dh) / 2
       }
       try {
         ctx.drawImage(webglCanvas, dx, dy, dw, dh)
@@ -308,18 +293,21 @@ export class StudioVideoRecorder {
       }
     }
 
-    const topFade = ctx.createLinearGradient(0, stageTop, 0, stageTop + 90 * s)
-    topFade.addColorStop(0, centerHex)
-    topFade.addColorStop(1, hexToRgba(centerHex, 0))
-    ctx.fillStyle = topFade
-    ctx.fillRect(stageX, stageTop, stageW, 90 * s)
+    // Subtle cinematic top/bottom vignette for clear typography
+    const topVig = ctx.createLinearGradient(0, 0, 0, 360 * s)
+    topVig.addColorStop(0, 'rgba(0, 0, 0, 0.72)')
+    topVig.addColorStop(1, 'rgba(0, 0, 0, 0)')
+    ctx.fillStyle = topVig
+    ctx.fillRect(0, 0, W, 360 * s)
 
-    const botFade = ctx.createLinearGradient(0, stageTop + stageH - 90 * s, 0, stageTop + stageH)
-    botFade.addColorStop(0, hexToRgba(centerHex, 0))
-    botFade.addColorStop(1, centerHex)
-    ctx.fillStyle = botFade
-    ctx.fillRect(stageX, stageTop + stageH - 90 * s, stageW, 90 * s)
-    ctx.restore()
+    const botVig = ctx.createLinearGradient(0, H - 380 * s, 0, H)
+    botVig.addColorStop(0, 'rgba(0, 0, 0, 0)')
+    botVig.addColorStop(1, 'rgba(0, 0, 0, 0.78)')
+    ctx.fillStyle = botVig
+    ctx.fillRect(0, H - 380 * s, W, 380 * s)
+
+    const stageTop = 320 * s
+    const stageH = 1140 * s
 
     // Top Safe-Zone Title Bar (customTitle or Game Title)
     const displayTitle = (state.settings.overlays.customTitle.trim() || state.game.title).toUpperCase()
@@ -477,15 +465,6 @@ function drawCenteredBanner(
   ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
   ctx.fillText(subtitle, cx, cy + 28 * s, w - 60 * s)
   ctx.restore()
-}
-
-function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '')
-  if (clean.length !== 6) return `rgba(15, 45, 58, ${alpha})`
-  const r = parseInt(clean.slice(0, 2), 16)
-  const g = parseInt(clean.slice(2, 4), 16)
-  const b = parseInt(clean.slice(4, 6), 16)
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 function drawWrappedText(

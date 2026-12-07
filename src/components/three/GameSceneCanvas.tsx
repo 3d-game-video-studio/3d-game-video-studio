@@ -105,13 +105,14 @@ export function GameSceneCanvas({
     <WebGLErrorBoundary>
       <StageBgContext.Provider value={stageBgCenter}>
         <Canvas
-          shadows
+          shadows="percentage"
           dpr={[1, 2]}
-          camera={{ position: [0, 4.2, 6.4], fov: 42, near: 0.1, far: 100 }}
+          camera={{ position: [0, 4.2, 6.4], fov: 40, near: 0.1, far: 120 }}
           gl={{
             preserveDrawingBuffer: true,
             antialias: true,
             powerPreference: 'high-performance',
+            toneMappingExposure: 1.08,
           }}
           onCreated={({ gl }) => {
             onCanvasReady(gl.domElement)

@@ -2,7 +2,11 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { GameSceneProps } from '../../../types/studio'
-import { createMemoryTileTexture } from '../../../utils/canvasTextures'
+import {
+  createFeltTableTexture,
+  createMemoryTileTexture,
+  createWoodGrainTexture,
+} from '../../../utils/canvasTextures'
 import { buildMemoryScenario } from '../../../utils/gameLogic'
 import { easeInOutCubic, easeOutCubic } from '../../../utils/timeline'
 import { StudioLighting, type CameraTargetOverride } from '../StudioLighting'
@@ -23,6 +27,9 @@ export function MemoryChallenge3D({
 
   const scenario = useMemo(() => buildMemoryScenario(config, roundSeed), [config, roundSeed])
   const count = scenario.items.length
+
+  const feltTex = useMemo(() => createFeltTableTexture('emerald'), [])
+  const walnutTex = useMemo(() => createWoodGrainTexture('walnut'), [])
 
   const textures = useMemo(() => {
     const hideNum = config.memoryMode === 'color-memory'
@@ -54,26 +61,28 @@ export function MemoryChallenge3D({
 
   useEffect(() => {
     return () => {
+      feltTex.dispose()
+      walnutTex.dispose()
       textures.forEach((t) => {
         t.front.dispose()
         t.back.dispose()
         t.question.dispose()
       })
     }
-  }, [textures])
+  }, [feltTex, walnutTex, textures])
 
-  // Compute grid positions dynamically for 6, 8, 10, or 12 cards
+  // Lay cards on an angled felt board resting on the studio table
   const positions = useMemo<[number, number, number][]>(() => {
     const cols = count === 6 ? 3 : count === 12 ? 4 : count / 2
     const rows = Math.ceil(count / cols)
-    const spacingX = count >= 10 ? 1.25 : 1.45
-    const spacingY = rows >= 3 ? 1.25 : 1.5
+    const spacingX = count >= 10 ? 1.24 : 1.44
+    const spacingZ = rows >= 3 ? 1.24 : 1.5
     return scenario.items.map((_, idx) => {
       const r = Math.floor(idx / cols)
       const c = idx % cols
       const x = (c - (cols - 1) / 2) * spacingX
-      const y = 1.65 - (r - (rows - 1) / 2) * spacingY
-      return [x, y, 0]
+      const z = (r - (rows - 1) / 2) * spacingZ
+      return [x, 0.14, z]
     })
   }, [count, scenario.items])
 
@@ -119,37 +128,37 @@ export function MemoryChallenge3D({
         (config.memoryMode === 'missing-object' || config.memoryMode === 'sequence-memory') &&
         idx === scenario.missingSlot
 
-      let rotY = flipT * Math.PI
+      // Realistic physical tile lift while flipping over on the felt tabletop
+      let rotZ = flipT * Math.PI
+      let liftY = progress >= studyEnd && progress < studyEnd + flipWindow ? Math.sin(flipT * Math.PI) * 0.55 : 0
       let scale = 1
-      let posZ = bz
 
       if (isMissingVanished && progress >= studyEnd && !isRevealing) {
-        scale = Math.max(0.05, 1 - flipT)
+        scale = Math.max(0.04, 1 - flipT)
       }
 
       if (isRevealing && isHighlight) {
-        rotY = (1 - revealT) * Math.PI
-        scale = 1 + revealT * 0.22
-        posZ = bz + revealT * 0.55
+        rotZ = (1 - revealT) * Math.PI
+        liftY = Math.sin(revealT * Math.PI) * 0.45 + revealT * 0.25
+        scale = 1 + revealT * 0.18
       }
 
-      grp.position.set(bx, by, posZ)
-      grp.rotation.y = rotY
+      grp.position.set(bx, by + liftY, bz)
+      grp.rotation.set(0, 0, rotZ)
       grp.scale.setScalar(scale)
     })
 
-    // Sweeping camera across memory board -> close-up on answer card
     if (isRevealing) {
-      const [hx, hy] = positions[scenario.highlightSlot]
+      const [hx, , hz] = positions[scenario.highlightSlot]
       cameraOverrideRef.current = {
-        pos: [hx * 0.65, hy + 0.15, 5.2],
-        lookAt: [hx * 0.85, hy, 0],
+        pos: [hx * 0.55, 3.6, hz + 3.4],
+        lookAt: [hx * 0.8, 0.2, hz],
       }
     } else {
-      const drift = Math.sin(progress * Math.PI * 2) * 0.35
+      const drift = Math.sin(progress * Math.PI * 2) * 0.22
       cameraOverrideRef.current = {
-        pos: [drift, 1.75, count >= 10 ? 7.4 : 6.6],
-        lookAt: [0, 1.55, 0],
+        pos: [drift, count >= 10 ? 5.2 : 4.6, count >= 10 ? 4.8 : 4.2],
+        lookAt: [0, 0.1, 0.15],
       }
     }
   })
@@ -159,16 +168,23 @@ export function MemoryChallenge3D({
       <StudioLighting
         phase={phase}
         progress={progress}
-        baseCameraPos={[0, 1.75, 6.8]}
-        lookAtPos={[0, 1.55, 0]}
+        baseCameraPos={[0, 4.7, 4.4]}
+        lookAtPos={[0, 0.1, 0.15]}
         cameraOverrideRef={cameraOverrideRef}
+        tableY={-0.12}
       />
 
-      {/* Sleek Studio Display Backplate */}
-      <mesh position={[0, 1.65, -0.45]} receiveShadow>
-        <boxGeometry args={[7.4, 4.9, 0.24]} />
-        <meshStandardMaterial color="#0f172a" metalness={0.45} roughness={0.38} />
-      </mesh>
+      {/* Felt & Walnut Game Board Grounded on Studio Desk */}
+      <group position={[0, -0.04, 0]}>
+        <mesh position={[0, 0.04, 0]} receiveShadow>
+          <boxGeometry args={[6.4, 0.08, 4.8]} />
+          <meshStandardMaterial map={feltTex} metalness={0.04} roughness={0.92} />
+        </mesh>
+        <mesh position={[0, -0.01, 0]} castShadow receiveShadow>
+          <boxGeometry args={[6.85, 0.1, 5.2]} />
+          <meshStandardMaterial map={walnutTex} metalness={0.14} roughness={0.36} />
+        </mesh>
+      </group>
 
       {scenario.items.map((item, idx) => {
         const isVanished =
@@ -184,22 +200,27 @@ export function MemoryChallenge3D({
             }}
             position={positions[idx]}
           >
-            {/* Metallic Tile Chassis */}
+            {/* Weighted Mahogany Playing Tile */}
             <mesh castShadow receiveShadow>
-              <boxGeometry args={[1.05, 1.05, 0.14]} />
-              <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.22} />
+              <boxGeometry args={[1.05, 0.12, 1.05]} />
+              <meshStandardMaterial map={walnutTex} metalness={0.2} roughness={0.32} />
             </mesh>
 
-            {/* Front Face (visible during memory window & reveal) */}
-            <mesh position={[0, 0, 0.075]}>
+            {/* Top Enamel Front Face (visible initially & at reveal) */}
+            <mesh position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
               <planeGeometry args={[0.96, 0.96]} />
-              <meshStandardMaterial map={textures[idx].front} roughness={0.28} metalness={0.12} />
+              <meshPhysicalMaterial
+                map={textures[idx].front}
+                roughness={0.22}
+                metalness={0.1}
+                clearcoat={0.5}
+              />
             </mesh>
 
-            {/* Back Face (mystery ? or missing marker during challenge window) */}
-            <mesh position={[0, 0, -0.075]} rotation={[0, Math.PI, 0]}>
+            {/* Underside Back Face (rotates up when flipped to Challenge) */}
+            <mesh position={[0, -0.065, 0]} rotation={[Math.PI / 2, 0, Math.PI]}>
               <planeGeometry args={[0.96, 0.96]} />
-              <meshStandardMaterial map={backTex} roughness={0.3} metalness={0.2} />
+              <meshStandardMaterial map={backTex} roughness={0.28} metalness={0.2} />
             </mesh>
           </group>
         )

@@ -1,9 +1,9 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useContext, useRef, type MutableRefObject } from 'react'
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 import type { TimelinePhase } from '../../types/studio'
-import { StageBgContext } from './stageContext'
+import { createWoodGrainTexture } from '../../utils/canvasTextures'
 
 export interface CameraTargetOverride {
   pos: [number, number, number]
@@ -16,6 +16,8 @@ interface StudioLightingProps {
   baseCameraPos?: [number, number, number]
   lookAtPos?: [number, number, number]
   cameraOverrideRef?: MutableRefObject<CameraTargetOverride | null>
+  tableY?: number
+  showWoodTable?: boolean
 }
 
 export function StudioLighting({
@@ -24,11 +26,19 @@ export function StudioLighting({
   baseCameraPos = [0, 4.2, 6.4],
   lookAtPos = [0, 0.35, 0],
   cameraOverrideRef,
+  tableY = -0.82,
+  showWoodTable = true,
 }: StudioLightingProps) {
   const { camera, size } = useThree()
-  const bgColor = useContext(StageBgContext)
   const targetVec = useRef(new THREE.Vector3(...baseCameraPos))
   const lookVec = useRef(new THREE.Vector3(...lookAtPos))
+
+  const woodTex = useMemo(() => {
+    const t = createWoodGrainTexture('walnut')
+    t.repeat.set(5, 4)
+    return t
+  }, [])
+  useEffect(() => () => woodTex.dispose(), [woodTex])
 
   useFrame((_, delta) => {
     const ov = cameraOverrideRef?.current
@@ -36,18 +46,17 @@ export function StudioLighting({
     const [lx, ly, lz] = ov ? ov.lookAt : lookAtPos
     const aspect = size.width / Math.max(1, size.height)
     const portraitScale =
-      aspect >= 1 ? 1 : Math.min(1.56, 1.04 / Math.max(0.55, aspect))
-    const fullViewScale = ov ? Math.min(1.36, portraitScale * 1.04) : 1.12 * portraitScale
+      aspect >= 1 ? 1 : Math.min(1.54, 1.02 / Math.max(0.55, aspect))
+    const fullViewScale = ov ? Math.min(1.34, portraitScale * 1.03) : 1.1 * portraitScale
 
-    let tx = bx * fullViewScale
-    let ty = by * fullViewScale
-    let tz = bz * fullViewScale
+    const now = performance.now() * 0.001
+    // Subtle natural real-camera handheld breathing so the shot feels filmed live
+    const breathX = Math.sin(now * 0.85) * 0.035 + (phase === 'idle' && !ov ? Math.sin(now * 0.35) * 0.14 : 0)
+    const breathY = Math.cos(now * 0.65) * 0.022
 
-    if (phase === 'idle' && !ov) {
-      const t = performance.now() * 0.0004
-      tx += Math.sin(t) * 0.25
-      ty += Math.cos(t * 0.7) * 0.08
-    }
+    const tx = bx * fullViewScale + breathX
+    const ty = by * fullViewScale + breathY
+    const tz = bz * fullViewScale
 
     targetVec.current.set(tx, ty, tz)
     camera.position.lerp(targetVec.current, Math.min(1, delta * 4.8))
@@ -57,65 +66,75 @@ export function StudioLighting({
 
   return (
     <>
-      <color attach="background" args={[bgColor]} />
-      <fog attach="fog" args={[bgColor, 18, 42]} />
+      {/* Warm Dark Photographic Studio Environment */}
+      <color attach="background" args={['#110d0a']} />
+      <fog attach="fog" args={['#110d0a', 15, 36]} />
 
       <Environment resolution={256} frames={1}>
         <Lightformer
           form="rect"
-          intensity={3.2}
-          color="#fffaf5"
+          intensity={3.0}
+          color="#fff4e6"
           scale={[10, 6, 1]}
           position={[0, 8, 2]}
           rotation={[Math.PI / 2, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={2.4}
-          color="#fde68a"
+          intensity={2.2}
+          color="#fed7aa"
           scale={[8, 4, 1]}
           position={[-6, 3.5, 4]}
           rotation={[0, Math.PI / 3, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={2.2}
-          color="#ffffff"
+          intensity={1.9}
+          color="#e0f2fe"
           scale={[8, 4, 1]}
           position={[6, 3.5, 4]}
           rotation={[0, -Math.PI / 3, 0]}
         />
         <Lightformer
           form="ring"
-          intensity={1.8}
-          color="#38bdf8"
+          intensity={1.5}
+          color="#fde68a"
           scale={5}
           position={[0, 2.5, -6]}
         />
       </Environment>
 
-      <ambientLight intensity={0.75} color="#fffaf5" />
-      <hemisphereLight args={['#ffffff', bgColor, 0.75]} />
+      <ambientLight intensity={0.52} color="#fff7ed" />
+      <hemisphereLight args={['#ffedd5', '#1c140e', 0.65]} />
 
+      {/* Warm Overhead Studio Softbox Key Light */}
       <spotLight
-        position={[4.5, 10, 6]}
-        angle={0.52}
-        penumbra={0.65}
-        intensity={125}
-        color="#fffaf5"
+        position={[4.2, 9.8, 5.5]}
+        angle={0.55}
+        penumbra={0.75}
+        intensity={145}
+        color="#fff6eb"
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
-        shadow-bias={-0.0004}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-bias={-0.0003}
       />
 
-      <pointLight position={[-5, 4.5, 3.5]} intensity={28} color="#fbbf24" distance={20} />
-      <pointLight position={[5, 3.5, 3]} intensity={24} color="#e2e8f0" distance={20} />
+      {/* Warm Rim & Subtle Cool Window Fill */}
+      <pointLight position={[-5.2, 4.2, 3.5]} intensity={26} color="#fbbf24" distance={22} />
+      <pointLight position={[5.2, 3.6, 3]} intensity={18} color="#dbeafe" distance={22} />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.82, 0]} receiveShadow>
-        <circleGeometry args={[28, 64]} />
-        <shadowMaterial transparent opacity={0.44} />
-      </mesh>
+      {/* Real Walnut Tabletop Surface Extending Seamlessly Into Background */}
+      {showWoodTable && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, tableY, 0]} receiveShadow>
+          <planeGeometry args={[36, 32]} />
+          <meshStandardMaterial
+            map={woodTex}
+            metalness={0.08}
+            roughness={0.44}
+          />
+        </mesh>
+      )}
     </>
   )
 }

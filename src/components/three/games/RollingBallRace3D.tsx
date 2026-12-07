@@ -3,15 +3,19 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { getColorHex } from '../../../data/games'
 import type { GameSceneProps, RaceTrackId } from '../../../types/studio'
-import { createCheckeredFinishTexture } from '../../../utils/canvasTextures'
+import {
+  createCheckeredFinishTexture,
+  createMarbleSwirlTexture,
+  createWoodGrainTexture,
+} from '../../../utils/canvasTextures'
 import { easeOutCubic, seededRandom } from '../../../utils/timeline'
 import { StudioLighting, type CameraTargetOverride } from '../StudioLighting'
 
-const BALL_RADIUS = 0.28
+const BALL_RADIUS = 0.27
 
 function evalTrackCenter(u: number, trackId: RaceTrackId): { x: number; y: number; z: number } {
   const z = THREE.MathUtils.lerp(-12, 12, u)
-  const slopeY = THREE.MathUtils.lerp(4.4, -0.4, u)
+  const slopeY = THREE.MathUtils.lerp(4.4, -0.35, u)
   if (trackId === 'canyon-slalom') {
     const x = Math.sin(u * Math.PI * 2.5) * 1.45 * Math.sin(u * Math.PI)
     return { x, y: slopeY - Math.sin(u * Math.PI * 2) * 0.25, z }
@@ -21,7 +25,6 @@ function evalTrackCenter(u: number, trackId: RaceTrackId): { x: number; y: numbe
     const waveY = Math.sin(u * Math.PI * 4) * 0.22 * (1 - u)
     return { x, y: slopeY + waveY, z }
   }
-  // Default: serpentine-chute
   const x = Math.sin(u * Math.PI * 2) * 1.15 * Math.sin(u * Math.PI)
   return { x, y: slopeY, z }
 }
@@ -35,6 +38,7 @@ export function RollingBallRace3D({
   onCue,
 }: GameSceneProps) {
   const ballRefs = useRef<Array<THREE.Mesh | null>>([])
+  const gateBarRef = useRef<THREE.Group>(null)
   const rotAccumRef = useRef<number[]>(new Array(6).fill(0))
   const prevSRef = useRef<number[]>(new Array(6).fill(0))
   const cameraOverrideRef = useRef<CameraTargetOverride | null>(null)
@@ -42,20 +46,32 @@ export function RollingBallRace3D({
   const bumpTickRef = useRef(0)
 
   const finishTex = useMemo(() => createCheckeredFinishTexture(), [])
-  useEffect(() => () => finishTex.dispose(), [finishTex])
+  const birchWoodTex = useMemo(() => createWoodGrainTexture('birch'), [])
+  const mahoganyTex = useMemo(() => createWoodGrainTexture('mahogany'), [])
 
   const count = config.raceBallCount
   const activeColors = useMemo(() => {
     const list = config.raceColors.slice(0, count)
-    if (!list.includes(config.winningBallColor)) {
-      list[0] = config.winningBallColor
-    }
+    if (!list.includes(config.winningBallColor)) list[0] = config.winningBallColor
     return list
   }, [config.raceColors, config.winningBallColor, count])
 
+  const marbleTextures = useMemo(
+    () => activeColors.map((c) => createMarbleSwirlTexture(getColorHex(c))),
+    [activeColors],
+  )
+
+  useEffect(() => {
+    return () => {
+      finishTex.dispose()
+      birchWoodTex.dispose()
+      mahoganyTex.dispose()
+      marbleTextures.forEach((t) => t.dispose())
+    }
+  }, [finishTex, birchWoodTex, mahoganyTex, marbleTextures])
+
   const winnerIndex = Math.max(0, activeColors.indexOf(config.winningBallColor))
 
-  // Build static track ribbon segments + bumpers cleanly per track type
   const trackSegments = useMemo(() => {
     const steps = 36
     return Array.from({ length: steps }, (_, i) => {
@@ -73,6 +89,13 @@ export function RollingBallRace3D({
       const yaw = Math.atan2(dx, dz)
       const pitch = -Math.atan2(dy, Math.hypot(dx, dz))
       return { cx, cy, cz, len, yaw, pitch }
+    })
+  }, [config.raceTrack])
+
+  const trestleSupports = useMemo(() => {
+    return [0.1, 0.35, 0.65].map((u) => {
+      const c = evalTrackCenter(u, config.raceTrack)
+      return { x: c.x, topY: c.y, z: c.z }
     })
   }, [config.raceTrack])
 
@@ -112,6 +135,12 @@ export function RollingBallRace3D({
       prevSRef.current.fill(0)
     }
 
+    // Physical Drop Gate lifts cleanly right as GO! fires
+    if (gateBarRef.current) {
+      const gateLift = progress < 0.12 ? 0 : Math.min(1, (progress - 0.12) / 0.04)
+      gateBarRef.current.position.y = easeOutCubic(gateLift) * 0.9
+    }
+
     let leadU = 0
     let leadPos = evalTrackCenter(0.04, config.raceTrack)
 
@@ -129,7 +158,6 @@ export function RollingBallRace3D({
           Math.sin(rawT * Math.PI * curve.surgeFreq + curve.surgePhase) *
           curve.surgeAmp *
           Math.sin(rawT * Math.PI)
-        // Late stretch guarantees chosen winner crosses finish line cleanly first
         const finishFactor = Math.max(0, (rawT - 0.52) / 0.48)
         const winnerLead = i === winnerIndex ? finishFactor * 0.055 : -finishFactor * curve.finishGap
         u = Math.min(0.95, Math.max(0.03, 0.03 + baseMove + midSurge + winnerLead))
@@ -156,15 +184,17 @@ export function RollingBallRace3D({
           ? Math.sin(u * Math.PI * 5 + curve.surgePhase) * curve.weaveAmp * (1 - u * 0.4)
           : 0
       const wx = pt.x + laneOffset + sway
-      const wy = pt.y + BALL_RADIUS + 0.05
+      const wy = pt.y + BALL_RADIUS + 0.06
       const wz = pt.z
 
       mesh.position.set(wx, wy, wz)
 
       const ds = Math.max(0, u - prevSRef.current[i])
       prevSRef.current[i] = u
-      rotAccumRef.current[i] += ds * (24 / BALL_RADIUS) + (isPlaying && progress >= raceStart && progress < raceEnd ? delta * 0.8 : 0)
+      rotAccumRef.current[i] +=
+        ds * (24 / BALL_RADIUS) + (isPlaying && progress >= raceStart && progress < raceEnd ? delta * 0.8 : 0)
       mesh.rotation.x = rotAccumRef.current[i]
+      mesh.rotation.z = -sway * 0.7
 
       if (u > leadU) {
         leadU = u
@@ -181,19 +211,20 @@ export function RollingBallRace3D({
       }
     } else if (progress < raceEnd) {
       cameraOverrideRef.current = {
-        pos: [leadPos.x * 0.65, leadPos.y + 3.4, leadPos.z + 5.2],
+        pos: [leadPos.x * 0.65, leadPos.y + 3.3, leadPos.z + 5.1],
         lookAt: [leadPos.x * 0.8, leadPos.y - 0.1, leadPos.z - 1.2],
       }
     } else {
       const winX = winPt.x + (winnerIndex - halfLane) * laneSpacing
       cameraOverrideRef.current = {
-        pos: [winX * 0.7, winPt.y + 2.35, winPt.z + 4.4],
+        pos: [winX * 0.7, winPt.y + 2.25, winPt.z + 4.35],
         lookAt: [winX, winPt.y + 0.35, winPt.z],
       }
     }
   })
 
   const trackWidth = count === 6 ? 3.8 : 3.4
+  const startCenter = evalTrackCenter(0.06, config.raceTrack)
   const finishCenter = evalTrackCenter(0.92, config.raceTrack)
 
   return (
@@ -204,9 +235,10 @@ export function RollingBallRace3D({
         baseCameraPos={[0, 7.6, -6.2]}
         lookAtPos={[0, 3.6, -10]}
         cameraOverrideRef={cameraOverrideRef}
+        tableY={-1.05}
       />
 
-      {/* Sloped Track Segments + Guardrails */}
+      {/* Birch Wood Chute & Mahogany Guardrails */}
       {trackSegments.map((seg, idx) => (
         <group
           key={idx}
@@ -215,32 +247,56 @@ export function RollingBallRace3D({
         >
           <mesh receiveShadow>
             <boxGeometry args={[trackWidth, 0.16, seg.len]} />
-            <meshStandardMaterial color="#1e293b" metalness={0.38} roughness={0.34} />
+            <meshStandardMaterial map={birchWoodTex} metalness={0.08} roughness={0.42} />
           </mesh>
-          {/* Side Gold Rails */}
-          {[-trackWidth / 2 - 0.05, trackWidth / 2 + 0.05].map((rx, rIdx) => (
-            <mesh key={rIdx} position={[rx, 0.2, 0]} castShadow>
-              <boxGeometry args={[0.12, 0.36, seg.len]} />
-              <meshStandardMaterial color="#d4af37" metalness={0.9} roughness={0.2} />
+          {[-trackWidth / 2 - 0.06, trackWidth / 2 + 0.06].map((rx, rIdx) => (
+            <mesh key={rIdx} position={[rx, 0.22, 0]} castShadow>
+              <boxGeometry args={[0.14, 0.4, seg.len]} />
+              <meshStandardMaterial map={mahoganyTex} metalness={0.14} roughness={0.36} />
             </mesh>
           ))}
         </group>
       ))}
 
-      {/* Obstacles / Brass Bumpers */}
+      {/* Wooden Support Trestles Grounded onto Studio Floor */}
+      {trestleSupports.map((sup, idx) => {
+        const legHeight = Math.max(0.5, sup.topY + 1.05)
+        return (
+          <group key={idx} position={[sup.x, -1.05 + legHeight / 2, sup.z]}>
+            {[-trackWidth / 2 + 0.2, trackWidth / 2 - 0.2].map((lx, i) => (
+              <mesh key={i} position={[lx, 0, 0]} castShadow receiveShadow>
+                <boxGeometry args={[0.18, legHeight, 0.22]} />
+                <meshStandardMaterial map={mahoganyTex} roughness={0.44} />
+              </mesh>
+            ))}
+          </group>
+        )
+      })}
+
+      {/* Physical Drop Starting Gate */}
+      <group position={[startCenter.x, startCenter.y + 0.35, startCenter.z]}>
+        <group ref={gateBarRef}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.055, 0.055, trackWidth + 0.2, 16]} />
+            <meshStandardMaterial color="#d4af37" metalness={0.94} roughness={0.16} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Turned Brass Bumper Pegs */}
       {obstacles.map((ob, idx) => (
         <mesh key={idx} position={[ob.x, ob.y, ob.z]} castShadow>
-          <cylinderGeometry args={[0.2, 0.26, 0.45, 24]} />
-          <meshStandardMaterial color="#f59e0b" metalness={0.92} roughness={0.18} />
+          <cylinderGeometry args={[0.2, 0.24, 0.46, 24]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.93} roughness={0.18} />
         </mesh>
       ))}
 
-      {/* Checkered Finish Line Arch */}
+      {/* Finish Line Bridge */}
       <group position={[finishCenter.x, finishCenter.y, finishCenter.z]}>
         {[-trackWidth / 2 - 0.1, trackWidth / 2 + 0.1].map((px, i) => (
           <mesh key={i} position={[px, 1.15, 0]} castShadow>
             <cylinderGeometry args={[0.09, 0.11, 2.3, 18]} />
-            <meshStandardMaterial color="#e2e8f0" metalness={0.85} roughness={0.2} />
+            <meshStandardMaterial color="#d4af37" metalness={0.9} roughness={0.18} />
           </mesh>
         ))}
         <mesh position={[0, 2.1, 0]} castShadow>
@@ -253,7 +309,7 @@ export function RollingBallRace3D({
         </mesh>
       </group>
 
-      {/* Racing Spheres */}
+      {/* Glossy Glass/Agate Swirl Marbles */}
       {activeColors.map((colName, idx) => {
         const isWin = idx === winnerIndex && progress >= 0.86 && config.revealAnswer
         return (
@@ -265,12 +321,14 @@ export function RollingBallRace3D({
             castShadow
           >
             <sphereGeometry args={[BALL_RADIUS, 32, 32]} />
-            <meshStandardMaterial
-              color={getColorHex(colName)}
-              metalness={0.42}
-              roughness={0.16}
+            <meshPhysicalMaterial
+              map={marbleTextures[idx]}
+              metalness={0.08}
+              roughness={0.08}
+              clearcoat={1}
+              clearcoatRoughness={0.05}
               emissive={isWin ? getColorHex(colName) : '#000000'}
-              emissiveIntensity={isWin ? 0.45 : 0}
+              emissiveIntensity={isWin ? 0.35 : 0}
             />
           </mesh>
         )

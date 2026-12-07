@@ -386,22 +386,9 @@ export function GameWorkspace({
             </span>
           </div>
 
-          <div
-            className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-3xl border border-amber-400/35 shadow-2xl sm:max-w-[390px]"
-            style={{
-              background: `radial-gradient(circle at 50% 48%, ${game.stageBgCenter}, ${game.stageBgEdge})`,
-            }}
-          >
-            {/* 3D WebGL Scene */}
-            <div
-              className="absolute inset-x-0 top-20 bottom-24"
-              style={{
-                WebkitMaskImage:
-                  'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
-                maskImage:
-                  'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
-              }}
-            >
+          <div className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-3xl border border-amber-400/35 bg-[#110d0a] shadow-2xl sm:max-w-[390px]">
+            {/* Full-Bleed Real-Camera 3D Studio Shot */}
+            <div className="absolute inset-0">
               <GameSceneCanvas
                 gameId={game.id}
                 stageBgCenter={game.stageBgCenter}
@@ -420,6 +407,10 @@ export function GameWorkspace({
                 onCue={handleCue}
               />
             </div>
+
+            {/* Subtle Top & Bottom Cinematic Vignette for Crisp Typography */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-black/70 via-black/25 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
 
             {/* Top Safe-Zone Title */}
             <div className="pointer-events-none absolute inset-x-4 top-7 z-20 text-center">
