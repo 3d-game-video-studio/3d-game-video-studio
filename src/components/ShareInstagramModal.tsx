@@ -18,7 +18,7 @@ import type {
   ScheduledPostItem,
   StudioSettings,
 } from '../types/studio'
-import { buildReelCaption, downloadRecordedClip } from '../utils/shareVideo'
+import { buildReelCaption, downloadRecordedClip, shareClipDirectlyToApp } from '../utils/shareVideo'
 
 interface ShareInstagramModalProps {
   clip: RecordedVideoAsset
@@ -76,6 +76,7 @@ export function ShareInstagramModal({
     label: string
     url: string
   } | null>(null)
+  const [nativeShareMsg, setNativeShareMsg] = useState('')
 
   const toggleAccount = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
@@ -101,40 +102,23 @@ export function ShareInstagramModal({
     setSelectedIds((prev) => prev.filter((x) => x !== id))
   }
 
-  const handlePlatformClick = async (platform: { label: string; url: string }) => {
-    try {
-      await navigator.clipboard.writeText(caption)
-    } catch {
-      // Ignore clipboard permission fallback
+  const handlePlatformClick = (platform: { label: string; url: string }) => {
+    setNativeShareMsg('')
+    // Fire clipboard copy without awaiting so download + window.open stay inside the synchronous click gesture.
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(caption).catch(() => {})
     }
-
-    const fileName = `${clip.gameId}-9x16-${clip.durationSec}s.${clip.fileExtension}`
-    const file = new File([clip.blob], fileName, {
-      type: clip.mimeType || (clip.fileExtension === 'mp4' ? 'video/mp4' : 'video/webm'),
-    })
-    const nav = typeof navigator !== 'undefined'
-      ? (navigator as Navigator & { canShare?: (data: ShareData) => boolean })
-      : undefined
-
-    let usedNativeShare = false
-    if (nav && 'share' in nav) {
-      try {
-        const payload: ShareData = { title: clip.gameTitle, text: caption, files: [file] }
-        if (!nav.canShare || nav.canShare(payload)) {
-          await nav.share(payload)
-          usedNativeShare = true
-        }
-      } catch {
-        // Fallback cleanly to file download + open platform tab
-      }
-    }
-
-    if (!usedNativeShare) {
-      downloadRecordedClip(clip)
-      window.open(platform.url, '_blank', 'noopener,noreferrer')
-    }
-
+    downloadRecordedClip(clip)
+    window.open(platform.url, '_blank', 'noopener,noreferrer')
     setSharedPlatform(platform)
+  }
+
+  const handleNativeShare = async () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(caption).catch(() => {})
+    }
+    const res = await shareClipDirectlyToApp(clip, settings)
+    setNativeShareMsg(res.message)
   }
 
   const handleSchedule = async () => {
@@ -224,7 +208,7 @@ export function ShareInstagramModal({
                 <button
                   key={pf.id}
                   type="button"
-                  onClick={() => void handlePlatformClick(pf)}
+                  onClick={() => handlePlatformClick(pf)}
                   className="flex flex-col items-start rounded-xl border border-violet-200 bg-white px-3.5 py-2.5 text-left transition hover:border-violet-600 hover:bg-violet-50"
                 >
                   <span className="flex w-full items-center justify-between text-xs font-extrabold text-slate-900">
@@ -234,6 +218,20 @@ export function ShareInstagramModal({
                   <span className="mt-0.5 text-[10px] font-semibold text-violet-700">{pf.badge}</span>
                 </button>
               ))}
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => void handleNativeShare()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-white px-3 py-1.5 text-[11px] font-bold text-violet-800 hover:bg-violet-100"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Share via Phone / OS Share Menu
+              </button>
+              {nativeShareMsg && (
+                <span className="text-[11px] font-medium text-slate-600">{nativeShareMsg}</span>
+              )}
             </div>
 
             {sharedPlatform && (
