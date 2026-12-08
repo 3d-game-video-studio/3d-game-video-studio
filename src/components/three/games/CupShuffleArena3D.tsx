@@ -233,10 +233,19 @@ export function CupShuffleArena3D({
         grp.rotation.set(cupTiltX[cid], 0, cupTiltZ[cid])
         grp.scale.setScalar(layout.cupScale)
       }
-      const badge = badgeRefs.current[cid]
+    }
+
+    for (let slot = 0; slot < cupCount; slot++) {
+      const badge = badgeRefs.current[slot]
       if (badge) {
         badge.visible = badgeScale > 0.01
-        badge.scale.setScalar(easeOutCubic(badgeScale))
+        badge.scale.setScalar(easeOutCubic(badgeScale) * layout.cupScale)
+        const cidAtSlot = cupAtSlot[slot]
+        const extraLift =
+          cidAtSlot === plan.ballId && (phase === 'reveal' || phase === 'ending')
+            ? cupY[cidAtSlot]
+            : 0
+        badge.position.set(slots[slot][0], 1.9 * layout.cupScale + extraLift, slots[slot][1])
       }
     }
 
@@ -322,18 +331,21 @@ export function CupShuffleArena3D({
             <sphereGeometry args={[0.1, 18, 18]} />
             <meshStandardMaterial color="#d4af37" metalness={0.94} roughness={0.14} />
           </mesh>
-
-          <mesh
-            ref={(el) => {
-              badgeRefs.current[idx] = el
-            }}
-            position={[0, 1.9, 0]}
-            visible={false}
-          >
-            <planeGeometry args={[0.74, 0.74]} />
-            <meshBasicMaterial map={badgeTextures[idx]} transparent />
-          </mesh>
         </group>
+      ))}
+
+      {slots.map(([sx, sz], slotIdx) => (
+        <mesh
+          key={`badge-${slotIdx}`}
+          ref={(el) => {
+            badgeRefs.current[slotIdx] = el
+          }}
+          position={[sx, 1.9 * layout.cupScale, sz]}
+          visible={false}
+        >
+          <planeGeometry args={[0.74, 0.74]} />
+          <meshBasicMaterial map={badgeTextures[slotIdx]} transparent />
+        </mesh>
       ))}
     </>
   )

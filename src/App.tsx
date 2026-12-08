@@ -50,6 +50,11 @@ function loadSettings(): StudioSettings {
       overlays: {
         ...DEFAULT_SETTINGS.overlays,
         ...(parsed.overlays ?? {}),
+        questionText:
+          parsed.overlays?.questionText === 'WHICH NUMBER WILL WIN?' ||
+          parsed.overlays?.questionText === 'WHICH NUMBER WILL COME? COMMENT NOW!'
+            ? 'COMMENT YOUR LUCKY NUMBER!'
+            : (parsed.overlays?.questionText ?? DEFAULT_SETTINGS.overlays.questionText),
       },
       adminUsername: parsed.adminUsername?.trim() || DEFAULT_SETTINGS.adminUsername,
       adminPassword: parsed.adminPassword || DEFAULT_SETTINGS.adminPassword,

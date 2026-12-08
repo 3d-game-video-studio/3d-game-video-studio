@@ -57,8 +57,8 @@ export const GAMES: GameDefinition[] = [
     sfxProfile: 'wheel',
     defaultHook: 'CHOOSE YOUR LUCKY NUMBER!',
     defaultIntroPrompt: 'LOCK IN YOUR PICK!',
-    defaultQuestion: 'WHICH NUMBER WILL COME? COMMENT NOW!',
-    defaultAnswerPrefix: 'WIN!',
+    defaultQuestion: 'COMMENT YOUR LUCKY NUMBER!',
+    defaultAnswerPrefix: 'WINNER!',
   },
 ]
 

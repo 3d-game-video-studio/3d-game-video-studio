@@ -78,8 +78,8 @@ export function SpinWheelPlatter3D({
       }
     }
 
-    // Fixed steady front camera directly facing the wheel
-    cameraOverrideRef.current = { pos: [0, 1.35, 6.4], lookAt: [0, 1.1, 0] }
+    // Fixed steady front camera directly facing the wheel below lowered logo & title
+    cameraOverrideRef.current = { pos: [0, 1.45, 7.15], lookAt: [0, 1.35, 0] }
   })
 
   return (

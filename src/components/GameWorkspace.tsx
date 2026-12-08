@@ -420,10 +420,10 @@ export function GameWorkspace({
               />
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-36 bg-gradient-to-b from-black/75 via-black/30 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-44 bg-gradient-to-b from-black/75 via-black/35 to-transparent" />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
 
-            <div className="pointer-events-none absolute inset-x-4 top-3.5 z-20 flex flex-col items-center gap-1 text-center">
+            <div className="pointer-events-none absolute inset-x-4 top-12 z-20 flex flex-col items-center gap-1 text-center sm:top-14">
               <img
                 src={`${import.meta.env.BASE_URL}youth-games-logo.jpg`}
                 alt="Youth Games"
@@ -435,7 +435,7 @@ export function GameWorkspace({
             </div>
 
             {phase === 'intro' && ov.openingText.trim() && (
-              <div className="pointer-events-none absolute inset-x-4 top-[5.75rem] z-20 text-center sm:top-24">
+              <div className="pointer-events-none absolute inset-x-4 top-32 z-20 text-center sm:top-36">
                 <p className="text-sm font-black tracking-wide text-white uppercase drop-shadow-[0_4px_14px_rgba(0,0,0,0.9)] sm:text-base">
                   {ov.openingText}
                 </p>
@@ -450,7 +450,7 @@ export function GameWorkspace({
               const zoomScale = 1.4 - Math.min(1, cdBeat) * 0.4
               return (
                 <>
-                  <div className="pointer-events-none absolute inset-x-4 top-[5.75rem] z-20 text-center sm:top-24">
+                  <div className="pointer-events-none absolute inset-x-4 top-32 z-20 text-center sm:top-36">
                     <p className="text-xs font-extrabold tracking-wider text-amber-200 uppercase">
                       {ov.introText.trim() || game.defaultIntroPrompt}
                     </p>
@@ -477,7 +477,7 @@ export function GameWorkspace({
                 Math.ceil(remRatio * Math.max(3, Math.round(tSpan * settings.videoDurationSec))),
               )
               return (
-                <div className="pointer-events-none absolute inset-x-4 top-[5.5rem] z-20 text-center sm:top-24">
+                <div className="pointer-events-none absolute inset-x-4 top-32 z-20 text-center sm:top-36">
                   <div className="rounded-2xl border border-amber-400/50 bg-black/65 px-3 py-2 backdrop-blur-sm">
                     <p className="text-xs font-extrabold text-white uppercase">
                       {ov.questionText.trim() || resolvedQuestionLabel}

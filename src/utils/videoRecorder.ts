@@ -338,11 +338,11 @@ export class StudioVideoRecorder {
       }
     }
 
-    const topVig = ctx.createLinearGradient(0, 0, 0, 410 * s)
-    topVig.addColorStop(0, 'rgba(0, 0, 0, 0.76)')
+    const topVig = ctx.createLinearGradient(0, 0, 0, 520 * s)
+    topVig.addColorStop(0, 'rgba(0, 0, 0, 0.78)')
     topVig.addColorStop(1, 'rgba(0, 0, 0, 0)')
     ctx.fillStyle = topVig
-    ctx.fillRect(0, 0, W, 410 * s)
+    ctx.fillRect(0, 0, W, 520 * s)
 
     const botVig = ctx.createLinearGradient(0, H - 380 * s, 0, H)
     botVig.addColorStop(0, 'rgba(0, 0, 0, 0)')
@@ -352,7 +352,7 @@ export class StudioVideoRecorder {
 
     if (this.logoReady && this.logoImage && this.logoImage.naturalWidth > 0) {
       const logoCx = W / 2
-      const logoCy = 104 * s
+      const logoCy = 235 * s
       const logoRadius = 56 * s
       ctx.save()
       ctx.shadowColor = 'rgba(0, 0, 0, 0.75)'
@@ -386,7 +386,7 @@ export class StudioVideoRecorder {
     ctx.font = `800 ${46 * s}px "Cinzel", serif`
     ctx.shadowColor = 'rgba(0, 0, 0, 0.7)'
     ctx.shadowBlur = 16 * s
-    ctx.fillText(displayTitle, W / 2, 198 * s, W - 120 * s)
+    ctx.fillText(displayTitle, W / 2, 325 * s, W - 120 * s)
     ctx.restore()
 
     const ov = state.settings.overlays
@@ -399,8 +399,8 @@ export class StudioVideoRecorder {
       ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
       ctx.shadowBlur = 22 * s
       ctx.fillStyle = '#ffffff'
-      ctx.font = `900 ${52 * s}px "Plus Jakarta Sans", sans-serif`
-      drawWrappedText(ctx, ov.openingText.toUpperCase(), W / 2, 315 * s, W - 140 * s, 64 * s, 2)
+      ctx.font = `900 ${50 * s}px "Plus Jakarta Sans", sans-serif`
+      drawWrappedText(ctx, ov.openingText.toUpperCase(), W / 2, 425 * s, W - 140 * s, 60 * s, 2)
       ctx.restore()
     } else if (state.phase === 'setup') {
       const span = Math.max(0.01, state.bounds.setupEnd - state.bounds.introEnd)
@@ -415,7 +415,7 @@ export class StudioVideoRecorder {
       ctx.textBaseline = 'middle'
       ctx.fillStyle = '#fde68a'
       ctx.font = `800 ${36 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(msg, W / 2, 315 * s, W - 140 * s)
+      ctx.fillText(msg, W / 2, 425 * s, W - 140 * s)
       ctx.restore()
 
       if (cdIdx >= 0) {
@@ -437,17 +437,17 @@ export class StudioVideoRecorder {
       ctx.textBaseline = 'middle'
       ctx.fillStyle = 'rgba(253, 230, 138, 0.92)'
       ctx.font = `800 ${30 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(ov.challengeText.toUpperCase(), W / 2, 305 * s, W - 140 * s)
+      ctx.fillText(ov.challengeText.toUpperCase(), W / 2, 415 * s, W - 140 * s)
       ctx.restore()
     } else if (state.phase === 'thinking') {
       const tSpan = Math.max(0.01, state.bounds.thinkingEnd - state.bounds.actionEnd)
       const remRatio = 1 - Math.min(1, Math.max(0, (state.progress - state.bounds.actionEnd) / tSpan))
       const secLeft = Math.max(1, Math.ceil(remRatio * Math.max(3, Math.round(tSpan * state.totalDurationSec))))
       const prompt = (ov.questionText.trim() || state.questionLabel).toUpperCase()
-      drawCenteredBanner(ctx, W / 2, 325 * s, W - 120 * s, 130 * s, s, prompt, `TIME TO GUESS: ${secLeft}S`)
+      drawCenteredBanner(ctx, W / 2, 435 * s, W - 120 * s, 130 * s, s, prompt, `TIME TO GUESS: ${secLeft}S`)
     } else if (state.phase === 'reveal' && !state.config.revealAnswer) {
       const prompt = (ov.questionText.trim() || state.questionLabel).toUpperCase()
-      drawCenteredBanner(ctx, W / 2, 325 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
+      drawCenteredBanner(ctx, W / 2, 435 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
     }
 
     const capX = 64 * s
