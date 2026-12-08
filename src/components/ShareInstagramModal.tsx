@@ -3,8 +3,11 @@ import {
   Camera,
   Check,
   Copy,
+  Download,
+  ExternalLink,
   Plus,
   Send,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react'
@@ -15,7 +18,7 @@ import type {
   ScheduledPostItem,
   StudioSettings,
 } from '../types/studio'
-import { buildReelCaption } from '../utils/shareVideo'
+import { buildReelCaption, downloadRecordedClip } from '../utils/shareVideo'
 
 interface ShareInstagramModalProps {
   clip: RecordedVideoAsset
@@ -24,6 +27,33 @@ interface ShareInstagramModalProps {
   onSchedulePost: (post: ScheduledPostItem) => Promise<void>
   onClose: () => void
 }
+
+const DIRECT_PLATFORMS = [
+  {
+    id: 'meta-suite',
+    label: 'Meta Business Suite',
+    url: 'https://business.facebook.com/',
+    badge: 'Best for Multi-Page',
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    url: 'https://www.instagram.com/',
+    badge: 'Reels Upload',
+  },
+  {
+    id: 'facebook',
+    label: 'Facebook',
+    url: 'https://www.facebook.com/',
+    badge: 'Reels / Post',
+  },
+  {
+    id: 'youtube',
+    label: 'YouTube',
+    url: 'https://studio.youtube.com/',
+    badge: 'Shorts Upload',
+  },
+] as const
 
 export function ShareInstagramModal({
   clip,
@@ -42,6 +72,10 @@ export function ShareInstagramModal({
   const [isSaving, setIsSaving] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [copied, setCopied] = useState(false)
+  const [sharedPlatform, setSharedPlatform] = useState<{
+    label: string
+    url: string
+  } | null>(null)
 
   const toggleAccount = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
@@ -65,6 +99,42 @@ export function ShareInstagramModal({
       instagramAccounts: settings.instagramAccounts.filter((a) => a.id !== id),
     })
     setSelectedIds((prev) => prev.filter((x) => x !== id))
+  }
+
+  const handlePlatformClick = async (platform: { label: string; url: string }) => {
+    try {
+      await navigator.clipboard.writeText(caption)
+    } catch {
+      // Ignore clipboard permission fallback
+    }
+
+    const fileName = `${clip.gameId}-9x16-${clip.durationSec}s.${clip.fileExtension}`
+    const file = new File([clip.blob], fileName, {
+      type: clip.mimeType || (clip.fileExtension === 'mp4' ? 'video/mp4' : 'video/webm'),
+    })
+    const nav = typeof navigator !== 'undefined'
+      ? (navigator as Navigator & { canShare?: (data: ShareData) => boolean })
+      : undefined
+
+    let usedNativeShare = false
+    if (nav && 'share' in nav) {
+      try {
+        const payload: ShareData = { title: clip.gameTitle, text: caption, files: [file] }
+        if (!nav.canShare || nav.canShare(payload)) {
+          await nav.share(payload)
+          usedNativeShare = true
+        }
+      } catch {
+        // Fallback cleanly to file download + open platform tab
+      }
+    }
+
+    if (!usedNativeShare) {
+      downloadRecordedClip(clip)
+      window.open(platform.url, '_blank', 'noopener,noreferrer')
+    }
+
+    setSharedPlatform(platform)
   }
 
   const handleSchedule = async () => {
@@ -122,7 +192,7 @@ export function ShareInstagramModal({
             </div>
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900">
-                Share &amp; Schedule Video
+                Share Video &amp; Schedule
               </h2>
               <p className="text-[11px] text-slate-500">
                 {clip.gameTitle} • {clip.durationSec}s ({clip.width}×{clip.height} .{clip.fileExtension.toUpperCase()})
@@ -139,11 +209,86 @@ export function ShareInstagramModal({
           </button>
         </div>
 
-        <div className="mt-4 space-y-4">
-          <div>
-            <p className="mb-2 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
-              1. Select Connected Account(s)
+        <div className="mt-4 space-y-5">
+          {/* 1. Direct App Export + Auto Copy Caption & Hashtags */}
+          <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-4">
+            <p className="mb-1 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-800 uppercase">
+              <Share2 className="h-3.5 w-3.5 text-violet-600" />
+              1. Share Directly to App (Auto Download + Copy Caption &amp; 5 Hashtags)
             </p>
+            <p className="mb-3 text-[11px] text-slate-600">
+              Click any app below to download your video, copy caption + 5 hashtags automatically, and open that app:
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {DIRECT_PLATFORMS.map((pf) => (
+                <button
+                  key={pf.id}
+                  type="button"
+                  onClick={() => void handlePlatformClick(pf)}
+                  className="flex flex-col items-start rounded-xl border border-violet-200 bg-white px-3.5 py-2.5 text-left transition hover:border-violet-600 hover:bg-violet-50"
+                >
+                  <span className="flex w-full items-center justify-between text-xs font-extrabold text-slate-900">
+                    {pf.label}
+                    <ExternalLink className="h-3.5 w-3.5 text-violet-600" />
+                  </span>
+                  <span className="mt-0.5 text-[10px] font-semibold text-violet-700">{pf.badge}</span>
+                </button>
+              ))}
+            </div>
+
+            {sharedPlatform && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-950">
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <Download className="h-4 w-4 shrink-0 text-emerald-700" />
+                  Video downloaded &amp; caption + hashtags copied for {sharedPlatform.label}!
+                </span>
+                <a
+                  href={sharedPlatform.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
+                >
+                  Open {sharedPlatform.label}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* 2. Editable Caption & 5 Hashtags */}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <p className="text-[11px] font-bold tracking-wider text-violet-700 uppercase">
+                2. Caption &amp; Top 5 Hashtags
+              </p>
+              <button
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(caption)
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 1800)
+                }}
+                className="flex items-center gap-1 text-[11px] font-bold text-violet-700 hover:text-violet-900"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? 'Copied' : 'Copy Caption'}
+              </button>
+            </div>
+            <textarea
+              rows={5}
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              className="w-full rounded-xl border border-violet-200 bg-white p-3 text-xs leading-relaxed text-slate-800 outline-none focus:border-violet-600"
+            />
+          </div>
+
+          {/* 3. Schedule to Queue */}
+          <div className="space-y-3 border-t border-violet-100 pt-4">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
+              <CalendarClock className="h-3.5 w-3.5" />
+              3. Or Add to Scheduled Queue
+            </p>
+
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {settings.instagramAccounts.map((acc) => {
                 const selected = selectedIds.includes(acc.id)
@@ -151,7 +296,7 @@ export function ShareInstagramModal({
                   <div
                     key={acc.id}
                     onClick={() => toggleAccount(acc.id)}
-                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2.5 transition ${
+                    className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 transition ${
                       selected
                         ? 'border-violet-600 bg-violet-50 text-violet-950'
                         : 'border-slate-200 bg-white text-slate-700'
@@ -185,7 +330,7 @@ export function ShareInstagramModal({
               })}
             </div>
 
-            <div className="mt-2.5 flex gap-2">
+            <div className="flex gap-2">
               <input
                 type="text"
                 placeholder="Add account handle (e.g. @youth_reels_3)"
@@ -202,13 +347,7 @@ export function ShareInstagramModal({
                 Add Account
               </button>
             </div>
-          </div>
 
-          <div>
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
-              <CalendarClock className="h-3.5 w-3.5" />
-              2. Schedule Publish Date &amp; Time
-            </p>
             <div className="grid grid-cols-2 gap-3">
               <input
                 type="date"
@@ -223,49 +362,23 @@ export function ShareInstagramModal({
                 className="rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-violet-600"
               />
             </div>
-          </div>
 
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <p className="text-[11px] font-bold tracking-wider text-violet-700 uppercase">
-                3. Caption &amp; Hashtags
+            {errorMsg && (
+              <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+                {errorMsg}
               </p>
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(caption)
-                  setCopied(true)
-                  window.setTimeout(() => setCopied(false), 1800)
-                }}
-                className="flex items-center gap-1 text-[11px] font-bold text-violet-700 hover:text-violet-900"
-              >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? 'Copied' : 'Copy Caption'}
-              </button>
-            </div>
-            <textarea
-              rows={4}
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              className="w-full rounded-xl border border-violet-200 bg-white p-3 text-xs leading-relaxed text-slate-800 outline-none focus:border-violet-600"
-            />
+            )}
+
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={() => void handleSchedule()}
+              className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs tracking-wider uppercase"
+            >
+              <Send className="h-4 w-4" />
+              {isSaving ? 'Adding to Scheduled...' : `Schedule for ${publishTime} (${publishDate})`}
+            </button>
           </div>
-
-          {errorMsg && (
-            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
-              {errorMsg}
-            </p>
-          )}
-
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={() => void handleSchedule()}
-            className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs tracking-wider uppercase"
-          >
-            <Send className="h-4 w-4" />
-            {isSaving ? 'Adding to Scheduled...' : `Schedule for ${publishTime} (${publishDate})`}
-          </button>
         </div>
       </div>
     </div>

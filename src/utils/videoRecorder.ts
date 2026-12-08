@@ -28,7 +28,7 @@ const QUALITY_MAP: Record<VideoQuality, { width: number; height: number; bitrate
   '540p': { width: 540, height: 960, bitrate: 2_400_000 },
 }
 
-export function detectBestMimeType(): {
+export function detectBestMimeType(hasAudio: boolean): {
   mimeType: string
   extension: 'mp4' | 'webm'
 } {
@@ -36,26 +36,24 @@ export function detectBestMimeType(): {
     return { mimeType: 'video/webm', extension: 'webm' }
   }
 
-  const mp4Candidates = [
-    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-    'video/mp4;codecs=avc1',
-    'video/mp4',
-  ]
-  const webmCandidates = [
-    'video/webm;codecs=vp9,opus',
-    'video/webm;codecs=vp8,opus',
-    'video/webm;codecs=vp9',
-    'video/webm',
-  ]
+  const candidates: Array<{ mimeType: string; extension: 'mp4' | 'webm' }> = hasAudio
+    ? [
+        { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', extension: 'mp4' },
+        { mimeType: 'video/webm;codecs=vp9,opus', extension: 'webm' },
+        { mimeType: 'video/webm;codecs=vp8,opus', extension: 'webm' },
+        { mimeType: 'video/mp4', extension: 'mp4' },
+        { mimeType: 'video/webm', extension: 'webm' },
+      ]
+    : [
+        { mimeType: 'video/mp4;codecs=avc1.42E01E', extension: 'mp4' },
+        { mimeType: 'video/mp4', extension: 'mp4' },
+        { mimeType: 'video/webm;codecs=vp9', extension: 'webm' },
+        { mimeType: 'video/webm', extension: 'webm' },
+      ]
 
-  for (const mime of mp4Candidates) {
-    if (MediaRecorder.isTypeSupported(mime)) {
-      return { mimeType: mime, extension: 'mp4' }
-    }
-  }
-  for (const mime of webmCandidates) {
-    if (MediaRecorder.isTypeSupported(mime)) {
-      return { mimeType: mime, extension: 'webm' }
+  for (const c of candidates) {
+    if (MediaRecorder.isTypeSupported(c.mimeType)) {
+      return c
     }
   }
 
@@ -128,27 +126,31 @@ export class StudioVideoRecorder {
     this.chunks = []
     this.isPaused = false
     this.capturedThumbUrl = ''
-    this.mimeInfo = detectBestMimeType()
 
     this.drawFrame(getWebGLCanvas(), state)
 
     const videoStream = compositor.captureStream(state.settings.fps)
     const audioStream = audioEngine.getRecordingAudioStream(state.settings)
-    const combinedTracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()]
-    if (audioStream) {
-      combinedTracks.push(...audioStream.getAudioTracks())
-    }
+    const audioTracks = audioStream ? audioStream.getAudioTracks() : []
+    const combinedTracks: MediaStreamTrack[] = [...videoStream.getVideoTracks(), ...audioTracks]
     const combinedStream = new MediaStream(combinedTracks)
     this.activeStream = combinedStream
+    this.mimeInfo = detectBestMimeType(audioTracks.length > 0)
 
     try {
-      const options: MediaRecorderOptions = {
-        videoBitsPerSecond: preset.bitrate,
+      let recorder: MediaRecorder
+      try {
+        const options: MediaRecorderOptions = {
+          videoBitsPerSecond: preset.bitrate,
+        }
+        if (this.mimeInfo.mimeType) {
+          options.mimeType = this.mimeInfo.mimeType
+        }
+        recorder = new MediaRecorder(combinedStream, options)
+      } catch {
+        // Fallback cleanly to browser default muxer if strict MIME option fails
+        recorder = new MediaRecorder(combinedStream)
       }
-      if (this.mimeInfo.mimeType) {
-        options.mimeType = this.mimeInfo.mimeType
-      }
-      const recorder = new MediaRecorder(combinedStream, options)
       this.recorder = recorder
 
       recorder.ondataavailable = (ev) => {
@@ -168,7 +170,6 @@ export class StudioVideoRecorder {
         const finalMime = recorder.mimeType || this.mimeInfo.mimeType || 'video/webm'
         const ext: 'mp4' | 'webm' = finalMime.includes('mp4') ? 'mp4' : 'webm'
         const blob = new Blob(this.chunks, { type: finalMime })
-        const objectUrl = URL.createObjectURL(blob)
         const latestState = getState()
 
         if (!this.capturedThumbUrl && this.compositorCanvas) {
@@ -186,6 +187,12 @@ export class StudioVideoRecorder {
         this.isPaused = false
         this.compositorCanvas = null
 
+        if (blob.size === 0) {
+          onError('Recorded video was empty (0 bytes). Please try again or switch quality to 720p.')
+          return
+        }
+
+        const objectUrl = URL.createObjectURL(blob)
         onStopComplete({
           id: `clip-${Date.now()}`,
           gameId: latestState.game.id,
@@ -207,7 +214,7 @@ export class StudioVideoRecorder {
         })
       }
 
-      recorder.start(400)
+      recorder.start(250)
       this.isActive = true
       this.lastDrawAt = 0
 
@@ -268,6 +275,9 @@ export class StudioVideoRecorder {
     this.isPaused = false
     if (this.recorder && this.recorder.state !== 'inactive') {
       try {
+        if (typeof this.recorder.requestData === 'function') {
+          this.recorder.requestData()
+        }
         this.recorder.stop()
       } catch {
         this.cleanupTracks()

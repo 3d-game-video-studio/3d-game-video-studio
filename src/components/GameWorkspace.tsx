@@ -301,6 +301,7 @@ export function GameWorkspace({
       }
 
       if (nextPhase === 'action' && game.sfxProfile === 'wheel') {
+        audioEngine.startSpinSound()
         audioEngine.updateSpinSound(getSpinMotionSpeed(getActionProgress(p, bounds), 0, 1))
       }
 

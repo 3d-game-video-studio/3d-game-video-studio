@@ -5,6 +5,7 @@ class StudioAudioEngine {
   private masterGain: GainNode | null = null
   private sfxGain: GainNode | null = null
   private streamDest: MediaStreamAudioDestinationNode | null = null
+  private keeperStarted = false
   private lastTickTime = 0
 
   // Continuous spinning rotor sound nodes
@@ -31,6 +32,22 @@ class StudioAudioEngine {
 
       this.masterGain.connect(this.ctx.destination)
       this.masterGain.connect(this.streamDest)
+    }
+
+    if (!this.keeperStarted && this.streamDest) {
+      this.keeperStarted = true
+      try {
+        // Silent 1Hz keeper oscillator keeps MediaStreamAudioDestinationNode clocked for MediaRecorder
+        const keeperOsc = this.ctx.createOscillator()
+        const keeperGain = this.ctx.createGain()
+        keeperOsc.frequency.value = 1
+        keeperGain.gain.value = 0.00001
+        keeperOsc.connect(keeperGain)
+        keeperGain.connect(this.streamDest)
+        keeperOsc.start()
+      } catch {
+        // Ignore
+      }
     }
 
     if (this.ctx.state === 'suspended') {
@@ -91,11 +108,11 @@ class StudioAudioEngine {
     humOsc.frequency.setValueAtTime(105, now)
 
     const humGain = ctx.createGain()
-    humGain.gain.setValueAtTime(0.28, now)
+    humGain.gain.setValueAtTime(0.45, now)
 
     const spinGain = ctx.createGain()
     spinGain.gain.setValueAtTime(0.001, now)
-    spinGain.gain.linearRampToValueAtTime(0.18, now + 0.25)
+    spinGain.gain.linearRampToValueAtTime(0.36, now + 0.18)
 
     noiseSrc.connect(filter)
     filter.connect(spinGain)
@@ -121,9 +138,9 @@ class StudioAudioEngine {
     }
     const s = Math.max(0, Math.min(1, speedRatio))
     const now = this.ctx.currentTime
-    this.spinFilter.frequency.setTargetAtTime(240 + s * 1150, now, 0.06)
-    this.spinHumOsc.frequency.setTargetAtTime(68 + s * 98, now, 0.06)
-    this.spinGain.gain.setTargetAtTime(0.02 + s * 0.2, now, 0.06)
+    this.spinFilter.frequency.setTargetAtTime(280 + s * 1250, now, 0.05)
+    this.spinHumOsc.frequency.setTargetAtTime(75 + s * 110, now, 0.05)
+    this.spinGain.gain.setTargetAtTime(0.14 + s * 0.28, now, 0.05)
   }
 
   public stopSpinSound(): void {
@@ -173,8 +190,8 @@ class StudioAudioEngine {
     bodyOsc.frequency.setValueAtTime(240 * pitchFactor, now)
     bodyOsc.frequency.exponentialRampToValueAtTime(95, now + 0.036)
 
-    gain.gain.setValueAtTime(0.28, now)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042)
+    gain.gain.setValueAtTime(0.42, now)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048)
 
     osc.connect(gain)
     bodyOsc.connect(gain)
@@ -251,8 +268,8 @@ class StudioAudioEngine {
     }
 
     gain.gain.setValueAtTime(0.001, now)
-    gain.gain.linearRampToValueAtTime(isGo ? 0.38 : 0.28, now + 0.02)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.42 : 0.22))
+    gain.gain.linearRampToValueAtTime(isGo ? 0.45 : 0.34, now + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.44 : 0.24))
 
     osc.connect(gain)
     gain.connect(this.sfxGain)

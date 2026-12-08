@@ -1,20 +1,27 @@
 import type { RecordedVideoAsset, StudioSettings } from '../types/studio'
 
 export function buildReelCaption(clip: RecordedVideoAsset | null, settings: StudioSettings): string {
+  const isWheel = clip?.gameId === 'lucky-number-wheel'
   const title = clip ? clip.gameTitle : '3D Challenge Reel'
-  const { openingText, questionText, engagementText, endingText } = settings.overlays
+  const hook = isWheel ? 'CHOOSE YOUR LUCKY NUMBER!' : 'CAN YOU FIND THE BALL?'
+  const question = isWheel ? 'COMMENT YOUR LUCKY NUMBER!' : 'WHICH CUP HOLDS THE BALL?'
+  const { engagementText, endingText } = settings.overlays
+  const hashtags = isWheel
+    ? '#LuckyNumber #SpinTheWheel #NumberChallenge #ReelsGame #YouthGames'
+    : '#CupAndBall #ShellGame #VisualChallenge #ReelsGame #YouthGames'
+
   return [
-    `${title} — ${openingText}`,
+    `${title} — ${hook}`,
     '',
-    `${questionText}`,
+    `${question}`,
     `${engagementText}`,
     '',
     `${endingText}`,
     '',
-    '#3DChallenge #ReelsGame #VisualChallenge #MindGame #InstagramReels',
-  ]
-    .filter((line) => line !== undefined)
-    .join('\n')
+    '🎁 ऐसे मजेदार गेम खेलें और शानदार Rewards जीतें! हमारे पेज के Bio में दिए गए Telegram लिंक से चैनल से जुड़ें। 🎉',
+    '',
+    hashtags,
+  ].join('\n')
 }
 
 export async function shareClipDirectlyToApp(
