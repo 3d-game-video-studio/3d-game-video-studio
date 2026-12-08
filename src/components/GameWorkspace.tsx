@@ -490,29 +490,29 @@ export function GameWorkspace({
               )
             })()}
 
-            <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 text-center">
-              <div className="rounded-2xl border border-amber-400/55 bg-slate-950/75 px-3 py-2.5 backdrop-blur-sm">
+            <div className="pointer-events-none absolute inset-x-6 bottom-2.5 z-20 text-center">
+              <div className="rounded-xl border border-amber-400/50 bg-slate-950/75 px-3 py-1.5 backdrop-blur-sm">
                 {(phase === 'reveal' || phase === 'ending') && config.revealAnswer ? (
                   <>
-                    <p className="text-[10px] font-bold tracking-[0.22em] text-amber-300 uppercase">
+                    <p className="text-[8px] font-bold tracking-[0.2em] text-amber-300 uppercase">
                       {ov.answerPrefixText.trim() ||
                         (phase === 'ending' ? 'VERIFIED RESULT' : 'FINAL RESULT')}
                     </p>
-                    <p className="font-display mt-0.5 text-lg font-black text-white uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xl">
+                    <p className="font-display mt-0.5 text-sm font-black whitespace-nowrap text-white uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-base">
                       {resolvedAnswerLabel}
                     </p>
-                    <p className="mt-0.5 text-[10px] font-semibold text-amber-200 uppercase">
+                    <p className="text-[9px] font-semibold text-amber-200 uppercase">
                       {phase === 'ending' ? ov.endingText : ov.engagementText}
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="text-[11px] font-bold text-amber-200 uppercase">
+                    <p className="text-[10px] font-bold text-amber-200 uppercase">
                       {phase === 'ending'
                         ? ov.endingText
                         : ov.questionText.trim() || resolvedQuestionLabel}
                     </p>
-                    <p className="mt-0.5 text-[10px] font-semibold text-slate-200 uppercase">
+                    <p className="text-[9px] font-semibold text-slate-200 uppercase">
                       {ov.engagementText}
                     </p>
                   </>

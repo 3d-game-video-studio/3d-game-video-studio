@@ -450,35 +450,35 @@ export class StudioVideoRecorder {
       drawCenteredBanner(ctx, W / 2, 435 * s, W - 120 * s, 120 * s, s, prompt, ov.engagementText.toUpperCase())
     }
 
-    const capX = 64 * s
-    const capY = 1495 * s
-    const capW = W - 128 * s
-    const capH = 270 * s
+    const capX = 110 * s
+    const capY = 1605 * s
+    const capW = W - 220 * s
+    const capH = 165 * s
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'
-    roundRectFill(ctx, capX, capY, capW, capH, 30 * s)
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.72)'
-    ctx.lineWidth = 3 * s
-    roundRectStroke(ctx, capX, capY, capW, capH, 30 * s)
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.75)'
+    roundRectFill(ctx, capX, capY, capW, capH, 22 * s)
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)'
+    ctx.lineWidth = 2.5 * s
+    roundRectStroke(ctx, capX, capY, capW, capH, 22 * s)
 
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
     if ((state.phase === 'reveal' || state.phase === 'ending') && state.config.revealAnswer) {
       ctx.fillStyle = '#fde68a'
-      ctx.font = `800 ${26 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.font = `800 ${20 * s}px "Plus Jakarta Sans", sans-serif`
       const prefix =
         ov.answerPrefixText.trim() || (state.phase === 'ending' ? 'VERIFIED RESULT' : 'FINAL RESULT')
-      ctx.fillText(prefix.toUpperCase(), W / 2, capY + 54 * s, capW - 80 * s)
+      ctx.fillText(prefix.toUpperCase(), W / 2, capY + 34 * s, capW - 56 * s)
 
       ctx.fillStyle = '#ffffff'
-      ctx.font = `900 ${54 * s}px "Cinzel", serif`
-      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, capY + 132 * s, capW - 70 * s)
+      ctx.font = `900 ${38 * s}px "Cinzel", serif`
+      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, capY + 84 * s, capW - 56 * s)
 
       ctx.fillStyle = '#fde68a'
-      ctx.font = `700 ${24 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.font = `700 ${19 * s}px "Plus Jakarta Sans", sans-serif`
       const subText = state.phase === 'ending' ? ov.endingText : ov.engagementText
-      ctx.fillText(subText.toUpperCase(), W / 2, capY + 216 * s, capW - 80 * s)
+      ctx.fillText(subText.toUpperCase(), W / 2, capY + 134 * s, capW - 56 * s)
     } else {
       const bottomTop =
         state.phase === 'ending'
@@ -486,12 +486,12 @@ export class StudioVideoRecorder {
           : ov.questionText.trim() || state.questionLabel
 
       ctx.fillStyle = '#fde68a'
-      ctx.font = `800 ${32 * s}px "Plus Jakarta Sans", sans-serif`
-      drawWrappedText(ctx, bottomTop.toUpperCase(), W / 2, capY + 86 * s, capW - 80 * s, 42 * s, 2)
+      ctx.font = `800 ${24 * s}px "Plus Jakarta Sans", sans-serif`
+      drawWrappedText(ctx, bottomTop.toUpperCase(), W / 2, capY + 56 * s, capW - 56 * s, 32 * s, 2)
 
       ctx.fillStyle = '#e2e8f0'
-      ctx.font = `700 ${26 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 205 * s, capW - 80 * s)
+      ctx.font = `700 ${20 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 126 * s, capW - 56 * s)
     }
   }
 }
