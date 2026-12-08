@@ -40,7 +40,10 @@ export function StudioLighting({
     t.repeat.set(5, 4)
     return t
   }, [])
-  useEffect(() => () => woodTex.dispose(), [woodTex])
+  useEffect(() => {
+    woodTex.needsUpdate = true
+    return () => woodTex.dispose()
+  }, [woodTex])
 
   useFrame((_, delta) => {
     const ov = cameraOverrideRef?.current

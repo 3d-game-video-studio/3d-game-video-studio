@@ -39,6 +39,8 @@ export function SpinWheelPlatter3D({
   const wheelTexture = useMemo(() => createWheelTexture(options), [options])
   const woodTex = useMemo(() => createWoodGrainTexture('mahogany'), [])
   useEffect(() => {
+    wheelTexture.needsUpdate = true
+    woodTex.needsUpdate = true
     return () => {
       wheelTexture.dispose()
       woodTex.dispose()
@@ -123,12 +125,10 @@ export function SpinWheelPlatter3D({
           </mesh>
           <mesh position={[0, 0, 0.13]}>
             <circleGeometry args={[2.02, 64]} />
-            <meshPhysicalMaterial
+            <meshStandardMaterial
               map={wheelTexture}
-              metalness={0.14}
-              roughness={0.22}
-              clearcoat={0.7}
-              clearcoatRoughness={0.12}
+              metalness={0.08}
+              roughness={0.28}
             />
           </mesh>
 

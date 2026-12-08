@@ -93,6 +93,12 @@ export function CupShuffleArena3D({
   }, [])
 
   useEffect(() => {
+    feltTex.needsUpdate = true
+    woodRailTex.needsUpdate = true
+    cupWoodTex.needsUpdate = true
+    badgeTextures.forEach((t) => {
+      t.needsUpdate = true
+    })
     return () => {
       feltTex.dispose()
       woodRailTex.dispose()
