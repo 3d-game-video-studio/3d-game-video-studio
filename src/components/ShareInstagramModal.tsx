@@ -3,21 +3,25 @@ import {
   Camera,
   Check,
   Copy,
-  Download,
   Plus,
   Send,
-  Share2,
   Trash2,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
-import type { InstagramAccount, RecordedVideoAsset, StudioSettings } from '../types/studio'
-import { buildReelCaption, downloadRecordedClip, shareClipDirectlyToApp } from '../utils/shareVideo'
+import type {
+  InstagramAccount,
+  RecordedVideoAsset,
+  ScheduledPostItem,
+  StudioSettings,
+} from '../types/studio'
+import { buildReelCaption } from '../utils/shareVideo'
 
 interface ShareInstagramModalProps {
   clip: RecordedVideoAsset
   settings: StudioSettings
   onUpdateSettings: (patch: Partial<StudioSettings>) => void
+  onSchedulePost: (post: ScheduledPostItem) => Promise<void>
   onClose: () => void
 }
 
@@ -25,6 +29,7 @@ export function ShareInstagramModal({
   clip,
   settings,
   onUpdateSettings,
+  onSchedulePost,
   onClose,
 }: ShareInstagramModalProps) {
   const [selectedIds, setSelectedIds] = useState<string[]>(
@@ -34,8 +39,8 @@ export function ShareInstagramModal({
   const [publishTime, setPublishTime] = useState('18:00')
   const [publishDate, setPublishDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [caption, setCaption] = useState(() => buildReelCaption(clip, settings))
-  const [isSending, setIsSending] = useState(false)
-  const [statusMessage, setStatusMessage] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
   const [copied, setCopied] = useState(false)
 
   const toggleAccount = (id: string) => {
@@ -62,53 +67,49 @@ export function ShareInstagramModal({
     setSelectedIds((prev) => prev.filter((x) => x !== id))
   }
 
-  const handlePublishOrSchedule = async () => {
+  const handleSchedule = async () => {
     if (selectedIds.length === 0) {
-      setStatusMessage('Please select at least one Instagram account first.')
+      setErrorMsg('Please select at least one connected account.')
       return
     }
     const chosenHandles = settings.instagramAccounts
       .filter((a) => selectedIds.includes(a.id))
       .map((a) => a.handle)
 
-    const webhook = settings.publishingWebhookUrl.trim()
-    if (webhook) {
-      setIsSending(true)
-      setStatusMessage('')
-      try {
-        const form = new FormData()
-        form.append('video', clip.blob, `${clip.gameId}.${clip.fileExtension}`)
-        form.append('accounts', JSON.stringify(chosenHandles))
-        form.append('publishAt', `${publishDate}T${publishTime}:00`)
-        form.append('caption', caption)
-        form.append('gameTitle', clip.gameTitle)
+    const scheduledAtIso = `${publishDate}T${publishTime}:00`
+    const scheduledLabel = `${publishDate} at ${publishTime}`
 
-        const resp = await fetch(webhook, { method: 'POST', body: form })
-        if (!resp.ok) {
-          throw new Error(`Server responded ${resp.status}`)
-        }
-        setStatusMessage(
-          `Scheduled on your publishing server for ${chosenHandles.join(', ')} at ${publishDate} ${publishTime}!`,
-        )
-      } catch (err) {
-        setStatusMessage(
-          `Backend server error: ${err instanceof Error ? err.message : 'Request failed'}. Downloaded video cleanly instead.`,
-        )
-      } finally {
-        setIsSending(false)
-      }
-      return
-    }
-
+    setIsSaving(true)
+    setErrorMsg('')
     try {
-      await navigator.clipboard.writeText(caption)
+      const clonedBlob = clip.blob.slice(0, clip.blob.size, clip.blob.type)
+      const post: ScheduledPostItem = {
+        id: `sched-${Date.now()}`,
+        clipId: clip.id,
+        gameId: clip.gameId,
+        gameTitle: clip.gameTitle,
+        resultLabel: clip.resultLabel,
+        thumbnailDataUrl: clip.thumbnailDataUrl,
+        blob: clonedBlob,
+        objectUrl: URL.createObjectURL(clonedBlob),
+        mimeType: clip.mimeType,
+        fileExtension: clip.fileExtension,
+        durationSec: clip.durationSec,
+        width: clip.width,
+        height: clip.height,
+        accounts: chosenHandles,
+        scheduledAtIso,
+        scheduledLabel,
+        caption,
+        status: 'scheduled',
+      }
+      await onSchedulePost(post)
+      onClose()
     } catch {
-      // Ignore clipboard error
+      setErrorMsg('Could not schedule video. Please try again.')
+    } finally {
+      setIsSaving(false)
     }
-    downloadRecordedClip(clip)
-    setStatusMessage(
-      `Video exported & caption copied for ${chosenHandles.join(', ')} (${publishDate} at ${publishTime}). Direct hands-free auto-posting requires connecting your Meta Graph API / Scheduler Backend URL (or scheduling in Meta Business Suite).`,
-    )
   }
 
   return (
@@ -121,7 +122,7 @@ export function ShareInstagramModal({
             </div>
             <div>
               <h2 className="font-display text-lg font-bold text-slate-900">
-                Share &amp; Schedule to Instagram
+                Share &amp; Schedule Video
               </h2>
               <p className="text-[11px] text-slate-500">
                 {clip.gameTitle} • {clip.durationSec}s ({clip.width}×{clip.height} .{clip.fileExtension.toUpperCase()})
@@ -141,7 +142,7 @@ export function ShareInstagramModal({
         <div className="mt-4 space-y-4">
           <div>
             <p className="mb-2 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
-              1. Select Instagram Account(s)
+              1. Select Connected Account(s)
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {settings.instagramAccounts.map((acc) => {
@@ -187,7 +188,7 @@ export function ShareInstagramModal({
             <div className="mt-2.5 flex gap-2">
               <input
                 type="text"
-                placeholder="Add Instagram handle (e.g. @youth_reels_3)"
+                placeholder="Add account handle (e.g. @youth_reels_3)"
                 value={newHandle}
                 onChange={(e) => setNewHandle(e.target.value)}
                 className="flex-1 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-600"
@@ -198,7 +199,7 @@ export function ShareInstagramModal({
                 className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800 hover:bg-violet-100"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Page
+                Add Account
               </button>
             </div>
           </div>
@@ -206,7 +207,7 @@ export function ShareInstagramModal({
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-700 uppercase">
               <CalendarClock className="h-3.5 w-3.5" />
-              2. Publish Date &amp; Time
+              2. Schedule Publish Date &amp; Time
             </p>
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -250,49 +251,21 @@ export function ShareInstagramModal({
             />
           </div>
 
-          <div className="rounded-2xl border border-violet-100 bg-violet-50/60 p-3.5">
-            <label className="mb-1 block text-[11px] font-semibold text-slate-700">
-              Auto-Publish Backend Webhook URL (Optional — for unattended timed posting via Meta Graph API / Server)
-            </label>
-            <input
-              type="url"
-              placeholder="https://your-scheduler-server.com/api/schedule-instagram"
-              value={settings.publishingWebhookUrl}
-              onChange={(e) => onUpdateSettings({ publishingWebhookUrl: e.target.value })}
-              className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-600"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <button
-              type="button"
-              disabled={isSending}
-              onClick={() => void handlePublishOrSchedule()}
-              className="btn-gold flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs tracking-wider uppercase sm:col-span-2"
-            >
-              <Send className="h-4 w-4" />
-              {settings.publishingWebhookUrl.trim()
-                ? isSending
-                  ? 'Scheduling...'
-                  : `Publish at ${publishTime}`
-                : `Export & Schedule (${publishTime})`}
-            </button>
-            <button
-              type="button"
-              onClick={() => void shareClipDirectlyToApp(clip, settings).then((r) => setStatusMessage(r.message))}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 hover:bg-violet-50"
-            >
-              <Share2 className="h-4 w-4 text-violet-600" />
-              Mobile App
-            </button>
-          </div>
-
-          {statusMessage && (
-            <div className="flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50 p-3 text-xs leading-relaxed text-violet-950">
-              <Download className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" />
-              <span>{statusMessage}</span>
-            </div>
+          {errorMsg && (
+            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+              {errorMsg}
+            </p>
           )}
+
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={() => void handleSchedule()}
+            className="btn-gold flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs tracking-wider uppercase"
+          >
+            <Send className="h-4 w-4" />
+            {isSaving ? 'Adding to Scheduled...' : `Schedule for ${publishTime} (${publishDate})`}
+          </button>
         </div>
       </div>
     </div>

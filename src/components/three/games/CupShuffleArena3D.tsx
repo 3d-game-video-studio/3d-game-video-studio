@@ -53,8 +53,8 @@ export function CupShuffleArena3D({
   desiredFinalSlot,
   shuffleCount,
   difficulty,
-  speedMultiplier,
-  revealAnswer,
+  speedMultiplier: _speedMultiplier,
+  revealAnswer: _revealAnswer,
   cameraMode,
   progress,
   actionProgress,
@@ -156,12 +156,9 @@ export function CupShuffleArena3D({
       cupTiltX[plan.ballId] = -liftAmt * 0.36
     }
 
-    let camFocusX = 0
-    let camFocusZ = 0
-
     if (phase === 'action') {
-      const exponent = difficulty === 'hard' ? 1.52 : difficulty === 'medium' ? 1.35 : 1.18
-      const warpedT = Math.min(1, Math.pow(actionProgress, exponent) * (0.96 + speedMultiplier * 0.04))
+      // Starts brisk and smoothly slows down so every cup remains easy to follow with the eye
+      const warpedT = Math.min(1, 1 - Math.pow(1 - actionProgress, 1.85))
       const totalSwaps = plan.swaps.length
       const stepFloat = Math.min(totalSwaps - 0.0001, Math.max(0, warpedT * totalSwaps))
       const stepIdx = Math.floor(stepFloat)
@@ -194,10 +191,7 @@ export function CupShuffleArena3D({
         const dist = Math.hypot(dx, dz) || 1
         const nx = -dz / dist
         const nz = dx / dist
-        const arcAmp =
-          Math.min(1.55, Math.max(0.6, dist * 0.48)) *
-          (difficulty === 'hard' ? 1.18 : 1) *
-          active.arcSign
+        const arcAmp = Math.min(1.45, Math.max(0.6, dist * 0.46)) * active.arcSign
         const arcOffset = Math.sin(frac * Math.PI) * arcAmp
 
         cupX[cupA] = THREE.MathUtils.lerp(xA, xB, frac) + nx * arcOffset
@@ -208,9 +202,6 @@ export function CupShuffleArena3D({
         const lean = Math.sin(frac * Math.PI) * 0.06 * Math.sign(xB - xA || 1)
         cupTiltZ[cupA] = -lean
         cupTiltZ[cupB] = lean
-
-        camFocusX = ((cupX[cupA] + cupX[cupB]) / 2) * 0.22
-        camFocusZ = ((cupZ[cupA] + cupZ[cupB]) / 2) * 0.16
       }
     } else if (phase === 'thinking' || phase === 'reveal' || phase === 'ending') {
       for (const { slotA, slotB } of plan.swaps) {
@@ -222,14 +213,13 @@ export function CupShuffleArena3D({
         cupZ[cid] = slots[slot][1]
       }
 
-      if (revealAnswer && (phase === 'reveal' || phase === 'ending')) {
+      if (phase === 'reveal' || phase === 'ending') {
         if (isPlaying && !revealCueRef.current) {
           revealCueRef.current = true
           onCue?.('pop')
         }
-        cupY[plan.ballId] = THREE.MathUtils.lerp(cupY[plan.ballId], 1.15 * layout.cupScale, 0.14) || 1.15 * layout.cupScale
+        cupY[plan.ballId] = 1.15 * layout.cupScale
         cupTiltX[plan.ballId] = -0.42
-        camFocusX = cupX[plan.ballId] * 0.3
       }
     }
 
@@ -254,14 +244,14 @@ export function CupShuffleArena3D({
       ballRef.current.position.set(cupX[plan.ballId], 0.22 * layout.cupScale, cupZ[plan.ballId])
       ballRef.current.scale.setScalar(layout.cupScale)
       const isInitialInspect = phase === 'setup'
-      const isFinalReveal = revealAnswer && (phase === 'reveal' || phase === 'ending')
+      const isFinalReveal = phase === 'reveal' || phase === 'ending'
       ballRef.current.visible = isInitialInspect || isFinalReveal
     }
 
-    const zoomOut = phase === 'reveal' && revealAnswer ? layout.camY * 0.84 : layout.camY
+    // Fixed steady front camera overlooking the table
     cameraOverrideRef.current = {
-      pos: [camFocusX, zoomOut, phase === 'reveal' && revealAnswer ? layout.camZ * 0.85 : layout.camZ],
-      lookAt: [camFocusX, 0.35, camFocusZ],
+      pos: [0, layout.camY, layout.camZ],
+      lookAt: [0, 0.3, 0],
     }
   })
 

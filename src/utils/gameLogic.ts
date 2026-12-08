@@ -131,8 +131,8 @@ export function resolveGameOutcome(
       const chosen = pickFromCentralControl(options, config, roundSeed)
       return {
         resolvedResultValue: chosen,
-        answerLabel: `WINNING NUMBER: ${chosen}`,
-        questionLabel: 'WHICH NUMBER WILL WIN?',
+        answerLabel: `WIN! #${chosen}`,
+        questionLabel: 'WHICH NUMBER WILL COME? COMMENT NOW!',
       }
     }
   }

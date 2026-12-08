@@ -78,14 +78,8 @@ export function SpinWheelPlatter3D({
       }
     }
 
-    if ((phase === 'reveal' || phase === 'ending') && revealAnswer) {
-      cameraOverrideRef.current = {
-        pos: [0, 1.85, 5.45],
-        lookAt: [0, 1.05, 0],
-      }
-    } else {
-      cameraOverrideRef.current = { pos: [0, 1.35, 6.4], lookAt: [0, 1.15, 0] }
-    }
+    // Fixed steady front camera directly facing the wheel
+    cameraOverrideRef.current = { pos: [0, 1.35, 6.4], lookAt: [0, 1.1, 0] }
   })
 
   return (

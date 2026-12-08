@@ -1,15 +1,10 @@
 import {
   ArrowLeft,
-  BookmarkPlus,
-  Check,
   Clock,
-  Download,
   Lock,
   Pause,
   Play,
-  PlaySquare,
   RotateCcw,
-  Share2,
   Sliders,
   Sparkles,
   Type,
@@ -23,13 +18,11 @@ import type {
   GameDefinition,
   GameId,
   RecordedVideoAsset,
-  SavedGamePreset,
   StudioSettings,
   TimelinePhase,
 } from '../types/studio'
 import { audioEngine } from '../utils/audioEngine'
 import { resolveGameOutcome } from '../utils/gameLogic'
-import { downloadRecordedClip } from '../utils/shareVideo'
 import {
   computePhaseBounds,
   getActionProgress,
@@ -38,23 +31,17 @@ import {
 } from '../utils/timeline'
 import { studioVideoRecorder, type RecorderFrameState } from '../utils/videoRecorder'
 import { GameAdminControls } from './GameAdminControls'
-import { ShareInstagramModal } from './ShareInstagramModal'
 import { GameSceneCanvas } from './three/GameSceneCanvas'
 
 interface GameWorkspaceProps {
   game: GameDefinition
   config: GameConfig
   settings: StudioSettings
-  latestClip: RecordedVideoAsset | null
-  savedPresets: SavedGamePreset[]
   onBack: () => void
   onSwitchGame: (gameId: GameId) => void
   onUpdateConfig: (patch: Partial<GameConfig>) => void
   onUpdateSettings: (patch: Partial<StudioSettings>) => void
   onClipCreated: (clip: RecordedVideoAsset) => void
-  onSavePreset: (name: string) => Promise<void>
-  onLoadPreset: (preset: SavedGamePreset) => void
-  onOpenPreview: () => void
 }
 
 const DURATION_PRESETS = [45, 50, 55, 60]
@@ -82,16 +69,11 @@ export function GameWorkspace({
   game,
   config,
   settings,
-  latestClip,
-  savedPresets,
   onBack,
   onSwitchGame,
   onUpdateConfig,
   onUpdateSettings,
   onClipCreated,
-  onSavePreset,
-  onLoadPreset,
-  onOpenPreview,
 }: GameWorkspaceProps) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
@@ -105,9 +87,7 @@ export function GameWorkspace({
   const [recordingStatus, setRecordingStatus] = useState(
     'Idle • Choose Time & Count below, then press Start & Create Video',
   )
-  const [showShareModal, setShowShareModal] = useState(false)
   const [showOverlayEditor, setShowOverlayEditor] = useState(false)
-  const [presetSavedFlash, setPresetSavedFlash] = useState(false)
 
   const webglCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const rafRef = useRef<number | null>(null)
@@ -358,10 +338,8 @@ export function GameWorkspace({
     if (!isPausedRef.current) audioEngine.playWheelTick(pitch)
   }, [])
 
-  const clipMatchesCurrent = latestClip?.gameId === game.id
   const ov = settings.overlays
   const displayTitle = (ov.customTitle.trim() || game.title).toUpperCase()
-  const gamePresets = savedPresets.filter((p) => p.gameId === game.id)
 
   return (
     <div className="space-y-5">
@@ -374,7 +352,7 @@ export function GameWorkspace({
             className="flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-800 transition hover:bg-violet-100"
           >
             <ArrowLeft className="h-4 w-4" />
-            All Games
+            Home
           </button>
           <div>
             <p className="text-[10px] font-bold tracking-widest text-violet-600 uppercase">
@@ -614,62 +592,22 @@ export function GameWorkspace({
           </div>
         </section>
 
-        {/* Step 3 Below Time: Count & Game Setup + Save/Reuse Presets */}
+        {/* Step 3 Below Time: Count & Game Setup */}
         <section className="glass-panel rounded-3xl p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-violet-800 uppercase">
               <Sliders className="h-4 w-4 text-violet-600" />
               2. Count &amp; Game Setup
             </h2>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={async () => {
-                  const name = `${game.title} (${resolvedAnswerLabel})`
-                  await onSavePreset(name)
-                  setPresetSavedFlash(true)
-                  window.setTimeout(() => setPresetSavedFlash(false), 1800)
-                }}
-                className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
-              >
-                {presetSavedFlash ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                ) : (
-                  <BookmarkPlus className="h-3.5 w-3.5" />
-                )}
-                {presetSavedFlash ? 'Saved Config' : 'Save Config'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowOverlayEditor((prev) => !prev)}
-                className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
-              >
-                <Type className="h-3.5 w-3.5" />
-                {showOverlayEditor ? 'Hide Overlays' : 'Edit Overlays'}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowOverlayEditor((prev) => !prev)}
+              className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 hover:bg-violet-100"
+            >
+              <Type className="h-3.5 w-3.5" />
+              {showOverlayEditor ? 'Hide Overlays' : 'Edit Overlays'}
+            </button>
           </div>
-
-          {gamePresets.length > 0 && (
-            <div className="mb-3 rounded-xl border border-violet-100 bg-violet-50/40 p-2.5">
-              <p className="mb-1.5 text-[10px] font-bold tracking-wider text-violet-700 uppercase">
-                Reuse Saved Configurations ({gamePresets.length})
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {gamePresets.map((pr) => (
-                  <button
-                    key={pr.id}
-                    type="button"
-                    disabled={isPlaying}
-                    onClick={() => onLoadPreset(pr)}
-                    className="rounded-lg border border-violet-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:border-violet-500 hover:bg-violet-50"
-                  >
-                    {pr.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           <GameAdminControls
             gameId={game.id}
@@ -770,46 +708,8 @@ export function GameWorkspace({
             <p className="font-medium text-slate-700">{recordingStatus}</p>
             {recordError && <p className="mt-1 text-rose-600">{recordError}</p>}
           </div>
-
-          {clipMatchesCurrent && latestClip && (
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={() => setShowShareModal(true)}
-                className="btn-gold flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs tracking-wider uppercase"
-              >
-                <Share2 className="h-4 w-4" />
-                Share to Instagram
-              </button>
-              <button
-                type="button"
-                onClick={onOpenPreview}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-violet-300 bg-violet-50 px-3 py-3 text-xs font-bold text-violet-800 hover:bg-violet-100"
-              >
-                <PlaySquare className="h-4 w-4" />
-                Video Preview
-              </button>
-              <button
-                type="button"
-                onClick={() => downloadRecordedClip(latestClip)}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-              >
-                <Download className="h-4 w-4" />
-                Export .{latestClip.fileExtension.toUpperCase()}
-              </button>
-            </div>
-          )}
         </section>
       </div>
-
-      {showShareModal && latestClip && (
-        <ShareInstagramModal
-          clip={latestClip}
-          settings={settings}
-          onUpdateSettings={onUpdateSettings}
-          onClose={() => setShowShareModal(false)}
-        />
-      )}
     </div>
   )
 }

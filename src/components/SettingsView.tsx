@@ -1,7 +1,20 @@
-import { Bookmark, Clock, RotateCcw, Sliders, Trash2, Type, Video, Volume2 } from 'lucide-react'
+import {
+  Camera,
+  Clock,
+  KeyRound,
+  Plus,
+  RotateCcw,
+  Sliders,
+  Trash2,
+  Type,
+  Video,
+  Volume2,
+  Webhook,
+} from 'lucide-react'
+import { useState } from 'react'
 import { DEFAULT_SETTINGS } from '../data/games'
 import type {
-  SavedGamePreset,
+  InstagramAccount,
   StudioSettings,
   TimelineSectionDurations,
   VideoQuality,
@@ -9,21 +22,16 @@ import type {
 
 interface SettingsViewProps {
   settings: StudioSettings
-  savedPresets: SavedGamePreset[]
   onUpdateSettings: (patch: Partial<StudioSettings>) => void
-  onLoadPreset: (preset: SavedGamePreset) => void
-  onDeletePreset: (id: string) => void
   onResetDefaults: () => void
 }
 
 export function SettingsView({
   settings,
-  savedPresets,
   onUpdateSettings,
-  onLoadPreset,
-  onDeletePreset,
   onResetDefaults,
 }: SettingsViewProps) {
+  const [newHandle, setNewHandle] = useState('')
   const ov = settings.overlays
   const sec = settings.sectionDurations
 
@@ -42,6 +50,18 @@ export function SettingsView({
     })
   }
 
+  const handleAddAccount = () => {
+    const clean = newHandle.trim().replace(/^@*/, '')
+    if (!clean) return
+    const nextAcc: InstagramAccount = {
+      id: `ig-${Date.now()}`,
+      handle: `@${clean}`,
+      displayName: clean,
+    }
+    onUpdateSettings({ instagramAccounts: [...settings.instagramAccounts, nextAcc] })
+    setNewHandle('')
+  }
+
   return (
     <div className="space-y-6">
       <section className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
@@ -51,10 +71,10 @@ export function SettingsView({
           </div>
           <div>
             <h1 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
-              Game &amp; Video Studio Settings
+              Game &amp; Studio Settings
             </h1>
             <p className="text-xs text-slate-600">
-              Configure 9:16 resolution, editable section timelines (45–60s), audio, text overlays &amp; saved configs.
+              Configure export quality, timeline durations, overlays, connected pages, webhook, and login access.
             </p>
           </div>
         </div>
@@ -112,7 +132,6 @@ export function SettingsView({
             </div>
           </div>
 
-          {/* Editable Video Section Durations */}
           <div className="border-t border-violet-100 pt-4">
             <div className="mb-2 flex items-center justify-between">
               <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-800 uppercase">
@@ -187,49 +206,104 @@ export function SettingsView({
         </section>
       </div>
 
-      {/* Saved Game Configurations Manager */}
-      <section className="glass-panel rounded-3xl p-5 sm:p-6">
-        <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-violet-800 uppercase">
-          <Bookmark className="h-4 w-4 text-violet-600" />
-          Saved Game Configurations ({savedPresets.length})
-        </h2>
-        {savedPresets.length === 0 ? (
-          <p className="mt-2 text-xs text-slate-500">
-            No saved presets yet. Configure any game in Create New Video and click &ldquo;Save Config&rdquo; to store it in IndexedDB.
-          </p>
-        ) : (
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {savedPresets.map((p) => (
+      {/* Connected Accounts + Auto-Publish Webhook + Studio Login Credentials */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-6">
+          <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-violet-800 uppercase">
+            <Camera className="h-4 w-4 text-violet-600" />
+            Connected Accounts &amp; Auto-Publish Webhook
+          </h2>
+
+          <div className="flex flex-wrap gap-2">
+            {settings.instagramAccounts.map((acc) => (
               <div
-                key={p.id}
-                className="flex items-center justify-between rounded-2xl border border-violet-100 bg-violet-50/40 p-3"
+                key={acc.id}
+                className="flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-900"
               >
-                <div>
-                  <p className="text-xs font-bold text-slate-900">{p.name}</p>
-                  <p className="text-[10px] text-slate-500">Saved {p.createdAtLabel}</p>
-                </div>
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onLoadPreset(p)}
-                    className="rounded-lg bg-violet-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-violet-700"
-                  >
-                    Load
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Delete saved config"
-                    onClick={() => onDeletePreset(p.id)}
-                    className="rounded-lg border border-slate-200 bg-white p-1.5 text-rose-500 hover:bg-rose-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                <span>{acc.handle}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${acc.handle}`}
+                  onClick={() =>
+                    onUpdateSettings({
+                      instagramAccounts: settings.instagramAccounts.filter((a) => a.id !== acc.id),
+                    })
+                  }
+                  className="text-slate-400 hover:text-rose-600"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
             ))}
           </div>
-        )}
-      </section>
+
+          <div className="flex gap-2">
+            <input
+              type="text"
+              placeholder="Add account handle (e.g. @youth_reels_3)"
+              value={newHandle}
+              onChange={(e) => setNewHandle(e.target.value)}
+              className="flex-1 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-600"
+            />
+            <button
+              type="button"
+              onClick={handleAddAccount}
+              className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800 hover:bg-violet-100"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Page
+            </button>
+          </div>
+
+          <div className="border-t border-violet-100 pt-3">
+            <label className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+              <Webhook className="h-3.5 w-3.5 text-violet-600" />
+              Auto-Publish Webhook URL (Meta Graph API / Make / Server)
+            </label>
+            <input
+              type="url"
+              placeholder="https://your-scheduler-server.com/api/publish-reel"
+              value={settings.publishingWebhookUrl}
+              onChange={(e) => onUpdateSettings({ publishingWebhookUrl: e.target.value })}
+              className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-violet-600"
+            />
+          </div>
+        </section>
+
+        <section className="glass-panel space-y-4 rounded-3xl p-5 sm:p-6">
+          <h2 className="font-display flex items-center gap-2 text-sm font-bold tracking-wider text-violet-800 uppercase">
+            <KeyRound className="h-4 w-4 text-violet-600" />
+            Studio Login Credentials
+          </h2>
+          <p className="text-xs text-slate-600">
+            Update the username and password required when opening the studio link.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                Username
+              </label>
+              <input
+                type="text"
+                value={settings.adminUsername}
+                onChange={(e) => onUpdateSettings({ adminUsername: e.target.value })}
+                className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-violet-600"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                Password
+              </label>
+              <input
+                type="text"
+                value={settings.adminPassword}
+                onChange={(e) => onUpdateSettings({ adminPassword: e.target.value })}
+                className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-violet-600"
+              />
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   )
 }

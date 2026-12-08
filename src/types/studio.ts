@@ -1,13 +1,6 @@
 export type GameId = 'cup-ball-challenge' | 'lucky-number-wheel'
 
-export type NavSection =
-  | 'home'
-  | 'all-games'
-  | 'create-video'
-  | 'video-preview'
-  | 'my-videos'
-  | 'game-settings'
-  | 'export-videos'
+export type NavSection = 'home' | 'create-video' | 'video-preview' | 'scheduled' | 'game-settings'
 
 export type TimelinePhase =
   | 'idle'
@@ -96,15 +89,30 @@ export interface StudioSettings {
   overlays: VideoTextOverlays
   instagramAccounts: InstagramAccount[]
   publishingWebhookUrl: string
+  adminUsername: string
+  adminPassword: string
 }
 
-export interface SavedGamePreset {
+export interface ScheduledPostItem {
   id: string
-  name: string
+  clipId: string
   gameId: GameId
-  config: GameConfig
-  overlays: VideoTextOverlays
-  createdAtLabel: string
+  gameTitle: string
+  resultLabel: string
+  thumbnailDataUrl?: string
+  blob: Blob
+  objectUrl: string
+  mimeType: string
+  fileExtension: 'mp4' | 'webm'
+  durationSec: number
+  width: number
+  height: number
+  accounts: string[]
+  scheduledAtIso: string
+  scheduledLabel: string
+  caption: string
+  status: 'scheduled' | 'due-manual' | 'dispatched'
+  statusNote?: string
 }
 
 export interface GameDefinition {

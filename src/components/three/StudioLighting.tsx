@@ -22,7 +22,7 @@ interface StudioLightingProps {
 }
 
 export function StudioLighting({
-  phase,
+  phase: _phase,
   progress: _progress,
   cameraMode: _cameraMode = 'cinematic',
   baseCameraPos = [0, 4.2, 6.4],
@@ -52,19 +52,13 @@ export function StudioLighting({
       aspect >= 1 ? 1 : Math.min(1.82, 1.06 / Math.max(0.54, aspect))
     const fullViewScale = ov ? portraitScale * 1.08 : 1.12 * portraitScale
 
-    const now = performance.now() * 0.001
-    const breathX =
-      Math.sin(now * 0.85) * 0.032 +
-      (phase === 'idle' && !ov ? Math.sin(now * 0.35) * 0.14 : 0)
-    const breathY = Math.cos(now * 0.65) * 0.02
-
-    const tx = bx * fullViewScale + breathX
-    const ty = by * fullViewScale + breathY
+    const tx = bx * fullViewScale
+    const ty = by * fullViewScale
     const tz = bz * fullViewScale
 
     targetVec.current.set(tx, ty, tz)
-    camera.position.lerp(targetVec.current, Math.min(1, delta * 4.8))
-    lookVec.current.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, delta * 5.2))
+    camera.position.lerp(targetVec.current, Math.min(1, delta * 8))
+    lookVec.current.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, delta * 8))
     camera.lookAt(lookVec.current)
   })
 

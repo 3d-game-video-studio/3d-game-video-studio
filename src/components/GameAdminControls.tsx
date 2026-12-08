@@ -1,11 +1,6 @@
-import { Camera, Eye, EyeOff, Shuffle } from 'lucide-react'
-import {
-  CAMERA_MODE_OPTIONS,
-  CUP_COUNT_OPTIONS,
-  DIFFICULTY_META,
-  SPEED_PRESET_MAP,
-} from '../data/games'
-import type { CupCountOption, GameConfig, GameId, SpeedPreset } from '../types/studio'
+import { Shuffle } from 'lucide-react'
+import { CUP_COUNT_OPTIONS } from '../data/games'
+import type { CupCountOption, GameConfig, GameId } from '../types/studio'
 import { getActiveOptionsForGame } from '../utils/gameLogic'
 
 interface GameAdminControlsProps {
@@ -34,12 +29,12 @@ export function GameAdminControls({
 
   return (
     <div className="space-y-4">
-      {/* Central Result Control Mode: Custom Pool */}
+      {/* Custom Pool Result Selection */}
       <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-3.5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-violet-800 uppercase">
             <Shuffle className="h-3.5 w-3.5 text-violet-600" />
-            Custom Pool (Locked Before Start)
+            Custom Pool (Winning Target)
           </p>
           <span className="rounded-lg bg-violet-600 px-2.5 py-1 text-[10px] font-extrabold text-white uppercase">
             Custom Pool
@@ -47,7 +42,9 @@ export function GameAdminControls({
         </div>
 
         <p className="mb-1.5 text-[10px] font-semibold text-slate-600">
-          Pick 1 exact result or multiple allowed options (leave empty to allow all):
+          {gameId === 'cup-ball-challenge'
+            ? 'Select winning cup number (pick 1 exact winner or multiple for random pick):'
+            : 'Select winning number(s) in pool (pick 1 exact winner or multiple):'}
         </p>
         <div className="flex flex-wrap gap-1.5">
           {activePoolOptions.map((opt) => {
@@ -63,36 +60,16 @@ export function GameAdminControls({
                     customPool: toggleItemInList(config.customPool, opt, 0, activePoolOptions.length),
                   })
                 }
-                className={`rounded-lg border px-2 py-1 text-[11px] font-bold ${
+                className={`min-w-[36px] rounded-lg border px-2 py-1 text-[11px] font-bold ${
                   inPool
                     ? 'border-violet-600 bg-violet-600 text-white'
-                    : 'border-violet-200 bg-white text-slate-700'
+                    : 'border-violet-200 bg-white text-slate-700 hover:bg-violet-50'
                 }`}
               >
                 {opt}
               </button>
             )
           })}
-        </div>
-      </div>
-
-      {/* Camera View: Cinematic Follow */}
-      <div>
-        <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-600 uppercase">
-          <Camera className="h-3.5 w-3.5 text-violet-600" />
-          Camera Angle Control
-        </p>
-        <div className="inline-flex">
-          {CAMERA_MODE_OPTIONS.map((cam) => (
-            <button
-              key={cam.id}
-              type="button"
-              onClick={() => onUpdateConfig({ cameraMode: cam.id })}
-              className="rounded-xl border border-violet-600 bg-violet-600 px-4 py-1.5 text-[11px] font-bold text-white"
-            >
-              {cam.label}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -113,6 +90,7 @@ export function GameAdminControls({
                     onUpdateConfig({
                       cupCount: cnt as CupCountOption,
                       startingCup: Math.min(cnt, config.startingCup),
+                      customPool: config.customPool.filter((v) => Number(v) <= cnt),
                     })
                   }
                   className={`rounded-xl border py-2 text-xs font-extrabold transition ${
@@ -149,48 +127,6 @@ export function GameAdminControls({
               ))}
             </div>
           </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <p className="mb-1 text-[10px] font-semibold text-slate-500 uppercase">
-                Difficulty
-              </p>
-              <div className="grid grid-cols-3 gap-1">
-                {DIFFICULTY_META.map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    disabled={isLocked}
-                    onClick={() => onUpdateConfig({ cupDifficulty: d.id })}
-                    className={`rounded-lg border py-1.5 text-[11px] font-bold ${
-                      config.cupDifficulty === d.id
-                        ? 'border-violet-600 bg-violet-600 text-white'
-                        : 'border-slate-200 bg-white text-slate-700'
-                    }`}
-                  >
-                    {d.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-                <span>Shuffle Count</span>
-                <span className="text-violet-700">{config.shuffleCount} swaps</span>
-              </div>
-              <input
-                type="range"
-                min={5}
-                max={24}
-                step={1}
-                disabled={isLocked}
-                value={config.shuffleCount}
-                onChange={(e) => onUpdateConfig({ shuffleCount: Number(e.target.value) })}
-                className="mt-2 w-full accent-violet-600"
-              />
-            </div>
-          </div>
         </div>
       )}
 
@@ -220,7 +156,11 @@ export function GameAdminControls({
                       const nextWin = next.includes(config.winningNumber)
                         ? config.winningNumber
                         : next[0]
-                      onUpdateConfig({ availableNumbers: next, winningNumber: nextWin })
+                      onUpdateConfig({
+                        availableNumbers: next,
+                        winningNumber: nextWin,
+                        customPool: config.customPool.filter((v) => next.includes(Number(v))),
+                      })
                     }}
                     className={`rounded-xl border py-2 text-xs font-extrabold transition ${
                       isExact
@@ -254,7 +194,11 @@ export function GameAdminControls({
                       const nextWin = next.includes(config.winningNumber)
                         ? config.winningNumber
                         : next[0]
-                      onUpdateConfig({ availableNumbers: next, winningNumber: nextWin })
+                      onUpdateConfig({
+                        availableNumbers: next,
+                        winningNumber: nextWin,
+                        customPool: config.customPool.filter((v) => next.includes(Number(v))),
+                      })
                     }}
                     className={`h-8 w-8 rounded-lg border text-xs font-bold transition ${
                       active
@@ -270,54 +214,6 @@ export function GameAdminControls({
           </div>
         </div>
       )}
-
-      {/* Common Speed Presets (Slow / Medium / Fast) & Reveal Toggle */}
-      <div className="grid grid-cols-1 gap-3 border-t border-violet-100 pt-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-violet-100 bg-violet-50/50 p-3">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-            <span>Speed: {config.speedPreset.toUpperCase()}</span>
-            <span className="text-violet-700">{config.speedMultiplier.toFixed(1)}×</span>
-          </div>
-          <div className="mt-1.5 grid grid-cols-3 gap-1">
-            {(['slow', 'medium', 'fast'] as SpeedPreset[]).map((sp) => (
-              <button
-                key={sp}
-                type="button"
-                disabled={isLocked}
-                onClick={() =>
-                  onUpdateConfig({ speedPreset: sp, speedMultiplier: SPEED_PRESET_MAP[sp] })
-                }
-                className={`rounded-lg border py-1 text-[10px] font-bold uppercase ${
-                  config.speedPreset === sp
-                    ? 'border-violet-600 bg-violet-600 text-white'
-                    : 'border-violet-200 bg-white text-slate-700'
-                }`}
-              >
-                {sp}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          disabled={isLocked}
-          onClick={() => onUpdateConfig({ revealAnswer: !config.revealAnswer })}
-          className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
-            config.revealAnswer
-              ? 'border-violet-400 bg-violet-50 text-violet-900'
-              : 'border-slate-200 bg-white text-slate-600'
-          }`}
-        >
-          <span>
-            <span className="block">Final Answer Reveal</span>
-            <span className="text-[10px] font-normal opacity-80">
-              {config.revealAnswer ? 'Reveal ON (shows answer)' : 'Reveal OFF (mystery)'}
-            </span>
-          </span>
-          {config.revealAnswer ? <Eye className="h-4 w-4 text-violet-600" /> : <EyeOff className="h-4 w-4" />}
-        </button>
-      </div>
     </div>
   )
 }

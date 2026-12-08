@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Dashboard } from './components/Dashboard'
 import { GameWorkspace } from './components/GameWorkspace'
+import { LoginScreen } from './components/LoginScreen'
+import { ScheduledView } from './components/ScheduledView'
 import { SettingsView } from './components/SettingsView'
 import { SidebarNav } from './components/SidebarNav'
 import { VideoStudioView } from './components/VideoStudioView'
@@ -10,20 +12,21 @@ import type {
   GameId,
   NavSection,
   RecordedVideoAsset,
-  SavedGamePreset,
+  ScheduledPostItem,
   StudioSettings,
 } from './types/studio'
 import {
-  deleteGamePreset,
+  deleteScheduledPost,
   deleteStoredVideo,
-  loadSavedPresets,
+  loadScheduledPosts,
   loadStoredVideos,
-  saveGamePreset,
   saveRecordedVideo,
+  saveScheduledPost,
 } from './utils/studioStorage'
 
 const SETTINGS_KEY = 'realistic_3d_reels_settings_v3'
 const CONFIG_KEY = 'realistic_3d_reels_config_v3'
+const AUTH_SESSION_KEY = 'realistic_3d_reels_auth_session_v1'
 
 function loadSettings(): StudioSettings {
   try {
@@ -48,6 +51,8 @@ function loadSettings(): StudioSettings {
         ...DEFAULT_SETTINGS.overlays,
         ...(parsed.overlays ?? {}),
       },
+      adminUsername: parsed.adminUsername?.trim() || DEFAULT_SETTINGS.adminUsername,
+      adminPassword: parsed.adminPassword || DEFAULT_SETTINGS.adminPassword,
     }
   } catch {
     return DEFAULT_SETTINGS
@@ -71,33 +76,45 @@ function loadConfig(): GameConfig {
 }
 
 export function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(AUTH_SESSION_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
   const [activeSection, setActiveSection] = useState<NavSection>('home')
   const [activeGameId, setActiveGameId] = useState<GameId>(GAMES[0].id)
   const [config, setConfig] = useState<GameConfig>(loadConfig)
   const [settings, setSettings] = useState<StudioSettings>(loadSettings)
   const [clips, setClips] = useState<RecordedVideoAsset[]>([])
-  const [savedPresets, setSavedPresets] = useState<SavedGamePreset[]>([])
-  const [selectedClipId, setSelectedClipId] = useState<string | null>(null)
+  const [scheduledPosts, setScheduledPosts] = useState<ScheduledPostItem[]>([])
   const clipsRef = useRef<RecordedVideoAsset[]>([])
+  const scheduledRef = useRef<ScheduledPostItem[]>([])
+  const dispatchingRef = useRef<Set<string>>(new Set())
 
   useEffect(() => {
     clipsRef.current = clips
   }, [clips])
 
   useEffect(() => {
+    scheduledRef.current = scheduledPosts
+  }, [scheduledPosts])
+
+  useEffect(() => {
     let active = true
-    void Promise.all([loadStoredVideos(), loadSavedPresets()]).then(([loadedClips, loadedPresets]) => {
+    void Promise.all([loadStoredVideos(), loadScheduledPosts()]).then(([loadedClips, loadedSched]) => {
       if (!active) {
         loadedClips.forEach((c) => {
           if (c.objectUrl) URL.revokeObjectURL(c.objectUrl)
         })
+        loadedSched.forEach((s) => {
+          if (s.objectUrl) URL.revokeObjectURL(s.objectUrl)
+        })
         return
       }
-      if (loadedClips.length > 0) {
-        setClips(loadedClips)
-        setSelectedClipId(loadedClips[0].id)
-      }
-      setSavedPresets(loadedPresets.filter((p) => GAMES.some((g) => g.id === p.gameId)))
+      if (loadedClips.length > 0) setClips(loadedClips)
+      if (loadedSched.length > 0) setScheduledPosts(loadedSched)
     })
     return () => {
       active = false
@@ -125,8 +142,78 @@ export function App() {
       clipsRef.current.forEach((c) => {
         if (c.objectUrl) URL.revokeObjectURL(c.objectUrl)
       })
+      scheduledRef.current.forEach((s) => {
+        if (s.objectUrl) URL.revokeObjectURL(s.objectUrl)
+      })
     }
   }, [])
+
+  const handleDeleteScheduled = useCallback((id: string) => {
+    setScheduledPosts((prev) => {
+      const target = prev.find((p) => p.id === id)
+      if (target?.objectUrl) URL.revokeObjectURL(target.objectUrl)
+      return prev.filter((p) => p.id !== id)
+    })
+    void deleteScheduledPost(id)
+  }, [])
+
+  const dispatchPostToWebhook = useCallback(
+    async (post: ScheduledPostItem) => {
+      const webhook = settings.publishingWebhookUrl.trim()
+      if (!webhook) {
+        const updated: ScheduledPostItem = {
+          ...post,
+          status: 'due-manual',
+          statusNote:
+            'Scheduled time reached — Connect Meta Graph API / Webhook URL in Game Settings or use Export Video + Copy.',
+        }
+        setScheduledPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)))
+        await saveScheduledPost(updated)
+        return
+      }
+
+      try {
+        const form = new FormData()
+        form.append('video', post.blob, `${post.gameId}.${post.fileExtension}`)
+        form.append('accounts', JSON.stringify(post.accounts))
+        form.append('publishAt', post.scheduledAtIso)
+        form.append('caption', post.caption)
+        form.append('gameTitle', post.gameTitle)
+
+        const resp = await fetch(webhook, { method: 'POST', body: form })
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+        handleDeleteScheduled(post.id)
+      } catch (err) {
+        const updated: ScheduledPostItem = {
+          ...post,
+          status: 'due-manual',
+          statusNote: `Webhook publish failed (${err instanceof Error ? err.message : 'network error'}). Export & post manually.`,
+        }
+        setScheduledPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)))
+        await saveScheduledPost(updated)
+      }
+    },
+    [settings.publishingWebhookUrl, handleDeleteScheduled],
+  )
+
+  // Live scheduler check every 5s: dispatches due posts automatically if webhook is configured
+  useEffect(() => {
+    const checkDue = () => {
+      const now = Date.now()
+      scheduledRef.current.forEach((post) => {
+        if (post.status !== 'scheduled') return
+        if (new Date(post.scheduledAtIso).getTime() <= now && !dispatchingRef.current.has(post.id)) {
+          dispatchingRef.current.add(post.id)
+          void dispatchPostToWebhook(post).finally(() => {
+            dispatchingRef.current.delete(post.id)
+          })
+        }
+      })
+    }
+    checkDue()
+    const timer = window.setInterval(checkDue, 5000)
+    return () => window.clearInterval(timer)
+  }, [dispatchPostToWebhook])
 
   const handleUpdateSettings = useCallback((patch: Partial<StudioSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }))
@@ -138,70 +225,27 @@ export function App() {
 
   const handleClipCreated = useCallback((asset: RecordedVideoAsset) => {
     setClips((prev) => [asset, ...prev])
-    setSelectedClipId(asset.id)
     void saveRecordedVideo(asset)
+    setActiveSection('video-preview')
   }, [])
 
   const handleDeleteClip = useCallback((clipId: string) => {
     setClips((prev) => {
       const target = prev.find((c) => c.id === clipId)
       if (target?.objectUrl) URL.revokeObjectURL(target.objectUrl)
-      const remaining = prev.filter((c) => c.id !== clipId)
-      setSelectedClipId((curr) => (curr === clipId ? (remaining[0]?.id ?? null) : curr))
-      return remaining
+      return prev.filter((c) => c.id !== clipId)
     })
     void deleteStoredVideo(clipId)
   }, [])
 
-  const handleDuplicateClip = useCallback((clip: RecordedVideoAsset) => {
-    const safeGameId = GAMES.some((g) => g.id === clip.gameId) ? clip.gameId : GAMES[0].id
-    setActiveGameId(safeGameId)
-    if (clip.configSnapshot) {
-      setConfig({
-        ...DEFAULT_GAME_CONFIG,
-        ...clip.configSnapshot,
-        resultMode: 'custom-pool',
-        cameraMode: 'cinematic',
-      })
-    }
-    if (clip.overlaysSnapshot) {
-      setSettings((prev) => ({ ...prev, overlays: { ...prev.overlays, ...clip.overlaysSnapshot } }))
-    }
-    setActiveSection('create-video')
-  }, [])
-
-  const handleSavePreset = useCallback(
-    async (name: string) => {
-      const preset: SavedGamePreset = {
-        id: `preset-${Date.now()}`,
-        name,
-        gameId: activeGameId,
-        config: structuredClone(config),
-        overlays: structuredClone(settings.overlays),
-        createdAtLabel: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      }
-      setSavedPresets((prev) => [preset, ...prev])
-      await saveGamePreset(preset)
-    },
-    [activeGameId, config, settings.overlays],
-  )
-
-  const handleLoadPreset = useCallback((preset: SavedGamePreset) => {
-    const safeGameId = GAMES.some((g) => g.id === preset.gameId) ? preset.gameId : GAMES[0].id
-    setActiveGameId(safeGameId)
-    setConfig({
-      ...DEFAULT_GAME_CONFIG,
-      ...preset.config,
-      resultMode: 'custom-pool',
-      cameraMode: 'cinematic',
-    })
-    setSettings((prev) => ({ ...prev, overlays: { ...prev.overlays, ...preset.overlays } }))
-    setActiveSection('create-video')
-  }, [])
-
-  const handleDeletePreset = useCallback((id: string) => {
-    setSavedPresets((prev) => prev.filter((p) => p.id !== id))
-    void deleteGamePreset(id)
+  const handleSchedulePost = useCallback(async (post: ScheduledPostItem) => {
+    setScheduledPosts((prev) =>
+      [...prev, post].sort(
+        (a, b) => new Date(a.scheduledAtIso).getTime() - new Date(b.scheduledAtIso).getTime(),
+      ),
+    )
+    await saveScheduledPost(post)
+    setActiveSection('scheduled')
   }, [])
 
   const handleOpenGame = useCallback(
@@ -228,24 +272,48 @@ export function App() {
     [activeGameId],
   )
 
+  if (!isAuthenticated) {
+    return (
+      <LoginScreen
+        expectedUsername={settings.adminUsername}
+        expectedPassword={settings.adminPassword}
+        onLoginSuccess={() => {
+          try {
+            sessionStorage.setItem(AUTH_SESSION_KEY, '1')
+          } catch {
+            // Ignore
+          }
+          setIsAuthenticated(true)
+        }}
+      />
+    )
+  }
+
   const activeGame = GAMES.find((g) => g.id === activeGameId) ?? GAMES[0]
-  const latestClip = clips.find((c) => c.id === selectedClipId) ?? clips[0] ?? null
 
   return (
     <div className="studio-grid-bg min-h-screen text-slate-900">
       <SidebarNav
         activeSection={activeSection}
         videoCount={clips.length}
-        hasActiveClip={clips.length > 0}
+        scheduledCount={scheduledPosts.length}
         onSelectSection={setActiveSection}
+        onLogout={() => {
+          try {
+            sessionStorage.removeItem(AUTH_SESSION_KEY)
+          } catch {
+            // Ignore
+          }
+          setIsAuthenticated(false)
+        }}
       />
 
       <main className="px-4 py-5 pb-14 lg:ml-64 lg:px-8 lg:py-7">
         <div className="mx-auto max-w-7xl">
-          {(activeSection === 'home' || activeSection === 'all-games') && (
+          {activeSection === 'home' && (
             <Dashboard
-              mode={activeSection}
               videoCount={clips.length}
+              scheduledCount={scheduledPosts.length}
               onOpenGame={handleOpenGame}
               onNavigate={setActiveSection}
             />
@@ -256,43 +324,40 @@ export function App() {
               game={activeGame}
               config={config}
               settings={settings}
-              latestClip={latestClip}
-              savedPresets={savedPresets}
-              onBack={() => setActiveSection('all-games')}
+              onBack={() => setActiveSection('home')}
               onSwitchGame={handleOpenGame}
               onUpdateConfig={handleUpdateConfig}
               onUpdateSettings={handleUpdateSettings}
               onClipCreated={handleClipCreated}
-              onSavePreset={handleSavePreset}
-              onLoadPreset={handleLoadPreset}
-              onOpenPreview={() => setActiveSection('video-preview')}
             />
           )}
 
-          {(activeSection === 'video-preview' ||
-            activeSection === 'my-videos' ||
-            activeSection === 'export-videos') && (
+          {activeSection === 'video-preview' && (
             <VideoStudioView
-              mode={activeSection}
               clips={clips}
-              selectedClipId={selectedClipId}
               settings={settings}
-              onSelectClip={setSelectedClipId}
+              onUpdateSettings={handleUpdateSettings}
               onDeleteClip={handleDeleteClip}
-              onDuplicateClip={handleDuplicateClip}
-              onRecordNew={handleOpenGame}
-              onNavigateMode={setActiveSection}
-              onBrowseGames={() => setActiveSection('all-games')}
+              onSchedulePost={handleSchedulePost}
+              onBrowseGames={() => setActiveSection('home')}
+            />
+          )}
+
+          {activeSection === 'scheduled' && (
+            <ScheduledView
+              posts={scheduledPosts}
+              webhookUrl={settings.publishingWebhookUrl}
+              onDeletePost={handleDeleteScheduled}
+              onTriggerPostNow={dispatchPostToWebhook}
+              onOpenSettings={() => setActiveSection('game-settings')}
+              onOpenPreview={() => setActiveSection('video-preview')}
             />
           )}
 
           {activeSection === 'game-settings' && (
             <SettingsView
               settings={settings}
-              savedPresets={savedPresets}
               onUpdateSettings={handleUpdateSettings}
-              onLoadPreset={handleLoadPreset}
-              onDeletePreset={handleDeletePreset}
               onResetDefaults={() => {
                 setSettings(DEFAULT_SETTINGS)
                 setConfig(DEFAULT_GAME_CONFIG)

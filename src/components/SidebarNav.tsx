@@ -1,52 +1,48 @@
 import {
-  Clapperboard,
+  CalendarClock,
   Crown,
-  Download,
-  Film,
-  Gamepad2,
   Home,
+  LogOut,
   Menu,
   PlaySquare,
   Sliders,
   X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { GAMES } from '../data/games'
 import type { NavSection } from '../types/studio'
 
 interface SidebarNavProps {
   activeSection: NavSection
   videoCount: number
-  hasActiveClip: boolean
+  scheduledCount: number
   onSelectSection: (section: NavSection) => void
+  onLogout: () => void
 }
 
 export function SidebarNav({
   activeSection,
   videoCount,
-  hasActiveClip,
+  scheduledCount,
   onSelectSection,
+  onLogout,
 }: SidebarNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const navItems: Array<{ id: NavSection; label: string; icon: ReactNode; badge?: string }> = [
     { id: 'home', label: 'Home', icon: <Home className="h-4 w-4" /> },
-    { id: 'all-games', label: 'All Games', icon: <Gamepad2 className="h-4 w-4" />, badge: String(GAMES.length) },
-    { id: 'create-video', label: 'Create New Video', icon: <Clapperboard className="h-4 w-4" /> },
     {
       id: 'video-preview',
       label: 'Video Preview',
       icon: <PlaySquare className="h-4 w-4" />,
-      badge: hasActiveClip ? 'READY' : undefined,
-    },
-    {
-      id: 'my-videos',
-      label: 'My Videos',
-      icon: <Film className="h-4 w-4" />,
       badge: videoCount > 0 ? String(videoCount) : undefined,
     },
+    {
+      id: 'scheduled',
+      label: 'Scheduled',
+      icon: <CalendarClock className="h-4 w-4" />,
+      badge: scheduledCount > 0 ? String(scheduledCount) : undefined,
+    },
     { id: 'game-settings', label: 'Game Settings', icon: <Sliders className="h-4 w-4" /> },
-    { id: 'export-videos', label: 'Export Videos', icon: <Download className="h-4 w-4" /> },
   ]
 
   const handlePick = (id: NavSection) => {
@@ -57,7 +53,8 @@ export function SidebarNav({
   const renderLinks = () => (
     <nav className="space-y-1.5">
       {navItems.map((item) => {
-        const active = activeSection === item.id
+        const active =
+          activeSection === item.id || (item.id === 'home' && activeSection === 'create-video')
         return (
           <button
             key={item.id}
@@ -108,10 +105,10 @@ export function SidebarNav({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => handlePick('create-video')}
+            onClick={() => handlePick('home')}
             className="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm"
           >
-            Create
+            Home
           </button>
           <button
             type="button"
@@ -143,9 +140,14 @@ export function SidebarNav({
               </div>
               {renderLinks()}
             </div>
-            <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-3.5 text-[11px] text-slate-600">
-              9:16 Portrait • 1080×1920 • 30 FPS Real-Time WebGL + Web Audio Engine
-            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </button>
           </div>
         </div>
       )}
@@ -167,12 +169,14 @@ export function SidebarNav({
           {renderLinks()}
         </div>
 
-        <div className="rounded-2xl border border-violet-200 bg-violet-50/75 p-3.5 text-[11px] leading-relaxed text-slate-600">
-          <p className="font-bold text-violet-800">Client-Side 3D Engine</p>
-          <p className="mt-1">
-            Zero mandatory cloud APIs. Videos encode locally to MP4/WebM in browser memory.
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+        >
+          <LogOut className="h-4 w-4" />
+          Logout
+        </button>
       </aside>
     </>
   )
