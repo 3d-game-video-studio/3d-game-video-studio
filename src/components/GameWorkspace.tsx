@@ -490,7 +490,7 @@ export function GameWorkspace({
               )
             })()}
 
-            <div className="pointer-events-none absolute inset-x-6 bottom-2.5 z-20 text-center">
+            <div className="pointer-events-none absolute inset-x-6 bottom-16 z-20 text-center sm:bottom-20">
               <div className="rounded-xl border border-amber-400/50 bg-slate-950/75 px-3 py-1.5 backdrop-blur-sm">
                 {(phase === 'reveal' || phase === 'ending') && config.revealAnswer ? (
                   <>

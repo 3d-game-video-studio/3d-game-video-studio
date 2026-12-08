@@ -451,7 +451,7 @@ export class StudioVideoRecorder {
     }
 
     const capX = 110 * s
-    const capY = 1605 * s
+    const capY = 1440 * s
     const capW = W - 220 * s
     const capH = 165 * s
 
