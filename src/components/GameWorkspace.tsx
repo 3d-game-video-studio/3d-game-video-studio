@@ -490,7 +490,7 @@ export function GameWorkspace({
               )
             })()}
 
-            <div className="pointer-events-none absolute inset-x-6 bottom-16 z-20 text-center sm:bottom-20">
+            <div className="pointer-events-none absolute inset-x-6 bottom-[6.75rem] z-20 text-center sm:bottom-28">
               <div className="rounded-xl border border-amber-400/50 bg-slate-950/75 px-3 py-1.5 backdrop-blur-sm">
                 {(phase === 'reveal' || phase === 'ending') && config.revealAnswer ? (
                   <>
@@ -520,7 +520,13 @@ export function GameWorkspace({
               </div>
             </div>
 
-            <p className="pointer-events-none absolute inset-x-4 bottom-2.5 z-20 text-center text-[7.5px] leading-snug font-medium text-slate-300/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] sm:bottom-3 sm:text-[8px]">
+            <div className="pointer-events-none absolute inset-x-4 bottom-11 z-20 text-center sm:bottom-12">
+              <p className="rounded-xl border border-amber-300/35 bg-slate-950/65 px-2.5 py-1 text-[9.5px] leading-snug font-semibold text-amber-100 shadow-sm backdrop-blur-xs sm:text-[10.5px]">
+                🎁 ऐसे मजेदार गेम खेलें और शानदार Rewards जीतें! हमारे पेज के Bio में दिए गए Telegram लिंक से चैनल से जुड़ें। 🎉
+              </p>
+            </div>
+
+            <p className="pointer-events-none absolute inset-x-4 bottom-2 z-20 text-center text-[7.5px] leading-snug font-medium text-slate-300/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] sm:bottom-2.5 sm:text-[8px]">
               Rules: All games on Youth Games are strictly for entertainment purposes only. No improper
               or unfair activities are conducted here. Daily Reels are for entertainment only.
             </p>

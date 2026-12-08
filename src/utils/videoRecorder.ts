@@ -451,9 +451,9 @@ export class StudioVideoRecorder {
     }
 
     const capX = 110 * s
-    const capY = 1440 * s
+    const capY = 1345 * s
     const capW = W - 220 * s
-    const capH = 165 * s
+    const capH = 155 * s
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.75)'
     roundRectFill(ctx, capX, capY, capW, capH, 22 * s)
@@ -466,19 +466,19 @@ export class StudioVideoRecorder {
 
     if ((state.phase === 'reveal' || state.phase === 'ending') && state.config.revealAnswer) {
       ctx.fillStyle = '#fde68a'
-      ctx.font = `800 ${20 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.font = `800 ${19 * s}px "Plus Jakarta Sans", sans-serif`
       const prefix =
         ov.answerPrefixText.trim() || (state.phase === 'ending' ? 'VERIFIED RESULT' : 'FINAL RESULT')
-      ctx.fillText(prefix.toUpperCase(), W / 2, capY + 34 * s, capW - 56 * s)
+      ctx.fillText(prefix.toUpperCase(), W / 2, capY + 32 * s, capW - 56 * s)
 
       ctx.fillStyle = '#ffffff'
-      ctx.font = `900 ${38 * s}px "Cinzel", serif`
-      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, capY + 84 * s, capW - 56 * s)
+      ctx.font = `900 ${36 * s}px "Cinzel", serif`
+      ctx.fillText(state.resultLabel.toUpperCase(), W / 2, capY + 80 * s, capW - 56 * s)
 
       ctx.fillStyle = '#fde68a'
-      ctx.font = `700 ${19 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.font = `700 ${18 * s}px "Plus Jakarta Sans", sans-serif`
       const subText = state.phase === 'ending' ? ov.endingText : ov.engagementText
-      ctx.fillText(subText.toUpperCase(), W / 2, capY + 134 * s, capW - 56 * s)
+      ctx.fillText(subText.toUpperCase(), W / 2, capY + 126 * s, capW - 56 * s)
     } else {
       const bottomTop =
         state.phase === 'ending'
@@ -486,26 +486,52 @@ export class StudioVideoRecorder {
           : ov.questionText.trim() || state.questionLabel
 
       ctx.fillStyle = '#fde68a'
-      ctx.font = `800 ${24 * s}px "Plus Jakarta Sans", sans-serif`
-      drawWrappedText(ctx, bottomTop.toUpperCase(), W / 2, capY + 56 * s, capW - 56 * s, 32 * s, 2)
+      ctx.font = `800 ${23 * s}px "Plus Jakarta Sans", sans-serif`
+      drawWrappedText(ctx, bottomTop.toUpperCase(), W / 2, capY + 52 * s, capW - 56 * s, 30 * s, 2)
 
       ctx.fillStyle = '#e2e8f0'
-      ctx.font = `700 ${20 * s}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 126 * s, capW - 56 * s)
+      ctx.font = `700 ${19 * s}px "Plus Jakarta Sans", sans-serif`
+      ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 120 * s, capW - 56 * s)
     }
+
+    const ctaX = 72 * s
+    const ctaY = 1525 * s
+    const ctaW = W - 144 * s
+    const ctaH = 98 * s
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.68)'
+    roundRectFill(ctx, ctaX, ctaY, ctaW, ctaH, 18 * s)
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.38)'
+    ctx.lineWidth = 2 * s
+    roundRectStroke(ctx, ctaX, ctaY, ctaW, ctaH, 18 * s)
+
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#fef3c7'
+    ctx.font = `600 ${22 * s}px "Plus Jakarta Sans", sans-serif`
+    drawWrappedText(
+      ctx,
+      '🎁 ऐसे मजेदार गेम खेलें और शानदार Rewards जीतें! हमारे पेज के Bio में दिए गए Telegram लिंक से चैनल से जुड़ें। 🎉',
+      W / 2,
+      ctaY + 34 * s,
+      ctaW - 44 * s,
+      31 * s,
+      2,
+    )
+    ctx.restore()
 
     ctx.save()
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillStyle = 'rgba(226, 232, 240, 0.85)'
-    ctx.font = `500 ${18 * s}px "Plus Jakarta Sans", sans-serif`
+    ctx.font = `500 ${17 * s}px "Plus Jakarta Sans", sans-serif`
     drawWrappedText(
       ctx,
       'Rules: All games on Youth Games are strictly for entertainment purposes only. No improper or unfair activities are conducted here. Daily Reels are for entertainment only.',
       W / 2,
-      1710 * s,
+      1685 * s,
       W - 120 * s,
-      25 * s,
+      23 * s,
       3,
     )
     ctx.restore()
