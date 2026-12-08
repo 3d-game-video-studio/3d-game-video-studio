@@ -519,6 +519,11 @@ export function GameWorkspace({
                 )}
               </div>
             </div>
+
+            <p className="pointer-events-none absolute inset-x-4 bottom-2.5 z-20 text-center text-[7.5px] leading-snug font-medium text-slate-300/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] sm:bottom-3 sm:text-[8px]">
+              Rules: All games on Youth Games are strictly for entertainment purposes only. No improper
+              or unfair activities are conducted here. Daily Reels are for entertainment only.
+            </p>
           </div>
 
           <div className="mt-3 px-1">

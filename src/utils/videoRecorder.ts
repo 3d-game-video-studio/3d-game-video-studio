@@ -493,6 +493,22 @@ export class StudioVideoRecorder {
       ctx.font = `700 ${20 * s}px "Plus Jakarta Sans", sans-serif`
       ctx.fillText(ov.engagementText.toUpperCase(), W / 2, capY + 126 * s, capW - 56 * s)
     }
+
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.85)'
+    ctx.font = `500 ${18 * s}px "Plus Jakarta Sans", sans-serif`
+    drawWrappedText(
+      ctx,
+      'Rules: All games on Youth Games are strictly for entertainment purposes only. No improper or unfair activities are conducted here. Daily Reels are for entertainment only.',
+      W / 2,
+      1710 * s,
+      W - 120 * s,
+      25 * s,
+      3,
+    )
+    ctx.restore()
   }
 }
 
