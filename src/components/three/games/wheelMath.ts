@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { getSpinMotionCurve } from '../../../utils/timeline'
+import { getSpinMotionCurve, getSpinMotionSpeed } from '../../../utils/timeline'
 
 export function computeWheelAngle(
   actionProgress: number,
@@ -26,7 +26,8 @@ export function usePegTick(onWheelTick?: (pitchFactor?: number) => void) {
     }
     if (wedgeIndex !== lastWedgeRef.current) {
       lastWedgeRef.current = wedgeIndex
-      const pitch = actionProgress > 0.7 ? 0.82 : 1.1
+      const spd = getSpinMotionSpeed(actionProgress, 0, 1)
+      const pitch = 0.78 + spd * 0.42
       onWheelTick?.(pitch)
     }
   }

@@ -78,14 +78,14 @@ export function easeInOutCubic(t: number): number {
 }
 
 /**
- * Smooth C1-continuous acceleration -> peak cruise -> gradual deceleration
- * parameterized directly across normalized 0..1 action progress.
+ * Smooth C1-continuous Slow Start -> Fast Middle Cruise -> Slow Finish curve
+ * shared across Cup Shuffling and Number Wheel Spinning (0..1 action progress).
  */
-const SEG1_END = 0.16
-const SEG2_END = 0.52
+const SEG1_END = 0.25
+const SEG2_END = 0.56
 const SEG2_WIDTH = SEG2_END - SEG1_END
 const SEG3_WIDTH = 1 - SEG2_END
-const BOOST_AMP = 1.1
+const BOOST_AMP = 1.15
 const AREA_1 = 0.5 * SEG1_END
 const AREA_2 = SEG2_WIDTH + BOOST_AMP * ((2 * SEG2_WIDTH) / Math.PI)
 const AREA_3 = SEG3_WIDTH / 2.9

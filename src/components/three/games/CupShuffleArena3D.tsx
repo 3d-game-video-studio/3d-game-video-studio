@@ -8,7 +8,7 @@ import {
   createWoodGrainTexture,
 } from '../../../utils/canvasTextures'
 import { buildSwapPlan } from '../../../utils/gameLogic'
-import { easeInOutCubic, easeOutCubic } from '../../../utils/timeline'
+import { easeInOutCubic, easeOutCubic, getSpinMotionCurve } from '../../../utils/timeline'
 import { StudioLighting, type CameraTargetOverride } from '../StudioLighting'
 
 interface CupShuffleArena3DProps {
@@ -157,8 +157,8 @@ export function CupShuffleArena3D({
     }
 
     if (phase === 'action') {
-      // Starts brisk and smoothly slows down so every cup remains easy to follow with the eye
-      const warpedT = Math.min(1, 1 - Math.pow(1 - actionProgress, 1.85))
+      // Starts slowly -> speeds up smoothly in the middle -> slows down gently at the end
+      const warpedT = Math.min(1, getSpinMotionCurve(actionProgress, 0, 1))
       const totalSwaps = plan.swaps.length
       const stepFloat = Math.min(totalSwaps - 0.0001, Math.max(0, warpedT * totalSwaps))
       const stepIdx = Math.floor(stepFloat)
