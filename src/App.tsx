@@ -1,376 +1,530 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Dashboard } from './components/Dashboard'
-import { GameWorkspace } from './components/GameWorkspace'
-import { LoginScreen } from './components/LoginScreen'
-import { ScheduledView } from './components/ScheduledView'
-import { SettingsView } from './components/SettingsView'
-import { SidebarNav } from './components/SidebarNav'
-import { VideoStudioView } from './components/VideoStudioView'
-import { DEFAULT_GAME_CONFIG, DEFAULT_SETTINGS, GAMES } from './data/games'
-import type {
-  GameConfig,
-  GameId,
-  NavSection,
-  RecordedVideoAsset,
-  ScheduledPostItem,
-  StudioSettings,
-} from './types/studio'
 import {
-  deleteScheduledPost,
-  deleteStoredVideo,
-  loadScheduledPosts,
-  loadStoredVideos,
-  saveRecordedVideo,
-  saveScheduledPost,
-} from './utils/studioStorage'
+  Copy,
+  Film,
+  GripVertical,
+  Plus,
+  RotateCcw,
+  Shield,
+  Sparkles,
+  Trash2,
+  Video,
+} from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ExportModal } from './components/ExportModal'
+import { SlideInspector, type InspectorTab } from './components/SlideInspector'
+import { SlidePreviewCanvas } from './components/SlidePreviewCanvas'
+import { SlideThumbnail } from './components/SlideThumbnail'
+import { TimelineBar } from './components/TimelineBar'
+import {
+  createBlankSlide,
+  createDefaultSlides,
+  duplicateSlide,
+  getTotalDurationSec,
+  rescaleSlidesToDuration,
+} from './data/defaultTemplate'
+import type {
+  DurationPreset,
+  MusicTrack,
+  SelectedElementRef,
+  Slide,
+  VideoResolution,
+} from './types/editor'
+import { LiveMusicController, decodeMusicFile } from './utils/audioEngine'
+import { preloadSlideImages } from './utils/imageCache'
+import { buildTimelineSlices } from './utils/slideRenderer'
 
-const SETTINGS_KEY = 'realistic_3d_reels_settings_v3'
-const CONFIG_KEY = 'realistic_3d_reels_config_v3'
-const AUTH_SESSION_KEY = 'realistic_3d_reels_auth_session_v1'
-
-function loadSettings(): StudioSettings {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY)
-    if (!raw) return DEFAULT_SETTINGS
-    const parsed = JSON.parse(raw) as Partial<StudioSettings>
-    return {
-      ...DEFAULT_SETTINGS,
-      ...parsed,
-      audioMode: 'sfx-only',
-      sfxEnabled: true,
-      musicEnabled: false,
-      sectionDurations: {
-        ...DEFAULT_SETTINGS.sectionDurations,
-        ...(parsed.sectionDurations ?? {}),
-      },
-      instagramAccounts:
-        parsed.instagramAccounts && parsed.instagramAccounts.length > 0
-          ? parsed.instagramAccounts
-          : DEFAULT_SETTINGS.instagramAccounts,
-      overlays: {
-        ...DEFAULT_SETTINGS.overlays,
-        ...(parsed.overlays ?? {}),
-        questionText:
-          parsed.overlays?.questionText === 'WHICH NUMBER WILL WIN?' ||
-          parsed.overlays?.questionText === 'WHICH NUMBER WILL COME? COMMENT NOW!'
-            ? 'COMMENT YOUR LUCKY NUMBER!'
-            : (parsed.overlays?.questionText ?? DEFAULT_SETTINGS.overlays.questionText),
-      },
-      adminUsername: parsed.adminUsername?.trim() || DEFAULT_SETTINGS.adminUsername,
-      adminPassword: parsed.adminPassword || DEFAULT_SETTINGS.adminPassword,
-    }
-  } catch {
-    return DEFAULT_SETTINGS
-  }
-}
-
-function loadConfig(): GameConfig {
-  try {
-    const raw = localStorage.getItem(CONFIG_KEY)
-    if (!raw) return DEFAULT_GAME_CONFIG
-    const parsed = JSON.parse(raw) as Partial<GameConfig>
-    return {
-      ...DEFAULT_GAME_CONFIG,
-      ...parsed,
-      resultMode: 'custom-pool',
-      cameraMode: 'cinematic',
-    }
-  } catch {
-    return DEFAULT_GAME_CONFIG
-  }
-}
+const DURATION_PRESETS: DurationPreset[] = [15, 30, 45, 60]
 
 export function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem(AUTH_SESSION_KEY) === '1'
-    } catch {
-      return false
-    }
-  })
-  const [activeSection, setActiveSection] = useState<NavSection>('home')
-  const [activeGameId, setActiveGameId] = useState<GameId>(GAMES[0].id)
-  const [config, setConfig] = useState<GameConfig>(loadConfig)
-  const [settings, setSettings] = useState<StudioSettings>(loadSettings)
-  const [clips, setClips] = useState<RecordedVideoAsset[]>([])
-  const [scheduledPosts, setScheduledPosts] = useState<ScheduledPostItem[]>([])
-  const clipsRef = useRef<RecordedVideoAsset[]>([])
-  const scheduledRef = useRef<ScheduledPostItem[]>([])
-  const dispatchingRef = useRef<Set<string>>(new Set())
+  // Strictly in-memory state — resets automatically on refresh/close (no DB, no backend, no storage)
+  const [slides, setSlides] = useState<Slide[]>(() => createDefaultSlides())
+  const [selectedSlideIndex, setSelectedSlideIndex] = useState(0)
+  const [selectedElement, setSelectedElement] = useState<SelectedElementRef>(null)
+  const [resolution, setResolution] = useState<VideoResolution>('1080x1920')
+  const [currentTimeSec, setCurrentTimeSec] = useState(0)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [isPreviewingSingleSlide, setIsPreviewingSingleSlide] = useState(false)
+  const [timelineZoom, setTimelineZoom] = useState(1)
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('slide')
+  const [mobileView, setMobileView] = useState<'preview' | 'edit'>('preview')
+  const [music, setMusic] = useState<MusicTrack | null>(null)
+  const [isAudioSoloPlaying, setIsAudioSoloPlaying] = useState(false)
+  const [showExportModal, setShowExportModal] = useState(false)
+  const [dragListIdx, setDragListIdx] = useState<number | null>(null)
 
-  useEffect(() => {
-    clipsRef.current = clips
-  }, [clips])
-
-  useEffect(() => {
-    scheduledRef.current = scheduledPosts
-  }, [scheduledPosts])
-
-  useEffect(() => {
-    let active = true
-    void Promise.all([loadStoredVideos(), loadScheduledPosts()]).then(([loadedClips, loadedSched]) => {
-      if (!active) {
-        loadedClips.forEach((c) => {
-          if (c.objectUrl) URL.revokeObjectURL(c.objectUrl)
-        })
-        loadedSched.forEach((s) => {
-          if (s.objectUrl) URL.revokeObjectURL(s.objectUrl)
-        })
-        return
-      }
-      if (loadedClips.length > 0) setClips(loadedClips)
-      if (loadedSched.length > 0) setScheduledPosts(loadedSched)
-    })
-    return () => {
-      active = false
-    }
-  }, [])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
-    } catch {
-      // Ignore quota errors
-    }
-  }, [settings])
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(config))
-    } catch {
-      // Ignore quota errors
-    }
-  }, [config])
-
-  useEffect(() => {
-    return () => {
-      clipsRef.current.forEach((c) => {
-        if (c.objectUrl) URL.revokeObjectURL(c.objectUrl)
-      })
-      scheduledRef.current.forEach((s) => {
-        if (s.objectUrl) URL.revokeObjectURL(s.objectUrl)
-      })
-    }
-  }, [])
-
-  const handleDeleteScheduled = useCallback((id: string) => {
-    setScheduledPosts((prev) => {
-      const target = prev.find((p) => p.id === id)
-      if (target?.objectUrl) URL.revokeObjectURL(target.objectUrl)
-      return prev.filter((p) => p.id !== id)
-    })
-    void deleteScheduledPost(id)
-  }, [])
-
-  const dispatchPostToWebhook = useCallback(
-    async (post: ScheduledPostItem) => {
-      const webhook = settings.publishingWebhookUrl.trim()
-      if (!webhook) {
-        const updated: ScheduledPostItem = {
-          ...post,
-          status: 'due-manual',
-          statusNote:
-            'Scheduled time reached — Connect Meta Graph API / Webhook URL in Game Settings or use Export Video + Copy.',
-        }
-        setScheduledPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)))
-        await saveScheduledPost(updated)
-        return
-      }
-
-      try {
-        const form = new FormData()
-        form.append('video', post.blob, `${post.gameId}.${post.fileExtension}`)
-        form.append('accounts', JSON.stringify(post.accounts))
-        form.append('publishAt', post.scheduledAtIso)
-        form.append('caption', post.caption)
-        form.append('gameTitle', post.gameTitle)
-
-        const resp = await fetch(webhook, { method: 'POST', body: form })
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
-        handleDeleteScheduled(post.id)
-      } catch (err) {
-        const updated: ScheduledPostItem = {
-          ...post,
-          status: 'due-manual',
-          statusNote: `Webhook publish failed (${err instanceof Error ? err.message : 'network error'}). Export & post manually.`,
-        }
-        setScheduledPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)))
-        await saveScheduledPost(updated)
-      }
-    },
-    [settings.publishingWebhookUrl, handleDeleteScheduled],
-  )
-
-  // Live scheduler check every 5s: dispatches due posts automatically if webhook is configured
-  useEffect(() => {
-    const checkDue = () => {
-      const now = Date.now()
-      scheduledRef.current.forEach((post) => {
-        if (post.status !== 'scheduled') return
-        if (new Date(post.scheduledAtIso).getTime() <= now && !dispatchingRef.current.has(post.id)) {
-          dispatchingRef.current.add(post.id)
-          void dispatchPostToWebhook(post).finally(() => {
-            dispatchingRef.current.delete(post.id)
-          })
-        }
-      })
-    }
-    checkDue()
-    const timer = window.setInterval(checkDue, 5000)
-    return () => window.clearInterval(timer)
-  }, [dispatchPostToWebhook])
-
-  const handleUpdateSettings = useCallback((patch: Partial<StudioSettings>) => {
-    setSettings((prev) => ({ ...prev, ...patch }))
-  }, [])
-
-  const handleUpdateConfig = useCallback((patch: Partial<GameConfig>) => {
-    setConfig((prev) => ({ ...prev, ...patch }))
-  }, [])
-
-  const handleClipCreated = useCallback((asset: RecordedVideoAsset) => {
-    setClips((prev) => [asset, ...prev])
-    void saveRecordedVideo(asset)
-    setActiveSection('video-preview')
-  }, [])
-
-  const handleDeleteClip = useCallback((clipId: string) => {
-    setClips((prev) => {
-      const target = prev.find((c) => c.id === clipId)
-      if (target?.objectUrl) URL.revokeObjectURL(target.objectUrl)
-      return prev.filter((c) => c.id !== clipId)
-    })
-    void deleteStoredVideo(clipId)
-  }, [])
-
-  const handleSchedulePost = useCallback(async (post: ScheduledPostItem) => {
-    setScheduledPosts((prev) =>
-      [...prev, post].sort(
-        (a, b) => new Date(a.scheduledAtIso).getTime() - new Date(b.scheduledAtIso).getTime(),
-      ),
-    )
-    await saveScheduledPost(post)
-    setActiveSection('scheduled')
-  }, [])
-
-  const handleOpenGame = useCallback(
-    (gameId: GameId) => {
-      if (gameId !== activeGameId) {
-        setConfig((prev) => ({ ...prev, customPool: [] }))
-      }
-      setActiveGameId(gameId)
-      const found = GAMES.find((g) => g.id === gameId)
-      if (found) {
-        setSettings((prev) => ({
-          ...prev,
-          overlays: {
-            ...prev.overlays,
-            openingText: found.defaultHook,
-            introText: found.defaultIntroPrompt,
-            questionText: found.defaultQuestion,
-            answerPrefixText: '',
-          },
-        }))
-      }
-      setActiveSection('create-video')
-    },
-    [activeGameId],
-  )
-
-  if (!isAuthenticated) {
-    return (
-      <LoginScreen
-        expectedUsername={settings.adminUsername}
-        expectedPassword={settings.adminPassword}
-        onLoginSuccess={() => {
-          try {
-            sessionStorage.setItem(AUTH_SESSION_KEY, '1')
-          } catch {
-            // Ignore
-          }
-          setIsAuthenticated(true)
-        }}
-      />
-    )
+  const musicCtrlRef = useRef<LiveMusicController | null>(null)
+  if (!musicCtrlRef.current) {
+    musicCtrlRef.current = new LiveMusicController()
   }
 
-  const activeGame = GAMES.find((g) => g.id === activeGameId) ?? GAMES[0]
+  const slices = useMemo(() => buildTimelineSlices(slides), [slides])
+  const totalDurationSec = useMemo(() => getTotalDurationSec(slides), [slides])
+  const safeSelectedIdx = Math.min(selectedSlideIndex, Math.max(0, slides.length - 1))
+  const activeSlide = slides[safeSelectedIdx]
+
+  useEffect(() => {
+    void preloadSlideImages(slides)
+  }, [slides])
+
+  useEffect(() => {
+    const ctrl = musicCtrlRef.current
+    if (!ctrl) return
+    if (isPlaying && music) {
+      setIsAudioSoloPlaying(false)
+      ctrl.startFromTimeline(music, currentTimeSec, totalDurationSec)
+    } else if (!isAudioSoloPlaying) {
+      ctrl.stop()
+    }
+    return () => {
+      if (!isAudioSoloPlaying) ctrl.stop()
+    }
+  }, [isPlaying, isPreviewingSingleSlide])
+
+  useEffect(() => {
+    if (music && (isPlaying || isAudioSoloPlaying)) {
+      musicCtrlRef.current?.updateLiveVolume(music.volume)
+    }
+  }, [music?.volume, isPlaying, isAudioSoloPlaying])
+
+  const updateSlideAt = (idx: number, patch: Partial<Slide>) => {
+    setSlides((prev) => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)))
+  }
+
+  const handleAddSlide = () => {
+    setIsPlaying(false)
+    const next = createBlankSlide(slides.length + 1)
+    setSlides((prev) => [...prev, next])
+    const newIdx = slides.length
+    setSelectedSlideIndex(newIdx)
+    setSelectedElement(null)
+    setCurrentTimeSec(totalDurationSec + 0.05)
+  }
+
+  const handleDuplicateSlide = (idx: number) => {
+    const target = slides[idx]
+    if (!target) return
+    const copy = duplicateSlide(target)
+    const next = [...slides]
+    next.splice(idx + 1, 0, copy)
+    setSlides(next)
+    setSelectedSlideIndex(idx + 1)
+  }
+
+  const handleDeleteSlide = (idx: number) => {
+    if (slides.length <= 1) return
+    const next = slides.filter((_, i) => i !== idx)
+    setSlides(next)
+    setSelectedSlideIndex(Math.max(0, Math.min(idx, next.length - 1)))
+    setSelectedElement(null)
+    setCurrentTimeSec(0)
+  }
+
+  const handleReorderSlides = (fromIdx: number, toIdx: number) => {
+    if (
+      fromIdx === toIdx ||
+      fromIdx < 0 ||
+      toIdx < 0 ||
+      fromIdx >= slides.length ||
+      toIdx >= slides.length
+    ) {
+      return
+    }
+    const next = [...slides]
+    const [moved] = next.splice(fromIdx, 1)
+    next.splice(toIdx, 0, moved)
+    setSlides(next)
+    setSelectedSlideIndex(toIdx)
+  }
+
+  const handleSelectSlide = (idx: number) => {
+    setIsPlaying(false)
+    setIsPreviewingSingleSlide(false)
+    setSelectedSlideIndex(idx)
+    setSelectedElement(null)
+    const sl = slices[idx]
+    if (sl) setCurrentTimeSec(sl.startSec + 0.05)
+  }
+
+  const handleApplyDurationPreset = (targetSec: DurationPreset) => {
+    setIsPlaying(false)
+    setSlides((prev) => rescaleSlidesToDuration(prev, targetSec))
+    setCurrentTimeSec(0)
+  }
+
+  const handleMoveElement = (
+    ref: NonNullable<SelectedElementRef>,
+    xPct: number,
+    yPct: number,
+  ) => {
+    if (!activeSlide) return
+    if (ref.type === 'text') {
+      updateSlideAt(safeSelectedIdx, {
+        texts: activeSlide.texts.map((t) => (t.id === ref.id ? { ...t, x: xPct, y: yPct } : t)),
+      })
+    } else if (ref.type === 'image') {
+      updateSlideAt(safeSelectedIdx, {
+        images: activeSlide.images.map((im) =>
+          im.id === ref.id ? { ...im, x: xPct, y: yPct } : im,
+        ),
+      })
+    } else if (ref.type === 'decor') {
+      updateSlideAt(safeSelectedIdx, {
+        decors: activeSlide.decors.map((d) => (d.id === ref.id ? { ...d, x: xPct, y: yPct } : d)),
+      })
+    }
+  }
+
+  const handleTogglePlayAll = () => {
+    setIsAudioSoloPlaying(false)
+    if (isPlaying && !isPreviewingSingleSlide) {
+      setIsPlaying(false)
+      musicCtrlRef.current?.stop()
+    } else {
+      setIsPreviewingSingleSlide(false)
+      setIsPlaying(true)
+    }
+  }
+
+  const handlePreviewSingleSlide = () => {
+    setIsAudioSoloPlaying(false)
+    if (isPlaying && isPreviewingSingleSlide) {
+      setIsPlaying(false)
+      setIsPreviewingSingleSlide(false)
+      musicCtrlRef.current?.stop()
+    } else {
+      setIsPreviewingSingleSlide(true)
+      setCurrentTimeSec(0)
+      setIsPlaying(true)
+    }
+  }
+
+  const handleUploadMusic = async (file: File) => {
+    try {
+      const track = await decodeMusicFile(file)
+      if (music?.objectUrl) URL.revokeObjectURL(music.objectUrl)
+      setMusic(track)
+    } catch {
+      // Ignore invalid audio format
+    }
+  }
+
+  const handleToggleAudioSolo = () => {
+    const ctrl = musicCtrlRef.current
+    if (!ctrl || !music) return
+    if (isAudioSoloPlaying) {
+      ctrl.stop()
+      setIsAudioSoloPlaying(false)
+    } else {
+      setIsPlaying(false)
+      ctrl.startFromTimeline(music, 0, totalDurationSec)
+      setIsAudioSoloPlaying(true)
+    }
+  }
+
+  const handleResetTemplate = () => {
+    setIsPlaying(false)
+    musicCtrlRef.current?.stop()
+    setIsAudioSoloPlaying(false)
+    setSlides(createDefaultSlides())
+    setSelectedSlideIndex(0)
+    setSelectedElement(null)
+    setCurrentTimeSec(0)
+    setMusic(null)
+  }
 
   return (
-    <div className="studio-grid-bg min-h-screen text-slate-900">
-      <SidebarNav
-        activeSection={activeSection}
-        videoCount={clips.length}
-        scheduledCount={scheduledPosts.length}
-        onSelectSection={setActiveSection}
-        onLogout={() => {
-          try {
-            sessionStorage.removeItem(AUTH_SESSION_KEY)
-          } catch {
-            // Ignore
-          }
-          setIsAuthenticated(false)
-        }}
-      />
+    <div className="flex min-h-screen flex-col text-slate-900">
+      {/* Top White Studio Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 px-3 py-2.5 backdrop-blur-md sm:px-5">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-violet-600 to-sky-400 p-[1.5px] shadow-sm">
+              <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-white">
+                <Film className="h-4.5 w-4.5 text-violet-700" />
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-gaming text-sm font-black tracking-wider text-slate-900 sm:text-base">
+                  SLIDE VIDEO STUDIO
+                </h1>
+                <span className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 md:inline-flex">
+                  <Shield className="h-2.5 w-2.5" />
+                  In-Memory • No Cloud
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-500">
+                Manual 9:16 Promo Winner Video Editor (Fresh White Edition)
+              </p>
+            </div>
+          </div>
 
-      <main className="px-4 py-5 pb-14 lg:ml-64 lg:px-8 lg:py-7">
-        <div className="mx-auto max-w-7xl">
-          {activeSection === 'home' && (
-            <Dashboard
-              videoCount={clips.length}
-              scheduledCount={scheduledPosts.length}
-              onOpenGame={handleOpenGame}
-              onNavigate={setActiveSection}
-            />
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:flex">
+              <span className="px-1.5 text-[10px] font-bold text-slate-500">PRESET</span>
+              {DURATION_PRESETS.map((sec) => {
+                const isActive = Math.round(totalDurationSec) === sec
+                return (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => handleApplyDurationPreset(sec)}
+                    className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                      isActive
+                        ? 'bg-violet-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-white'
+                    }`}
+                  >
+                    {sec}s
+                  </button>
+                )
+              })}
+            </div>
 
-          {activeSection === 'create-video' && (
-            <GameWorkspace
-              game={activeGame}
-              config={config}
-              settings={settings}
-              onBack={() => setActiveSection('home')}
-              onSwitchGame={handleOpenGame}
-              onUpdateConfig={handleUpdateConfig}
-              onUpdateSettings={handleUpdateSettings}
-              onClipCreated={handleClipCreated}
-            />
-          )}
+            <select
+              aria-label="Video Resolution"
+              value={resolution}
+              onChange={(e) => setResolution(e.target.value as VideoResolution)}
+              className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-bold text-violet-700 outline-none focus:border-sky-400"
+            >
+              <option value="1080x1920">1080 × 1920 (Full HD 9:16)</option>
+              <option value="720x1280">720 × 1280 (HD Fast 9:16)</option>
+            </select>
 
-          {activeSection === 'video-preview' && (
-            <VideoStudioView
-              clips={clips}
-              settings={settings}
-              onUpdateSettings={handleUpdateSettings}
-              onDeleteClip={handleDeleteClip}
-              onSchedulePost={handleSchedulePost}
-              onBrowseGames={() => setActiveSection('home')}
-            />
-          )}
+            <button
+              type="button"
+              onClick={handleResetTemplate}
+              title="Reset to default 30s winner template"
+              className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">30s Template</span>
+            </button>
 
-          {activeSection === 'scheduled' && (
-            <ScheduledView
-              posts={scheduledPosts}
-              webhookUrl={settings.publishingWebhookUrl}
-              onDeletePost={handleDeleteScheduled}
-              onTriggerPostNow={dispatchPostToWebhook}
-              onOpenSettings={() => setActiveSection('game-settings')}
-              onOpenPreview={() => setActiveSection('video-preview')}
-            />
-          )}
-
-          {activeSection === 'game-settings' && (
-            <SettingsView
-              settings={settings}
-              onUpdateSettings={handleUpdateSettings}
-              onResetDefaults={() => {
-                setSettings(DEFAULT_SETTINGS)
-                setConfig(DEFAULT_GAME_CONFIG)
+            <button
+              type="button"
+              onClick={() => {
+                setIsPlaying(false)
+                musicCtrlRef.current?.stop()
+                setShowExportModal(true)
               }}
-            />
-          )}
+              className="btn-gold-neon flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs tracking-wider uppercase"
+            >
+              <Video className="h-4 w-4" />
+              Export MP4
+            </button>
+          </div>
         </div>
+
+        <div className="mt-2 grid grid-cols-2 gap-1.5 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileView('preview')}
+            className={`rounded-lg py-1.5 text-xs font-bold ${
+              mobileView === 'preview'
+                ? 'bg-violet-600 text-white'
+                : 'border border-slate-200 bg-slate-50 text-slate-600'
+            }`}
+          >
+            Preview &amp; Timeline
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView('edit')}
+            className={`rounded-lg py-1.5 text-xs font-bold ${
+              mobileView === 'edit'
+                ? 'bg-amber-400 text-slate-900'
+                : 'border border-slate-200 bg-slate-50 text-slate-600'
+            }`}
+          >
+            Edit Slide / Text / Music
+          </button>
+        </div>
+      </header>
+
+      {/* Main 3-Column Studio Workspace */}
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-3 p-3 sm:p-4">
+        <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-12">
+          {/* Left Panel: Slides Sequence Manager */}
+          <aside className="studio-panel hidden flex-col rounded-2xl p-3 lg:col-span-3 lg:flex">
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="flex items-center gap-1.5 font-gaming text-xs font-bold text-violet-700 uppercase">
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                Slides ({slides.length})
+              </span>
+              <button
+                type="button"
+                onClick={handleAddSlide}
+                className="btn-purple-neon flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                New Slide
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+              {slides.map((sl, idx) => {
+                const isSel = idx === safeSelectedIdx
+                return (
+                  <div
+                    key={sl.id}
+                    draggable
+                    onDragStart={() => setDragListIdx(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      if (dragListIdx !== null && dragListIdx !== idx) {
+                        handleReorderSlides(dragListIdx, idx)
+                      }
+                      setDragListIdx(null)
+                    }}
+                    onClick={() => handleSelectSlide(idx)}
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-2 transition ${
+                      isSel
+                        ? 'border-amber-400 bg-amber-50 shadow-xs'
+                        : 'border-slate-200 bg-slate-50/70 hover:border-violet-300 hover:bg-white'
+                    }`}
+                  >
+                    <GripVertical className="h-4 w-4 shrink-0 text-slate-400" />
+                    <div className="h-14 w-8 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                      <SlideThumbnail
+                        slide={sl}
+                        width={54}
+                        height={96}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-slate-900">{sl.title}</p>
+                      <p className="mt-0.5 text-[10px] text-slate-500">
+                        {sl.durationSec}s • {sl.slideAnimation}
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Duplicate ${sl.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleDuplicateSlide(idx)
+                        }}
+                        className="rounded p-1 text-slate-500 hover:bg-sky-50 hover:text-sky-700"
+                      >
+                        <Copy className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={slides.length <= 1}
+                        aria-label={`Delete ${sl.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleDeleteSlide(idx)
+                        }}
+                        className="rounded p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </aside>
+
+          {/* Center Panel: 9:16 Live Preview */}
+          <section
+            className={`lg:col-span-5 ${mobileView === 'preview' ? 'block' : 'hidden lg:block'}`}
+          >
+            <SlidePreviewCanvas
+              slides={slides}
+              selectedSlideIndex={safeSelectedIdx}
+              currentTimeSec={currentTimeSec}
+              totalDurationSec={totalDurationSec}
+              isPlaying={isPlaying}
+              isPreviewingSingleSlide={isPreviewingSingleSlide}
+              resolution={resolution}
+              selectedElement={selectedElement}
+              onTogglePlayAll={handleTogglePlayAll}
+              onPreviewSelectedSlide={handlePreviewSingleSlide}
+              onSeek={(sec) => {
+                setCurrentTimeSec(sec)
+                if (isPlaying && music) {
+                  musicCtrlRef.current?.startFromTimeline(music, sec, totalDurationSec)
+                }
+              }}
+              onSelectElement={setSelectedElement}
+              onMoveElement={handleMoveElement}
+              onActiveSlideChange={(idx) => setSelectedSlideIndex(idx)}
+            />
+          </section>
+
+          {/* Right Panel: Slide / Text / Media / Music Inspector */}
+          <section
+            className={`lg:col-span-4 ${mobileView === 'edit' ? 'block' : 'hidden lg:block'}`}
+          >
+            {activeSlide && (
+              <SlideInspector
+                activeTab={inspectorTab}
+                onTabChange={setInspectorTab}
+                slide={activeSlide}
+                slideIndex={safeSelectedIdx}
+                totalSlides={slides.length}
+                selectedElement={selectedElement}
+                onSelectElement={setSelectedElement}
+                onUpdateSlide={(patch) => updateSlideAt(safeSelectedIdx, patch)}
+                onDuplicateSlide={() => handleDuplicateSlide(safeSelectedIdx)}
+                onDeleteSlide={() => handleDeleteSlide(safeSelectedIdx)}
+                onPreviewSlide={handlePreviewSingleSlide}
+                music={music}
+                isAudioSoloPlaying={isAudioSoloPlaying}
+                onUploadMusic={(f) => void handleUploadMusic(f)}
+                onUpdateMusic={(patch) =>
+                  setMusic((prev) => (prev ? { ...prev, ...patch } : prev))
+                }
+                onRemoveMusic={() => {
+                  musicCtrlRef.current?.stop()
+                  setIsAudioSoloPlaying(false)
+                  if (music?.objectUrl) URL.revokeObjectURL(music.objectUrl)
+                  setMusic(null)
+                }}
+                onToggleAudioSolo={handleToggleAudioSolo}
+              />
+            )}
+          </section>
+        </div>
+
+        {/* Bottom Visual Timeline */}
+        <TimelineBar
+          slides={slides}
+          selectedSlideIndex={safeSelectedIdx}
+          currentTimeSec={currentTimeSec}
+          music={music}
+          timelineZoom={timelineZoom}
+          onSelectSlide={handleSelectSlide}
+          onSeek={(sec) => {
+            setCurrentTimeSec(sec)
+            const matched = slices.find((s) => sec >= s.startSec && sec <= s.endSec)
+            if (matched && !isPlaying) setSelectedSlideIndex(matched.index)
+          }}
+          onReorderSlides={handleReorderSlides}
+          onResizeSlideDuration={(idx, dur) => updateSlideAt(idx, { durationSec: dur })}
+          onZoomChange={setTimelineZoom}
+          onAddSlide={handleAddSlide}
+          onUploadMusicClick={() => {
+            setInspectorTab('music')
+            setMobileView('edit')
+          }}
+        />
       </main>
+
+      {showExportModal && (
+        <ExportModal
+          slides={slides}
+          music={music}
+          resolution={resolution}
+          onClose={() => setShowExportModal(false)}
+        />
+      )}
     </div>
   )
 }

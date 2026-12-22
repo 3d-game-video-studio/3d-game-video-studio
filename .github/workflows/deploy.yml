@@ -1,4 +1,4 @@
-name: Deploy 3D Game & Video Studio to GitHub Pages
+name: Deploy Slide Video Studio to GitHub Pages
 
 on:
   push:

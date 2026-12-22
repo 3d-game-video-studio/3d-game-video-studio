@@ -1,0 +1,630 @@
+import type {
+  BackgroundPresetId,
+  DecorKind,
+  Slide,
+  SlideAnimationType,
+  TextAnimationType,
+  TransitionType,
+} from '../types/editor'
+import { createSamplePaymentReceipt, createSampleWinnerAvatar } from '../utils/sampleAssets'
+
+export const BACKGROUND_PRESETS: Array<{
+  id: BackgroundPresetId
+  label: string
+  tagline: string
+  swatch: string
+}> = [
+  { id: 'gold-particle', label: 'White Gold Spark', tagline: 'Fresh Ivory & Gold', swatch: 'linear-gradient(135deg,#ffffff,#fef3c7,#f59e0b)' },
+  { id: 'gaming-neon', label: 'Fresh Sky Arena', tagline: 'Crisp White Cyan Grid', swatch: 'linear-gradient(135deg,#ffffff,#e0f2fe,#38bdf8)' },
+  { id: 'purple-cinematic', label: 'Pearl Lavender', tagline: 'Soft Violet Stage', swatch: 'linear-gradient(135deg,#ffffff,#f3e8ff,#a855f7)' },
+  { id: 'black-luxury', label: 'White Pearl Luxury', tagline: 'Porcelain Gold Frame', swatch: 'linear-gradient(135deg,#ffffff,#f8fafc,#fde68a)' },
+  { id: 'cash-celebration', label: 'Fresh Mint Cash', tagline: 'Clean Emerald Prize', swatch: 'linear-gradient(135deg,#ffffff,#d1fae5,#10b981)' },
+  { id: 'trophy-background', label: 'Sunlit Trophy', tagline: 'Bright Warm Glow', swatch: 'linear-gradient(135deg,#ffffff,#fef9c3,#fbbf24)' },
+  { id: 'winner-celebration', label: 'White Confetti', tagline: 'Fresh Party Sparkle', swatch: 'linear-gradient(135deg,#ffffff,#fdf4ff,#38bdf8)' },
+  { id: 'abstract-motion', label: 'Airy Pastel Wave', tagline: 'Clean Sky & Mint', swatch: 'linear-gradient(135deg,#ffffff,#f0f9ff,#c084fc)' },
+]
+
+export const SLIDE_ANIMATIONS: Array<{ id: SlideAnimationType; label: string }> = [
+  { id: 'fade-in', label: 'Fade In' },
+  { id: 'fade-out', label: 'Fade Out' },
+  { id: 'zoom-in', label: 'Zoom In' },
+  { id: 'zoom-out', label: 'Zoom Out' },
+  { id: 'slide-left', label: 'Slide Left' },
+  { id: 'slide-right', label: 'Slide Right' },
+  { id: 'slide-up', label: 'Slide Up' },
+  { id: 'slide-down', label: 'Slide Down' },
+  { id: 'scale', label: 'Scale' },
+  { id: 'rotate', label: 'Rotate' },
+  { id: 'bounce', label: 'Bounce' },
+]
+
+export const TEXT_ANIMATIONS: Array<{ id: TextAnimationType; label: string }> = [
+  { id: 'pop-up', label: 'Pop Up' },
+  { id: 'typewriter', label: 'Typewriter' },
+  { id: 'fade', label: 'Fade' },
+  { id: 'zoom', label: 'Zoom' },
+  { id: 'slide', label: 'Slide' },
+]
+
+export const TRANSITIONS: Array<{ id: TransitionType; label: string }> = [
+  { id: 'fade', label: 'Fade' },
+  { id: 'zoom', label: 'Zoom' },
+  { id: 'swipe', label: 'Swipe' },
+  { id: 'push', label: 'Push' },
+  { id: 'dissolve', label: 'Dissolve' },
+  { id: 'slide-left', label: 'Slide Left' },
+  { id: 'slide-right', label: 'Slide Right' },
+]
+
+export const DECOR_ITEMS: Array<{ kind: DecorKind; label: string; defaultColor: string }> = [
+  { kind: 'trophy', label: 'Gold Trophy', defaultColor: '#f59e0b' },
+  { kind: 'crown', label: 'Winner Crown', defaultColor: '#f59e0b' },
+  { kind: 'cash', label: 'Cash Stack', defaultColor: '#10b981' },
+  { kind: 'star', label: 'Sky Star', defaultColor: '#0ea5e9' },
+  { kind: 'verified', label: 'Verified Badge', defaultColor: '#10b981' },
+  { kind: 'sparkle', label: 'Sparkles', defaultColor: '#a855f7' },
+  { kind: 'ribbon', label: 'Winner Ribbon', defaultColor: '#7c3aed' },
+  { kind: 'flame', label: 'Hype Flame', defaultColor: '#f97316' },
+]
+
+let uidCounter = 100
+export function nextId(prefix: string): string {
+  uidCounter += 1
+  return `${prefix}-${Date.now()}-${uidCounter}`
+}
+
+export function createDefaultSlides(): Slide[] {
+  const winner1 = createSampleWinnerAvatar('AS', '#f59e0b', '1ST • ₹25K')
+  const winner2 = createSampleWinnerAvatar('RK', '#7c3aed', '2ND • ₹15K')
+  const winner3 = createSampleWinnerAvatar('SP', '#0ea5e9', '3RD • ₹10K')
+
+  const proof1 = createSamplePaymentReceipt('₹25,000', 'Aarav Sharma', 'UPI-48291038', 'Today • 6:02 PM')
+  const proof2 = createSamplePaymentReceipt('₹15,000', 'Rohan Kulkarni', 'UPI-48291044', 'Today • 6:04 PM')
+
+  return [
+    // Slide 1 (0–3 sec): TODAY'S WINNERS / Aaj Kon Jinkla?
+    {
+      id: nextId('slide'),
+      title: '1. Today’s Winners Hook',
+      durationSec: 3,
+      backgroundPreset: 'gold-particle',
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: 'zoom-in',
+      slideAnimDuration: 0.7,
+      slideAnimDelay: 0,
+      transition: 'zoom',
+      transitionDuration: 0.5,
+      decors: [
+        { id: nextId('dec'), kind: 'crown', x: 50, y: 24, size: 170, rotation: 0, opacity: 0.95, color: '#f59e0b' },
+        { id: nextId('dec'), kind: 'sparkle', x: 18, y: 30, size: 95, rotation: -12, opacity: 0.9, color: '#f59e0b' },
+        { id: nextId('dec'), kind: 'sparkle', x: 82, y: 30, size: 95, rotation: 12, opacity: 0.9, color: '#7c3aed' },
+      ],
+      images: [],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: "TODAY'S WINNERS",
+          x: 50,
+          y: 44,
+          fontSize: 78,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.94)',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'pop-up',
+          animDuration: 0.55,
+          animDelay: 0.1,
+        },
+        {
+          id: nextId('txt'),
+          text: 'Aaj Kon Jinkla?',
+          x: 50,
+          y: 59,
+          fontSize: 64,
+          color: '#0284c7',
+          fontWeight: 800,
+          fontFamily: 'sans',
+          align: 'center',
+          bgColor: '#ffffff',
+          borderColor: '#38bdf8',
+          glow: false,
+          animation: 'typewriter',
+          animDuration: 1.1,
+          animDelay: 0.45,
+        },
+        {
+          id: nextId('txt'),
+          text: 'LIVE PRIZE RESULTS ANNOUNCED',
+          x: 50,
+          y: 74,
+          fontSize: 34,
+          color: '#ffffff',
+          fontWeight: 700,
+          fontFamily: 'sans',
+          align: 'center',
+          bgColor: '#7c3aed',
+          borderColor: 'transparent',
+          glow: false,
+          animation: 'fade',
+          animDuration: 0.5,
+          animDelay: 0.9,
+        },
+      ],
+    },
+
+    // Slide 2 (3–7 sec): TODAY'S WINNING TEAM
+    {
+      id: nextId('slide'),
+      title: '2. Winning Team',
+      durationSec: 4,
+      backgroundPreset: 'gaming-neon',
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: 'slide-up',
+      slideAnimDuration: 0.65,
+      slideAnimDelay: 0,
+      transition: 'swipe',
+      transitionDuration: 0.5,
+      decors: [
+        { id: nextId('dec'), kind: 'star', x: 16, y: 20, size: 88, rotation: -15, opacity: 0.9, color: '#0ea5e9' },
+        { id: nextId('dec'), kind: 'star', x: 84, y: 20, size: 88, rotation: 15, opacity: 0.9, color: '#7c3aed' },
+        { id: nextId('dec'), kind: 'ribbon', x: 50, y: 81, size: 160, rotation: 0, opacity: 0.95, color: '#f59e0b' },
+      ],
+      images: [
+        {
+          id: nextId('img'),
+          kind: 'winner',
+          src: winner1,
+          label: 'TEAM ALPHA',
+          subLabel: 'TOP SCORER',
+          x: 32,
+          y: 52,
+          width: 30,
+          height: 20,
+          borderRadius: 'circle',
+          borderColor: '#f59e0b',
+          animDelay: 0.25,
+        },
+        {
+          id: nextId('img'),
+          kind: 'winner',
+          src: winner2,
+          label: 'TEAM ROYAL',
+          subLabel: 'RUNNER UP',
+          x: 68,
+          y: 52,
+          width: 30,
+          height: 20,
+          borderRadius: 'circle',
+          borderColor: '#7c3aed',
+          animDelay: 0.45,
+        },
+      ],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: "TODAY'S WINNING TEAM",
+          x: 50,
+          y: 25,
+          fontSize: 64,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.95)',
+          borderColor: '#0ea5e9',
+          glow: false,
+          animation: 'zoom',
+          animDuration: 0.6,
+          animDelay: 0.1,
+        },
+        {
+          id: nextId('txt'),
+          text: 'CHAMPION SQUAD • 100% VERIFIED',
+          x: 50,
+          y: 72,
+          fontSize: 34,
+          color: '#065f46',
+          fontWeight: 800,
+          fontFamily: 'sans',
+          align: 'center',
+          bgColor: '#ecfdf5',
+          borderColor: '#10b981',
+          glow: false,
+          animation: 'slide',
+          animDuration: 0.55,
+          animDelay: 0.5,
+        },
+      ],
+    },
+
+    // Slide 3 (7–13 sec): WINNER ANNOUNCEMENT
+    {
+      id: nextId('slide'),
+      title: '3. Winner Announcement',
+      durationSec: 6,
+      backgroundPreset: 'winner-celebration',
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: 'scale',
+      slideAnimDuration: 0.7,
+      slideAnimDelay: 0,
+      transition: 'slide-left',
+      transitionDuration: 0.55,
+      decors: [
+        { id: nextId('dec'), kind: 'trophy', x: 50, y: 12, size: 115, rotation: 0, opacity: 0.95, color: '#f59e0b' },
+        { id: nextId('dec'), kind: 'verified', x: 86, y: 24, size: 80, rotation: 8, opacity: 0.92, color: '#10b981' },
+      ],
+      images: [
+        {
+          id: nextId('img'),
+          kind: 'winner',
+          src: winner1,
+          label: 'Aarav Sharma',
+          subLabel: '₹25,000 WON',
+          x: 50,
+          y: 41,
+          width: 34,
+          height: 21,
+          borderRadius: 'circle',
+          borderColor: '#f59e0b',
+          animDelay: 0.2,
+        },
+        {
+          id: nextId('img'),
+          kind: 'winner',
+          src: winner2,
+          label: 'Rohan Kulkarni',
+          subLabel: '₹15,000 WON',
+          x: 27,
+          y: 69,
+          width: 28,
+          height: 17,
+          borderRadius: 'circle',
+          borderColor: '#7c3aed',
+          animDelay: 0.5,
+        },
+        {
+          id: nextId('img'),
+          kind: 'winner',
+          src: winner3,
+          label: 'Sneha Patil',
+          subLabel: '₹10,000 WON',
+          x: 73,
+          y: 69,
+          width: 28,
+          height: 17,
+          borderRadius: 'circle',
+          borderColor: '#0ea5e9',
+          animDelay: 0.75,
+        },
+      ],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: 'WINNER ANNOUNCEMENT',
+          x: 50,
+          y: 23,
+          fontSize: 58,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.95)',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'pop-up',
+          animDuration: 0.6,
+          animDelay: 0.1,
+        },
+        {
+          id: nextId('txt'),
+          text: 'REAL PLAYERS • REAL REWARDS',
+          x: 50,
+          y: 88,
+          fontSize: 34,
+          color: '#ffffff',
+          fontWeight: 800,
+          fontFamily: 'sans',
+          align: 'center',
+          bgColor: '#7c3aed',
+          borderColor: '#c084fc',
+          glow: false,
+          animation: 'fade',
+          animDuration: 0.5,
+          animDelay: 0.8,
+        },
+      ],
+    },
+
+    // Slide 4 (13–20 sec): PAYMENT SUCCESSFUL
+    {
+      id: nextId('slide'),
+      title: '4. Payment Successful',
+      durationSec: 7,
+      backgroundPreset: 'cash-celebration',
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: 'fade-in',
+      slideAnimDuration: 0.6,
+      slideAnimDelay: 0,
+      transition: 'dissolve',
+      transitionDuration: 0.6,
+      decors: [
+        { id: nextId('dec'), kind: 'verified', x: 16, y: 17, size: 95, rotation: -8, opacity: 0.95, color: '#10b981' },
+        { id: nextId('dec'), kind: 'cash', x: 84, y: 17, size: 105, rotation: 10, opacity: 0.95, color: '#10b981' },
+      ],
+      images: [
+        {
+          id: nextId('img'),
+          kind: 'payment',
+          src: proof1,
+          label: '₹25,000 PAID',
+          subLabel: 'Aarav S. • Verified',
+          x: 27,
+          y: 53,
+          width: 39,
+          height: 34,
+          borderRadius: 'rounded',
+          borderColor: '#10b981',
+          animDelay: 0.25,
+        },
+        {
+          id: nextId('img'),
+          kind: 'payment',
+          src: proof2,
+          label: '₹15,000 PAID',
+          subLabel: 'Rohan K. • Verified',
+          x: 73,
+          y: 53,
+          width: 39,
+          height: 34,
+          borderRadius: 'rounded',
+          borderColor: '#f59e0b',
+          animDelay: 0.65,
+        },
+      ],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: 'PAYMENT SUCCESSFUL',
+          x: 50,
+          y: 20,
+          fontSize: 58,
+          color: '#065f46',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.95)',
+          borderColor: '#10b981',
+          glow: false,
+          animation: 'pop-up',
+          animDuration: 0.55,
+          animDelay: 0.1,
+        },
+        {
+          id: nextId('txt'),
+          text: 'TOTAL PAID TODAY: ₹50,000+',
+          x: 50,
+          y: 83,
+          fontSize: 44,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: '#fef3c7',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'slide',
+          animDuration: 0.6,
+          animDelay: 0.8,
+        },
+      ],
+    },
+
+    // Slide 5 (20–25 sec): CONGRATULATIONS WINNERS!
+    {
+      id: nextId('slide'),
+      title: '5. Congratulations',
+      durationSec: 5,
+      backgroundPreset: 'trophy-background',
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: 'bounce',
+      slideAnimDuration: 0.8,
+      slideAnimDelay: 0,
+      transition: 'push',
+      transitionDuration: 0.5,
+      decors: [
+        { id: nextId('dec'), kind: 'trophy', x: 50, y: 34, size: 220, rotation: 0, opacity: 0.98, color: '#f59e0b' },
+        { id: nextId('dec'), kind: 'flame', x: 20, y: 40, size: 110, rotation: -10, opacity: 0.9, color: '#f97316' },
+        { id: nextId('dec'), kind: 'flame', x: 80, y: 40, size: 110, rotation: 10, opacity: 0.9, color: '#f97316' },
+      ],
+      images: [],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: 'CONGRATULATIONS\nWINNERS!',
+          x: 50,
+          y: 59,
+          fontSize: 70,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'royal',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.94)',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'zoom',
+          animDuration: 0.65,
+          animDelay: 0.15,
+        },
+        {
+          id: nextId('txt'),
+          text: 'BIGGEST DAILY VICTORY CELEBRATION',
+          x: 50,
+          y: 77,
+          fontSize: 34,
+          color: '#ffffff',
+          fontWeight: 700,
+          fontFamily: 'sans',
+          align: 'center',
+          bgColor: '#7c3aed',
+          borderColor: '#a855f7',
+          glow: false,
+          animation: 'fade',
+          animDuration: 0.55,
+          animDelay: 0.7,
+        },
+      ],
+    },
+
+    // Slide 6 (25–30 sec): YOU CAN BE NEXT! / JOIN OUR TELEGRAM CHANNEL / PLAY • WIN • REWARDS
+    {
+      id: nextId('slide'),
+      title: '6. Join Telegram CTA',
+      durationSec: 5,
+      backgroundPreset: 'purple-cinematic',
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: 'zoom-in',
+      slideAnimDuration: 0.65,
+      slideAnimDelay: 0,
+      transition: 'fade',
+      transitionDuration: 0.45,
+      decors: [
+        { id: nextId('dec'), kind: 'crown', x: 50, y: 20, size: 150, rotation: 0, opacity: 0.95, color: '#f59e0b' },
+        { id: nextId('dec'), kind: 'sparkle', x: 18, y: 66, size: 95, rotation: -14, opacity: 0.9, color: '#0ea5e9' },
+        { id: nextId('dec'), kind: 'sparkle', x: 82, y: 66, size: 95, rotation: 14, opacity: 0.9, color: '#f59e0b' },
+      ],
+      images: [],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: 'YOU CAN BE NEXT!',
+          x: 50,
+          y: 37,
+          fontSize: 74,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.95)',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'pop-up',
+          animDuration: 0.55,
+          animDelay: 0.1,
+        },
+        {
+          id: nextId('txt'),
+          text: 'JOIN OUR TELEGRAM CHANNEL',
+          x: 50,
+          y: 54,
+          fontSize: 50,
+          color: '#0369a1',
+          fontWeight: 900,
+          fontFamily: 'sans',
+          align: 'center',
+          bgColor: '#e0f2fe',
+          borderColor: '#0ea5e9',
+          glow: false,
+          animation: 'typewriter',
+          animDuration: 1.0,
+          animDelay: 0.4,
+        },
+        {
+          id: nextId('txt'),
+          text: 'PLAY • WIN • REWARDS',
+          x: 50,
+          y: 71,
+          fontSize: 50,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: '#fbbf24',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'zoom',
+          animDuration: 0.55,
+          animDelay: 0.95,
+        },
+      ],
+    },
+  ]
+}
+
+export function createBlankSlide(indexNumber: number): Slide {
+  return {
+    id: nextId('slide'),
+    title: `Slide ${indexNumber}`,
+    durationSec: 4,
+    backgroundPreset: 'black-luxury',
+    customBackgroundUrl: null,
+    backgroundOverlayOpacity: 0,
+    slideAnimation: 'fade-in',
+    slideAnimDuration: 0.6,
+    slideAnimDelay: 0,
+    transition: 'fade',
+    transitionDuration: 0.5,
+    decors: [
+      { id: nextId('dec'), kind: 'star', x: 50, y: 24, size: 110, rotation: 0, opacity: 0.9, color: '#f59e0b' },
+    ],
+    images: [],
+    texts: [
+      {
+        id: nextId('txt'),
+        text: 'NEW PROMO SLIDE',
+        x: 50,
+        y: 50,
+        fontSize: 64,
+        color: '#0f172a',
+        fontWeight: 900,
+        fontFamily: 'gaming',
+        align: 'center',
+        bgColor: 'rgba(255, 255, 255, 0.94)',
+        borderColor: '#7c3aed',
+        glow: false,
+        animation: 'pop-up',
+        animDuration: 0.5,
+        animDelay: 0.1,
+      },
+    ],
+  }
+}
+
+export function duplicateSlide(source: Slide): Slide {
+  return {
+    ...source,
+    id: nextId('slide'),
+    title: `${source.title} (Copy)`,
+    texts: source.texts.map((t) => ({ ...t, id: nextId('txt') })),
+    images: source.images.map((img) => ({ ...img, id: nextId('img') })),
+    decors: source.decors.map((d) => ({ ...d, id: nextId('dec') })),
+  }
+}
+
+export function getTotalDurationSec(slides: Slide[]): number {
+  return slides.reduce((sum, s) => sum + Math.max(1, s.durationSec), 0)
+}
+
+export function rescaleSlidesToDuration(slides: Slide[], targetSec: number): Slide[] {
+  if (slides.length === 0) return slides
+  const currentTotal = getTotalDurationSec(slides)
+  if (currentTotal <= 0) return slides
+
+  const raw = slides.map((s) => Math.max(1, Math.round((s.durationSec / currentTotal) * targetSec * 10) / 10))
+  const sumRaw = raw.reduce((a, b) => a + b, 0)
+  const diff = Math.round((targetSec - sumRaw) * 10) / 10
+  raw[raw.length - 1] = Math.max(1, Math.round((raw[raw.length - 1] + diff) * 10) / 10)
+
+  return slides.map((s, idx) => ({
+    ...s,
+    durationSec: raw[idx],
+  }))
+}

@@ -1,24 +1,32 @@
-# 3D GAME & VIDEO STUDIO
+# React + TypeScript + Vite
 
-A personal-use, frontend-first 3D gaming and 9:16 social Reel creation studio built with **React**, **TypeScript**, **Three.js / React Three Fiber**, **Tailwind CSS**, **Framer Motion**, **Web Audio API**, **MediaRecorder API**, and **Browser Speech Synthesis**.
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-## Important Technical & Security Disclosures
+Currently, two official plugins are available:
 
-1. **Local Access Gate (Not Real Authentication):**
-   - Because this is a pure frontend personal-use application with no backend or database, the login screen (`studio-owner` / `StudioGold2026`) is a **local access gate** for convenience. It does not provide server-side or cryptographic security.
-2. **Predetermined-Result Entertainment Mode:**
-   - Every game lets the owner select the final outcome before pressing **Start** or **Start Game & Record**. The result locks during the round and the 3D physics/animation stops deterministically on that selection. It is explicitly labeled as predetermined-result entertainment animation, not random gambling.
-3. **Video Recording Format (MP4 vs. WebM):**
-   - The 9:16 studio compositor records at `1080×1920`, `720×1280`, or `540×960` using `MediaRecorder`. It prefers native `video/mp4` when supported by the browser, and falls back to `video/webm` otherwise. Recorded files always keep their real MIME type and extension (`.mp4` or `.webm`) and are never mislabeled.
-4. **Audio Tracks (Spinning SFX & Music):**
-   - Web Audio API continuous spinning rotor sound, mechanical peg clicks, countdown beeps, reveal fanfare, and procedural background music are mixed directly into the recorded video audio track.
-5. **Privacy & Temporary Data:**
-   - Zero game history, zero saved results, zero user accounts, and zero analytics. Recorded clips reside solely in RAM via `URL.createObjectURL` and can be released immediately via **Release Video Memory**.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## Development Commands
+## React Compiler
 
-```bash
-npm install
-npm run dev
-npm run build
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the Oxlint configuration
+
+If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "options": {
+    "typeAware": true
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
 ```
+
+See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.

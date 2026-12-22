@@ -1,0 +1,75 @@
+/**
+ * Procedural sample artwork generators (in-memory SVG data URLs)
+ * Fresh bright white & clean studio cards so default Winner & Payment Proof slides look crisp.
+ */
+
+function svgToDataUrl(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
+
+export function createSampleWinnerAvatar(
+  initials: string,
+  accentHex: string,
+  rankLabel: string,
+): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+    <defs>
+      <radialGradient id="bg" cx="50%" cy="35%" r="72%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="68%" stop-color="#f1f5f9"/>
+        <stop offset="100%" stop-color="${accentHex}" stop-opacity="0.24"/>
+      </radialGradient>
+      <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f59e0b"/>
+        <stop offset="50%" stop-color="${accentHex}"/>
+        <stop offset="100%" stop-color="#0ea5e9"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="320" fill="url(#bg)"/>
+    <circle cx="160" cy="116" r="56" fill="#e2e8f0"/>
+    <path d="M58 296 C58 220 262 220 262 296 Z" fill="#cbd5e1"/>
+    <circle cx="160" cy="116" r="48" fill="#ffffff" stroke="${accentHex}" stroke-width="5"/>
+    <text x="160" y="133" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="42" fill="#0f172a">${initials}</text>
+    <circle cx="160" cy="160" r="150" fill="none" stroke="url(#ring)" stroke-width="12"/>
+    <rect x="78" y="250" width="164" height="42" rx="21" fill="${accentHex}"/>
+    <text x="160" y="277" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="19" fill="#ffffff">${rankLabel}</text>
+  </svg>`
+  return svgToDataUrl(svg)
+}
+
+export function createSamplePaymentReceipt(
+  amountText: string,
+  recipientName: string,
+  upiRef: string,
+  timeText: string,
+): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="680" viewBox="0 0 440 680">
+    <defs>
+      <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#f0fdf4"/>
+      </linearGradient>
+      <linearGradient id="hdr" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981"/>
+        <stop offset="100%" stop-color="#059669"/>
+      </linearGradient>
+    </defs>
+    <rect width="440" height="680" rx="30" fill="url(#card)" stroke="#10b981" stroke-width="4"/>
+    <rect x="20" y="20" width="400" height="170" rx="22" fill="url(#hdr)"/>
+    <circle cx="220" cy="80" r="32" fill="#ffffff" fill-opacity="0.25"/>
+    <path d="M204 80 L216 92 L240 66" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="220" y="148" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="#ffffff">PAYMENT SUCCESSFUL</text>
+    <text x="220" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="60" fill="#0f172a">${amountText}</text>
+    <text x="220" y="316" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="16" fill="#059669">INSTANT UPI TRANSFER VERIFIED</text>
+    <line x1="34" y1="352" x2="406" y2="352" stroke="#cbd5e1" stroke-width="2.5"/>
+    <text x="36" y="406" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#64748b">Paid To</text>
+    <text x="404" y="406" text-anchor="end" font-family="Arial,sans-serif" font-weight="800" font-size="18" fill="#0f172a">${recipientName}</text>
+    <text x="36" y="462" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#64748b">UPI Ref</text>
+    <text x="404" y="462" text-anchor="end" font-family="Arial,sans-serif" font-weight="800" font-size="17" fill="#0284c7">${upiRef}</text>
+    <text x="36" y="518" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#64748b">Time</text>
+    <text x="404" y="518" text-anchor="end" font-family="Arial,sans-serif" font-weight="800" font-size="17" fill="#0f172a">${timeText}</text>
+    <rect x="34" y="562" width="372" height="50" rx="14" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
+    <text x="220" y="593" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="#065f46">VERIFIED SCREENSHOT PROOF</text>
+  </svg>`
+  return svgToDataUrl(svg)
+}
