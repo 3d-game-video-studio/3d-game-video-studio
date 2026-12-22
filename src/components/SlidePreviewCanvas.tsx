@@ -1,6 +1,7 @@
 import { Pause, Play, RotateCcw, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { SelectedElementRef, Slide, VideoResolution } from '../types/editor'
+import { preloadSlideImages } from '../utils/imageCache'
 import { getResolutionDimensions } from '../utils/mp4Exporter'
 import {
   renderSingleSlide,
@@ -64,6 +65,16 @@ export function SlidePreviewCanvas({
       })
     }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    void preloadSlideImages(slides).then(() => {
+      if (active) setFontsLoadedTick((n) => n + 1)
+    })
+    return () => {
+      active = false
+    }
+  }, [slides])
 
   const latestCurrentTimeRef = useRef(currentTimeSec)
   latestCurrentTimeRef.current = currentTimeSec

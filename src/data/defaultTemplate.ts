@@ -6,7 +6,7 @@ import type {
   TextAnimationType,
   TransitionType,
 } from '../types/editor'
-import { createSamplePaymentReceipt } from '../utils/sampleAssets'
+import { createPromoSealLogoDataUrl, createSamplePaymentReceipt } from '../utils/sampleAssets'
 
 export const BACKGROUND_PRESETS: Array<{
   id: BackgroundPresetId
@@ -73,23 +73,19 @@ export function nextId(prefix: string): string {
   return `${prefix}-${Date.now()}-${uidCounter}`
 }
 
-function createTopPromoBanner(): Slide['texts'][number] {
+function createCornerPromoLogo(): Slide['images'][number] {
   return {
-    id: nextId('txt'),
-    text: 'टास्क पूरा करो\nऔर जीतो\nReward / Cash Prize',
+    id: nextId('img'),
+    kind: 'custom',
+    src: createPromoSealLogoDataUrl(),
+    label: '',
+    subLabel: '',
     x: 14,
     y: 8.5,
-    fontSize: 22,
-    color: '#ffffff',
-    fontWeight: 800,
-    fontFamily: 'hindi-yatra',
-    align: 'center',
-    shape: 'circle',
-    bgColor: '#7c3aed',
+    width: 23,
+    height: 13,
+    borderRadius: 'circle',
     borderColor: '#f59e0b',
-    glow: false,
-    animation: 'pop-up',
-    animDuration: 0.45,
     animDelay: 0,
   }
 }
@@ -117,9 +113,8 @@ export function createDefaultSlides(): Slide[] {
         { id: nextId('dec'), kind: 'sparkle', x: 18, y: 33, size: 90, rotation: -12, opacity: 0.9, color: '#f59e0b' },
         { id: nextId('dec'), kind: 'sparkle', x: 82, y: 33, size: 90, rotation: 12, opacity: 0.9, color: '#7c3aed' },
       ],
-      images: [],
+      images: [createCornerPromoLogo()],
       texts: [
-        createTopPromoBanner(),
         {
           id: nextId('txt'),
           text: "TODAY'S WINNERS",
@@ -192,9 +187,8 @@ export function createDefaultSlides(): Slide[] {
         { id: nextId('dec'), kind: 'star', x: 86, y: 20, size: 78, rotation: 15, opacity: 0.9, color: '#7c3aed' },
         { id: nextId('dec'), kind: 'ribbon', x: 50, y: 86, size: 160, rotation: 0, opacity: 0.95, color: '#f59e0b' },
       ],
-      images: [],
+      images: [createCornerPromoLogo()],
       texts: [
-        createTopPromoBanner(),
         {
           id: nextId('txt'),
           text: "TODAY'S WINNING TEAM",
@@ -283,9 +277,8 @@ export function createDefaultSlides(): Slide[] {
         { id: nextId('dec'), kind: 'trophy', x: 50, y: 15, size: 100, rotation: 0, opacity: 0.95, color: '#f59e0b' },
         { id: nextId('dec'), kind: 'verified', x: 88, y: 20, size: 70, rotation: 8, opacity: 0.92, color: '#10b981' },
       ],
-      images: [],
+      images: [createCornerPromoLogo()],
       texts: [
-        createTopPromoBanner(),
         {
           id: nextId('txt'),
           text: 'WINNER ANNOUNCEMENT',
@@ -409,6 +402,7 @@ export function createDefaultSlides(): Slide[] {
         { id: nextId('dec'), kind: 'cash', x: 86, y: 20, size: 86, rotation: 10, opacity: 0.95, color: '#10b981' },
       ],
       images: [
+        createCornerPromoLogo(),
         {
           id: nextId('img'),
           kind: 'payment',
@@ -439,7 +433,6 @@ export function createDefaultSlides(): Slide[] {
         },
       ],
       texts: [
-        createTopPromoBanner(),
         {
           id: nextId('txt'),
           text: 'PAYMENT SUCCESSFUL',
@@ -495,9 +488,8 @@ export function createDefaultSlides(): Slide[] {
         { id: nextId('dec'), kind: 'flame', x: 20, y: 42, size: 105, rotation: -10, opacity: 0.9, color: '#f97316' },
         { id: nextId('dec'), kind: 'flame', x: 80, y: 42, size: 105, rotation: 10, opacity: 0.9, color: '#f97316' },
       ],
-      images: [],
+      images: [createCornerPromoLogo()],
       texts: [
-        createTopPromoBanner(),
         {
           id: nextId('txt'),
           text: 'CONGRATULATIONS\nWINNERS!',
@@ -553,9 +545,8 @@ export function createDefaultSlides(): Slide[] {
         { id: nextId('dec'), kind: 'sparkle', x: 18, y: 67, size: 95, rotation: -14, opacity: 0.9, color: '#0ea5e9' },
         { id: nextId('dec'), kind: 'sparkle', x: 82, y: 67, size: 95, rotation: 14, opacity: 0.9, color: '#f59e0b' },
       ],
-      images: [],
+      images: [createCornerPromoLogo()],
       texts: [
-        createTopPromoBanner(),
         {
           id: nextId('txt'),
           text: 'YOU CAN BE NEXT!',
@@ -628,9 +619,8 @@ export function createBlankSlide(indexNumber: number): Slide {
     decors: [
       { id: nextId('dec'), kind: 'star', x: 50, y: 27, size: 105, rotation: 0, opacity: 0.9, color: '#f59e0b' },
     ],
-    images: [],
+    images: [createCornerPromoLogo()],
     texts: [
-      createTopPromoBanner(),
       {
         id: nextId('txt'),
         text: 'NEW PROMO SLIDE',

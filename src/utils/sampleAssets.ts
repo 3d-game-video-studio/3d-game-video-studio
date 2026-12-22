@@ -73,3 +73,45 @@ export function createSamplePaymentReceipt(
   </svg>`
   return svgToDataUrl(svg)
 }
+
+export function createPromoSealLogoDataUrl(): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+    <defs>
+      <radialGradient id="medallion" cx="42%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="#8b5cf6"/>
+        <stop offset="55%" stop-color="#6d28d9"/>
+        <stop offset="100%" stop-color="#3b0764"/>
+      </radialGradient>
+      <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="45%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </linearGradient>
+      <linearGradient id="goldRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#fde047"/>
+        <stop offset="50%" stop-color="#fbbf24"/>
+        <stop offset="100%" stop-color="#f59e0b"/>
+      </linearGradient>
+    </defs>
+    <circle cx="240" cy="240" r="232" fill="url(#goldRim)"/>
+    <circle cx="240" cy="240" r="214" fill="url(#medallion)" stroke="#ffffff" stroke-width="4" stroke-opacity="0.75"/>
+    <circle cx="240" cy="240" r="198" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="10 8" stroke-opacity="0.8"/>
+    <path d="M90 120 A185 185 0 0 1 390 120" fill="none" stroke="#ffffff" stroke-width="6" stroke-opacity="0.2" stroke-linecap="round"/>
+
+    <!-- Mini Gold Crown Emblem -->
+    <path d="M188 108 L182 68 L214 88 L240 54 L266 88 L298 68 L292 108 Z" fill="url(#goldRim)" stroke="#fef08a" stroke-width="2.5"/>
+    <rect x="188" y="112" width="104" height="10" rx="5" fill="#fde047"/>
+
+    <!-- Hindi Headline inside Circle Logo -->
+    <text x="240" y="178" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari','Poppins',Arial,sans-serif" font-weight="900" font-size="42" fill="#ffffff">टास्क पूरा करो</text>
+    <text x="240" y="232" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari','Poppins',Arial,sans-serif" font-weight="900" font-size="46" fill="#fde047">और जीतो</text>
+
+    <!-- Gold Ribbon Pill for REWARD / CASH PRIZE -->
+    <rect x="40" y="262" width="400" height="72" rx="36" fill="url(#goldRibbon)" stroke="#ffffff" stroke-width="4"/>
+    <text x="240" y="307" text-anchor="middle" font-family="'Orbitron','Poppins',Arial,sans-serif" font-weight="900" font-size="27" fill="#0f172a">REWARD / CASH PRIZE</text>
+
+    <!-- Bottom Accent Stars -->
+    <text x="240" y="388" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="#fde047">★  ★  ★</text>
+  </svg>`
+  return svgToDataUrl(svg)
+}
