@@ -521,9 +521,23 @@ function drawImageLayer(
 }
 
 function getFontFamilyCss(family: TextElement['fontFamily']): string {
-  if (family === 'gaming') return '"Orbitron", "Plus Jakarta Sans", sans-serif'
-  if (family === 'royal') return '"Cinzel", Georgia, serif'
-  return '"Plus Jakarta Sans", system-ui, sans-serif'
+  if (family === 'gaming') return '"Orbitron", "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif'
+  if (family === 'royal') return '"Cinzel", "Noto Sans Devanagari", Georgia, serif'
+  return '"Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif'
+}
+
+function splitGraphemes(text: string): string[] {
+  const IntlAny = Intl as unknown as {
+    Segmenter?: new (
+      locale?: string,
+      opts?: { granularity: 'grapheme' },
+    ) => { segment: (input: string) => Iterable<{ segment: string }> }
+  }
+  if (typeof IntlAny.Segmenter === 'function') {
+    const seg = new IntlAny.Segmenter('hi', { granularity: 'grapheme' })
+    return Array.from(seg.segment(text), (s) => s.segment)
+  }
+  return Array.from(text)
 }
 
 function drawTextLayer(
@@ -548,8 +562,9 @@ function drawTextLayer(
 
   const anim: TextAnimationType = el.animation
   if (anim === 'typewriter') {
-    const count = Math.max(1, Math.floor(el.text.length * clamp01(t)))
-    displayText = el.text.slice(0, count)
+    const units = splitGraphemes(el.text)
+    const count = Math.max(1, Math.floor(units.length * clamp01(t)))
+    displayText = units.slice(0, count).join('')
   } else if (anim === 'fade') {
     alpha = easeOutCubic(t)
   } else if (anim === 'zoom') {

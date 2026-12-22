@@ -139,6 +139,32 @@ export function SlideInspector({
     onSelectElement({ type: 'text', id: newTxt.id })
   }
 
+  const addWinnerRow = () => {
+    const existingRows = slide.texts.filter((t) => t.text.includes('—') || t.text.includes('₹'))
+    const nextNum = existingRows.length + 1
+    const nextY = Math.min(82, 35 + existingRows.length * 12)
+    const palette = ['#f59e0b', '#7c3aed', '#0ea5e9', '#10b981']
+    const newRow: TextElement = {
+      id: nextId('txt'),
+      text: `${nextNum}. विजेता का नाम  —  ₹5,000`,
+      x: 50,
+      y: nextY,
+      fontSize: 44,
+      color: '#0f172a',
+      fontWeight: 900,
+      fontFamily: 'sans',
+      align: 'center',
+      bgColor: 'rgba(255, 255, 255, 0.97)',
+      borderColor: palette[(nextNum - 1) % palette.length],
+      glow: false,
+      animation: 'pop-up',
+      animDuration: 0.45,
+      animDelay: Math.min(2.5, 0.25 + existingRows.length * 0.25),
+    }
+    onUpdateSlide({ texts: [...slide.texts, newRow] })
+    onSelectElement({ type: 'text', id: newRow.id })
+  }
+
   const handleUploadImageKind = (file: File, kind: ImageElementKind) => {
     const src = readFileAsObjectUrl(file)
     const isWinner = kind === 'winner'
@@ -478,18 +504,28 @@ export function SlideInspector({
 
         {activeTab === 'text' && (
           <>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="font-gaming text-[11px] font-bold text-violet-700 uppercase">
                 Text Layers ({slide.texts.length})
               </span>
-              <button
-                type="button"
-                onClick={addText}
-                className="btn-gold-neon flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Text
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={addWinnerRow}
+                  className="btn-purple-neon flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10px]"
+                >
+                  <Plus className="h-3 w-3" />
+                  Winner + ₹
+                </button>
+                <button
+                  type="button"
+                  onClick={addText}
+                  className="btn-gold-neon flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Text
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
