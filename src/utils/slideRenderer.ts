@@ -365,7 +365,7 @@ function drawDecorVector(
       ctx.fill()
       ctx.fillStyle = '#ffffff'
       ctx.shadowBlur = 0
-      ctx.font = `900 ${Math.round(sz * 0.16)}px "Poppins", "Noto Sans Devanagari", sans-serif`
+      ctx.font = `900 ${Math.round(sz * 0.17)}px "Yatra One", "Noto Sans Devanagari", sans-serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.fillText('विजेता टीम', 0, 0)

@@ -73,28 +73,28 @@ export function createSamplePaymentReceipt(
     <rect x="20" y="20" width="400" height="146" rx="22" fill="url(#hdr)"/>
     <circle cx="220" cy="70" r="28" fill="#ffffff" fill-opacity="0.25"/>
     <path d="M206 70 L216 80 L238 56" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="220" y="132" text-anchor="middle" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="24" fill="#ffffff">पेमेंट सफल</text>
+    <text x="220" y="132" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="25" fill="#ffffff">पेमेंट सफल</text>
 
     <!-- Prominent Winner Name Banner right on the Receipt -->
     <rect x="28" y="182" width="384" height="68" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
-    <text x="220" y="202" text-anchor="middle" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="14" fill="#b45309">विजेता का नाम</text>
+    <text x="220" y="202" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="14" fill="#b45309">विजेता का नाम</text>
     <text x="220" y="234" text-anchor="middle" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="${bannerNameSize}" fill="#0f172a">${safeName}</text>
 
     <!-- Huge Prize Amount -->
-    <text x="220" y="324" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="62" fill="#059669">${amountText}</text>
-    <text x="220" y="358" text-anchor="middle" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="16" fill="#0f172a">इनाम राशि • तुरंत UPI वेरीफाइड</text>
+    <text x="220" y="324" text-anchor="middle" font-family="'Orbitron','Poppins',Arial,sans-serif" font-weight="900" font-size="56" fill="#059669">${amountText}</text>
+    <text x="220" y="358" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="16" fill="#0f172a">इनाम राशि • तुरंत UPI वेरीफाइड</text>
 
     <line x1="34" y1="382" x2="406" y2="382" stroke="#cbd5e1" stroke-width="2.5"/>
-    <text x="36" y="424" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">विजेता</text>
+    <text x="36" y="424" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">विजेता</text>
     <text x="404" y="424" text-anchor="end" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="${detailNameSize}" fill="#0f172a">${safeName}</text>
-    <text x="36" y="468" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">इनाम राशि</text>
+    <text x="36" y="468" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">इनाम राशि</text>
     <text x="404" y="468" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="19" fill="#059669">${amountText}</text>
-    <text x="36" y="512" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">UPI रेफ</text>
+    <text x="36" y="512" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">UPI रेफ</text>
     <text x="404" y="512" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="16" fill="#0284c7">${upiRef}</text>
-    <text x="36" y="556" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">तारीख व समय</text>
+    <text x="36" y="556" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">तारीख व समय</text>
     <text x="404" y="556" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">${timeText}</text>
     <rect x="34" y="582" width="372" height="48" rx="14" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
-    <text x="220" y="612" text-anchor="middle" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="17" fill="#065f46">वेरीफाइड पेमेंट प्रूफ</text>
+    <text x="220" y="612" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="19" fill="#065f46">वेरीफाइड पेमेंट प्रूफ</text>
   </svg>`
   return svgToDataUrl(svg)
 }

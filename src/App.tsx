@@ -591,7 +591,7 @@ export function App() {
               fontSize: 48,
               color: '#0f172a',
               fontWeight: 900 as const,
-              fontFamily: 'sans' as const,
+              fontFamily: 'hindi-laila' as const,
               align: 'center' as const,
               bgColor: 'rgba(255, 255, 255, 0.96)',
               borderColor: '#7c3aed',
