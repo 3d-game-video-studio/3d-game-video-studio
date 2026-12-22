@@ -159,7 +159,7 @@ export function SlideInspector({
       fontSize: 44,
       color: '#0f172a',
       fontWeight: 900,
-      fontFamily: 'hindi-poppins',
+      fontFamily: 'hindi-laila',
       align: 'center',
       bgColor: 'rgba(255, 255, 255, 0.97)',
       borderColor: palette[(nextNum - 1) % palette.length],
@@ -668,13 +668,21 @@ export function SlideInspector({
                       }
                       className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-900"
                     >
-                      <option value="hindi-poppins">Poppins (Clean Hindi &amp; English)</option>
-                      <option value="hindi-teko">Teko (Bold Gaming Hindi)</option>
-                      <option value="hindi-yatra">Yatra One (Stylish Poster Hindi)</option>
+                      <option value="hindi-yatra">Yatra One (Fancy Poster Hindi)</option>
+                      <option value="hindi-modak">Modak (Fancy 3D Bold Hindi)</option>
+                      <option value="hindi-amita">Amita (Fancy Calligraphy Hindi)</option>
+                      <option value="hindi-laila">Laila (Fancy Stylish Swirl Hindi)</option>
+                      <option value="hindi-arya">Arya (Fancy Gaming Geometric Hindi)</option>
+                      <option value="hindi-ranga">Ranga (Fancy Action Marker Hindi)</option>
+                      <option value="hindi-tillana">Tillana (Fancy Hand-Lettered Hindi)</option>
+                      <option value="hindi-gotu">Gotu (Fancy Classic Display Hindi)</option>
+                      <option value="hindi-eczar">Eczar (Fancy Royal Serif Hindi)</option>
                       <option value="hindi-rozha">Rozha One (Royal Display Hindi)</option>
                       <option value="hindi-kalam">Kalam (Brush Script Hindi)</option>
-                      <option value="gaming">Gaming Orbitron</option>
-                      <option value="royal">Royal Cinzel</option>
+                      <option value="hindi-teko">Teko (Tall Esports Hindi)</option>
+                      <option value="hindi-poppins">Poppins (Clean Modern Hindi)</option>
+                      <option value="gaming">Gaming Orbitron (Auto Fancy Hindi)</option>
+                      <option value="royal">Royal Cinzel (Auto Fancy Hindi)</option>
                       <option value="sans">Standard Sans</option>
                     </select>
                   </div>

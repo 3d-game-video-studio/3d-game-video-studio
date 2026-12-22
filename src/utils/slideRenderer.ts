@@ -523,13 +523,29 @@ function drawImageLayer(
 function getFontFamilyCss(family: TextElement['fontFamily']): string {
   switch (family) {
     case 'gaming':
-      return '"Orbitron", "Teko", "Noto Sans Devanagari", sans-serif'
+      return '"Orbitron", "Arya", "Yatra One", "Noto Sans Devanagari", sans-serif'
     case 'royal':
-      return '"Cinzel", "Rozha One", "Noto Sans Devanagari", Georgia, serif'
-    case 'hindi-teko':
-      return '"Teko", "Noto Sans Devanagari", sans-serif'
+      return '"Cinzel", "Amita", "Rozha One", "Noto Sans Devanagari", Georgia, serif'
     case 'hindi-yatra':
       return '"Yatra One", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-modak':
+      return '"Modak", "Yatra One", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-amita':
+      return '"Amita", "Noto Sans Devanagari", cursive, serif'
+    case 'hindi-laila':
+      return '"Laila", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-arya':
+      return '"Arya", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-ranga':
+      return '"Ranga", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-tillana':
+      return '"Tillana", "Noto Sans Devanagari", cursive, sans-serif'
+    case 'hindi-gotu':
+      return '"Gotu", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-eczar':
+      return '"Eczar", "Noto Sans Devanagari", serif'
+    case 'hindi-teko':
+      return '"Teko", "Noto Sans Devanagari", sans-serif'
     case 'hindi-rozha':
       return '"Rozha One", "Noto Sans Devanagari", serif'
     case 'hindi-kalam':

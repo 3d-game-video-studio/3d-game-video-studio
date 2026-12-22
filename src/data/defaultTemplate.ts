@@ -145,7 +145,7 @@ export function createDefaultSlides(): Slide[] {
           fontSize: 64,
           color: '#0284c7',
           fontWeight: 800,
-          fontFamily: 'hindi-poppins',
+          fontFamily: 'hindi-laila',
           align: 'center',
           bgColor: '#ffffff',
           borderColor: '#38bdf8',
