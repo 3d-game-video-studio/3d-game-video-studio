@@ -1,15 +1,4 @@
-import {
-  ArrowLeftRight,
-  GripVertical,
-  Image,
-  Music,
-  Plus,
-  Trash2,
-  Trophy,
-  Type,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react'
+import { Check, GripVertical, Image, Music, Plus, Trash2, Trophy, Type, ZoomIn, ZoomOut, ArrowLeftRight } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { BACKGROUND_PRESETS } from '../data/defaultTemplate'
 import type { MusicTrack, SelectedElementRef, Slide } from '../types/editor'
@@ -341,6 +330,47 @@ export function TimelineBar({
                         isSlideSel &&
                         selectedElement?.type === 'text' &&
                         selectedElement.id === txt.id
+
+                      if (isTextSel) {
+                        const isMultiLine = txt.text.includes('\n')
+                        return (
+                          <div
+                            key={txt.id}
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex w-full items-center gap-1 rounded-md border-2 border-sky-500 bg-sky-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm"
+                          >
+                            <span className="shrink-0 text-[8px] font-black text-amber-200">
+                              T{tIdx + 1}
+                            </span>
+                            {isMultiLine ? (
+                              <textarea
+                                rows={2}
+                                autoFocus
+                                aria-label={`Edit blue chip ${slide.title} T${tIdx + 1}`}
+                                value={txt.text}
+                                onChange={(e) => onUpdateTextValue(index, txt.id, e.target.value)}
+                                className="min-w-[90px] flex-1 rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-slate-900 outline-none"
+                              />
+                            ) : (
+                              <input
+                                type="text"
+                                autoFocus
+                                aria-label={`Edit blue chip ${slide.title} T${tIdx + 1}`}
+                                value={txt.text}
+                                onChange={(e) => onUpdateTextValue(index, txt.id, e.target.value)}
+                                className="min-w-[90px] flex-1 rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-slate-900 outline-none"
+                              />
+                            )}
+                            <span
+                              title="Editing directly inside blue chip"
+                              className="shrink-0 rounded bg-sky-600 p-0.5 text-amber-200"
+                            >
+                              <Check className="h-3 w-3" />
+                            </span>
+                          </div>
+                        )
+                      }
+
                       return (
                         <button
                           key={txt.id}
@@ -350,20 +380,10 @@ export function TimelineBar({
                             onSelectTextElement(index, txt.id)
                             onSeek(startSec + Math.min(slide.durationSec * 0.4, txt.animDelay + 0.15))
                           }}
-                          title={`${txt.text} (${txt.animation})`}
-                          className={`inline-flex max-w-full items-center gap-1 truncate rounded-md border px-1.5 py-0.5 text-[10px] font-bold transition ${
-                            isTextSel
-                              ? 'border-sky-500 bg-sky-500 text-white shadow-xs'
-                              : 'border-violet-200 bg-white text-slate-800 hover:border-violet-400 hover:bg-violet-50'
-                          }`}
+                          title={`Click to edit: ${txt.text}`}
+                          className="inline-flex max-w-full items-center gap-1 truncate rounded-md border border-violet-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-800 transition hover:border-sky-400 hover:bg-sky-50"
                         >
-                          <span
-                            className={`text-[8px] font-black ${
-                              isTextSel ? 'text-amber-200' : 'text-violet-600'
-                            }`}
-                          >
-                            T{tIdx + 1}
-                          </span>
+                          <span className="text-[8px] font-black text-violet-600">T{tIdx + 1}</span>
                           <span className="truncate">{txt.text.replace(/\n/g, ' ')}</span>
                         </button>
                       )
