@@ -457,8 +457,15 @@ function drawImageLayer(
     if (img) {
       const iw = img.naturalWidth || img.width
       const ih = img.naturalHeight || img.height
-      const sc = Math.max((rad * 2) / iw, (rad * 2) / ih)
-      ctx.drawImage(img, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc)
+      if (el.kind === 'custom' && iw > ih * 1.15) {
+        ctx.fillStyle = '#050507'
+        ctx.fillRect(-rad, -rad, rad * 2, rad * 2)
+        const sc = Math.min((rad * 1.88) / iw, (rad * 1.88) / ih)
+        ctx.drawImage(img, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc)
+      } else {
+        const sc = Math.max((rad * 2) / iw, (rad * 2) / ih)
+        ctx.drawImage(img, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc)
+      }
     }
   } else {
     drawRoundedRectPath(ctx, left, top, boxW, boxH, radius)

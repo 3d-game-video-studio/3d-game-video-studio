@@ -6,7 +6,7 @@ import type {
   TextAnimationType,
   TransitionType,
 } from '../types/editor'
-import { createPromoSealLogoDataUrl, createSamplePaymentReceipt } from '../utils/sampleAssets'
+import { createSamplePaymentReceipt } from '../utils/sampleAssets'
 
 export const BACKGROUND_PRESETS: Array<{
   id: BackgroundPresetId
@@ -77,13 +77,13 @@ function createCornerPromoLogo(): Slide['images'][number] {
   return {
     id: nextId('img'),
     kind: 'custom',
-    src: createPromoSealLogoDataUrl(),
+    src: './promo-logo.jpg',
     label: '',
     subLabel: '',
     x: 14,
     y: 8.5,
-    width: 23,
-    height: 13,
+    width: 24,
+    height: 13.5,
     borderRadius: 'circle',
     borderColor: '#f59e0b',
     animDelay: 0,
