@@ -701,6 +701,9 @@ export function App() {
       {showExportModal && (
         <ExportModal
           slides={slides}
+          selectedSlideIndex={safeSelectedIdx}
+          designLabel={`${activeTheme.numberBadge}: ${activeTheme.name}`}
+          designSlug={activeTheme.id}
           music={music}
           resolution={resolution}
           onClose={() => setShowExportModal(false)}

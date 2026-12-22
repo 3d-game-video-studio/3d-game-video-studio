@@ -1,16 +1,28 @@
 import { CheckCircle2, Download, Film, Loader2, Share2, ShieldCheck, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ExportResult, MusicTrack, Slide, VideoResolution } from '../types/editor'
 import { exportSlideVideoToMp4 } from '../utils/mp4Exporter'
 
 interface ExportModalProps {
   slides: Slide[]
+  selectedSlideIndex?: number
+  designLabel?: string
+  designSlug?: string
   music: MusicTrack | null
   resolution: VideoResolution
   onClose: () => void
 }
 
-export function ExportModal({ slides, music, resolution, onClose }: ExportModalProps) {
+export function ExportModal({
+  slides,
+  selectedSlideIndex = 0,
+  designLabel,
+  designSlug = 'winner-promo',
+  music,
+  resolution,
+  onClose,
+}: ExportModalProps) {
+  const [exportScope, setExportScope] = useState<'design' | 'single'>('design')
   const [percent, setPercent] = useState(0)
   const [stage, setStage] = useState('Initializing client-side renderer...')
   const [result, setResult] = useState<ExportResult | null>(null)
@@ -18,12 +30,26 @@ export function ExportModal({ slides, music, resolution, onClose }: ExportModalP
   const [shareNote, setShareNote] = useState('')
   const abortRef = useRef<AbortController | null>(null)
 
+  const activeSlide = slides[selectedSlideIndex] ?? slides[0]
+  const targetSlides = useMemo(
+    () => (exportScope === 'single' && activeSlide ? [activeSlide] : slides),
+    [exportScope, activeSlide, slides],
+  )
+  const filePrefix =
+    exportScope === 'single' && activeSlide
+      ? `${designSlug}-slide-${selectedSlideIndex + 1}`
+      : designSlug
+
   useEffect(() => {
     const ctrl = new AbortController()
     abortRef.current = ctrl
+    setResult(null)
+    setErrorMsg('')
+    setPercent(0)
+    setStage('Initializing client-side renderer...')
 
     void exportSlideVideoToMp4(
-      slides,
+      targetSlides,
       music,
       resolution,
       (info) => {
@@ -31,6 +57,7 @@ export function ExportModal({ slides, music, resolution, onClose }: ExportModalP
         setStage(info.stage)
       },
       ctrl.signal,
+      filePrefix,
     )
       .then((res) => {
         setResult(res)
@@ -43,7 +70,7 @@ export function ExportModal({ slides, music, resolution, onClose }: ExportModalP
     return () => {
       ctrl.abort()
     }
-  }, [slides, music, resolution])
+  }, [targetSlides, music, resolution, filePrefix])
 
   useEffect(() => {
     return () => {
@@ -101,8 +128,9 @@ export function ExportModal({ slides, music, resolution, onClose }: ExportModalP
               <h2 className="font-gaming text-base font-bold text-slate-900">
                 Client-Side MP4 Export
               </h2>
-              <p className="text-[11px] text-slate-500">
-                {resolution} Vertical 9:16 • {slides.length} Slides
+              <p className="text-[11px] font-semibold text-violet-700">
+                {designLabel ? `Only ${designLabel} • ` : ''}
+                {resolution} • {targetSlides.length} {targetSlides.length === 1 ? 'Slide' : 'Slides'}
               </p>
             </div>
           </div>
@@ -120,6 +148,33 @@ export function ExportModal({ slides, music, resolution, onClose }: ExportModalP
         </div>
 
         <div className="mt-4 space-y-4">
+          {slides.length > 1 && activeSlide && (
+            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+              <button
+                type="button"
+                onClick={() => setExportScope('design')}
+                className={`rounded-xl px-2.5 py-2 text-[11px] font-bold transition ${
+                  exportScope === 'design'
+                    ? 'bg-violet-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-white'
+                }`}
+              >
+                फक्त हा संपूर्ण व्हिडिओ ({slides.length} Slides)
+              </button>
+              <button
+                type="button"
+                onClick={() => setExportScope('single')}
+                className={`rounded-xl px-2.5 py-2 text-[11px] font-bold transition ${
+                  exportScope === 'single'
+                    ? 'bg-amber-400 text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:bg-white'
+                }`}
+              >
+                फक्त चालू स्लाईड (#{selectedSlideIndex + 1})
+              </button>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-800">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>

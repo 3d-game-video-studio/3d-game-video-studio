@@ -59,6 +59,7 @@ async function exportWithWebCodecs(
   resolution: VideoResolution,
   onProgress: (info: ExportProgressInfo) => void,
   signal?: AbortSignal,
+  filePrefix = 'winner-promo',
 ): Promise<ExportResult> {
   const fps = 30
   const { width, height } = getResolutionDimensions(resolution)
@@ -216,7 +217,7 @@ async function exportWithWebCodecs(
   return {
     blob,
     objectUrl,
-    fileName: `winner-promo-${width}x${height}-${Math.round(totalDurationSec)}s.mp4`,
+    fileName: `${filePrefix}-${width}x${height}-${Math.round(totalDurationSec)}s.mp4`,
     mimeType: 'video/mp4',
     width,
     height,
@@ -232,6 +233,7 @@ async function exportWithMediaRecorder(
   resolution: VideoResolution,
   onProgress: (info: ExportProgressInfo) => void,
   signal?: AbortSignal,
+  filePrefix = 'winner-promo',
 ): Promise<ExportResult> {
   const { width, height } = getResolutionDimensions(resolution)
   const slices = buildTimelineSlices(slides)
@@ -295,7 +297,7 @@ async function exportWithMediaRecorder(
       resolve({
         blob,
         objectUrl,
-        fileName: `winner-promo-${width}x${height}-${Math.round(totalDurationSec)}s.${ext}`,
+        fileName: `${filePrefix}-${width}x${height}-${Math.round(totalDurationSec)}s.${ext}`,
         mimeType: finalMime,
         width,
         height,
@@ -335,11 +337,12 @@ export async function exportSlideVideoToMp4(
   resolution: VideoResolution,
   onProgress: (info: ExportProgressInfo) => void,
   signal?: AbortSignal,
+  filePrefix = 'winner-promo',
 ): Promise<ExportResult> {
   try {
-    return await exportWithWebCodecs(slides, music, resolution, onProgress, signal)
+    return await exportWithWebCodecs(slides, music, resolution, onProgress, signal, filePrefix)
   } catch (err) {
     if (err instanceof Error && err.message === 'Export cancelled.') throw err
-    return await exportWithMediaRecorder(slides, music, resolution, onProgress, signal)
+    return await exportWithMediaRecorder(slides, music, resolution, onProgress, signal, filePrefix)
   }
 }
