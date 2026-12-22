@@ -72,8 +72,8 @@ export function DesignGalleryView({
           <div className="flex items-center gap-3">
             <img
               src="./promo-logo.jpg"
-              alt="Studio Logo"
-              className="h-11 w-11 rounded-full border-2 border-amber-400 object-cover shadow-sm"
+              alt="TaskWinners Logo"
+              className="h-11 w-11 rounded-full border-2 border-amber-400 bg-black p-0.5 object-contain shadow-sm"
             />
             <div>
               <div className="flex items-center gap-2">

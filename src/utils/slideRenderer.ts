@@ -470,7 +470,7 @@ function drawImageLayer(
     if (img) {
       const iw = img.naturalWidth || img.width
       const ih = img.naturalHeight || img.height
-      if (el.kind === 'custom' && iw > ih * 1.15) {
+      if (el.kind === 'custom') {
         ctx.fillStyle = '#050507'
         ctx.fillRect(-rad, -rad, rad * 2, rad * 2)
         const sc = Math.min((rad * 1.88) / iw, (rad * 1.88) / ih)

@@ -348,8 +348,8 @@ export function App() {
             </button>
             <img
               src="./promo-logo.jpg"
-              alt="Logo"
-              className="h-9 w-9 rounded-full border-2 border-amber-400 object-cover shadow-sm"
+              alt="TaskWinners Logo"
+              className="h-9 w-9 rounded-full border-2 border-amber-400 bg-black p-0.5 object-contain shadow-sm"
             />
             <div>
               <div className="flex items-center gap-2">
