@@ -80,8 +80,8 @@ function createCornerPromoLogo(): Slide['images'][number] {
     src: './promo-logo.jpg',
     label: '',
     subLabel: '',
-    x: 84,
-    y: 10.5,
+    x: 78,
+    y: 12,
     width: 17,
     height: 9.5,
     borderRadius: 'circle',
@@ -186,7 +186,7 @@ export function createDefaultSlides(): Slide[] {
       transitionDuration: 0.5,
       decors: [
         { id: nextId('dec'), kind: 'star', x: 14, y: 20, size: 78, rotation: -15, opacity: 0.9, color: '#0ea5e9' },
-        { id: nextId('dec'), kind: 'star', x: 86, y: 22, size: 76, rotation: 15, opacity: 0.9, color: '#7c3aed' },
+        { id: nextId('dec'), kind: 'star', x: 88, y: 24, size: 74, rotation: 15, opacity: 0.9, color: '#7c3aed' },
         { id: nextId('dec'), kind: 'ribbon', x: 50, y: 86, size: 160, rotation: 0, opacity: 0.95, color: '#f59e0b' },
       ],
       images: [createCornerPromoLogo()],
@@ -401,7 +401,7 @@ export function createDefaultSlides(): Slide[] {
       transitionDuration: 0.6,
       decors: [
         { id: nextId('dec'), kind: 'verified', x: 14, y: 22, size: 80, rotation: -8, opacity: 0.95, color: '#10b981' },
-        { id: nextId('dec'), kind: 'cash', x: 87, y: 23, size: 82, rotation: 10, opacity: 0.95, color: '#10b981' },
+        { id: nextId('dec'), kind: 'cash', x: 89, y: 24, size: 78, rotation: 10, opacity: 0.95, color: '#10b981' },
       ],
       images: [
         createCornerPromoLogo(),
