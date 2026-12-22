@@ -56,45 +56,85 @@ export function createSamplePaymentReceipt(
   timeText = formatTodayPaymentDateTime(),
 ): string {
   const safeName = (recipientName.trim() || 'Winner').slice(0, 22)
-  const bannerNameSize = safeName.length > 15 ? 24 : 30
-  const detailNameSize = safeName.length > 15 ? 15 : 18
+  const initials = safeName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'W'
+  const last4 = (upiRef.replace(/\D/g, '').slice(-4) || '1038').padStart(4, '0')
+  const nameFontSize = safeName.length > 15 ? 22 : 26
+
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="680" viewBox="0 0 440 680">
     <defs>
-      <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
+      <linearGradient id="ptmCard" x1="0%" y1="0%" x2="0%" y2="100%">
         <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="100%" stop-color="#f0fdf4"/>
+        <stop offset="100%" stop-color="#f0f9ff"/>
       </linearGradient>
-      <linearGradient id="hdr" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#10b981"/>
-        <stop offset="100%" stop-color="#059669"/>
+      <linearGradient id="ptmTop" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e0f7ff"/>
+        <stop offset="100%" stop-color="#bae6fd"/>
       </linearGradient>
+      <filter id="privacyBlur" x="-10%" y="-20%" width="120%" height="140%">
+        <feGaussianBlur stdDeviation="2.6"/>
+      </filter>
     </defs>
-    <rect width="440" height="680" rx="30" fill="url(#card)" stroke="#10b981" stroke-width="5"/>
-    <rect x="20" y="20" width="400" height="146" rx="22" fill="url(#hdr)"/>
-    <circle cx="220" cy="70" r="28" fill="#ffffff" fill-opacity="0.25"/>
-    <path d="M206 70 L216 80 L238 56" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="220" y="132" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="25" fill="#ffffff">पेमेंट सफल</text>
 
-    <!-- Prominent Winner Name Banner right on the Receipt -->
-    <rect x="28" y="182" width="384" height="68" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
-    <text x="220" y="202" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="14" fill="#b45309">विजेता का नाम</text>
-    <text x="220" y="234" text-anchor="middle" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="${bannerNameSize}" fill="#0f172a">${safeName}</text>
+    <!-- Paytm Clean White Card Frame -->
+    <rect width="440" height="680" rx="30" fill="url(#ptmCard)" stroke="#00BAF2" stroke-width="5"/>
 
-    <!-- Huge Prize Amount -->
-    <text x="220" y="324" text-anchor="middle" font-family="'Orbitron','Poppins',Arial,sans-serif" font-weight="900" font-size="56" fill="#059669">${amountText}</text>
-    <text x="220" y="358" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="16" fill="#0f172a">इनाम राशि • तुरंत UPI वेरीफाइड</text>
+    <!-- Top Paytm Header Bar -->
+    <rect x="18" y="18" width="404" height="106" rx="22" fill="url(#ptmTop)"/>
+    <!-- Paytm Two-Tone Wordmark -->
+    <text x="172" y="66" text-anchor="end" font-family="Arial,sans-serif" font-weight="900" font-size="30" fill="#002970">Pay</text>
+    <text x="172" y="66" text-anchor="start" font-family="Arial,sans-serif" font-weight="900" font-size="30" fill="#00BAF2">tm</text>
+    <rect x="228" y="42" width="118" height="30" rx="15" fill="#002970"/>
+    <text x="287" y="62" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="13" fill="#ffffff">UPI VERIFIED</text>
+    <text x="220" y="102" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="22" fill="#002970">पेमेंट सफल हुआ</text>
+    <!-- Signature Paytm Two-Tone Divider Strip -->
+    <rect x="18" y="116" width="202" height="8" rx="4" fill="#002970"/>
+    <rect x="220" y="116" width="202" height="8" rx="4" fill="#00BAF2"/>
 
-    <line x1="34" y1="382" x2="406" y2="382" stroke="#cbd5e1" stroke-width="2.5"/>
-    <text x="36" y="424" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">विजेता</text>
-    <text x="404" y="424" text-anchor="end" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="${detailNameSize}" fill="#0f172a">${safeName}</text>
-    <text x="36" y="468" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">इनाम राशि</text>
-    <text x="404" y="468" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="19" fill="#059669">${amountText}</text>
-    <text x="36" y="512" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">UPI रेफ</text>
-    <text x="404" y="512" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="16" fill="#0284c7">${upiRef}</text>
-    <text x="36" y="556" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">तारीख व समय</text>
-    <text x="404" y="556" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">${timeText}</text>
-    <rect x="34" y="582" width="372" height="48" rx="14" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
-    <text x="220" y="612" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="19" fill="#065f46">वेरीफाइड पेमेंट प्रूफ</text>
+    <!-- 1. WINNER NAME SECTION (Top Most Detail) -->
+    <rect x="28" y="140" width="384" height="92" rx="18" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
+    <circle cx="72" cy="186" r="26" fill="#002970"/>
+    <text x="72" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="#ffffff">${initials}</text>
+    <text x="112" y="168" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="13" fill="#0284c7">विजेता (Paid To)</text>
+    <text x="112" y="204" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="${nameFontSize}" fill="#0f172a">${safeName}</text>
+
+    <!-- 2. AMOUNT SECTION (Directly Below Winner Name with Paytm Green Tick) -->
+    <rect x="28" y="246" width="384" height="114" rx="20" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.5"/>
+    <text x="196" y="308" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="52" fill="#0f172a">${amountText}</text>
+    <circle cx="364" cy="292" r="21" fill="#16a34a"/>
+    <path d="M354 292 L361 300 L375 284" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="220" y="344" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="15" fill="#15803d">राशि सफलतापूर्वक भेजी गई ✓</text>
+
+    <!-- 3. DATE & TIME SECTION (Directly Below Amount) -->
+    <rect x="28" y="374" width="384" height="52" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="44" y="405" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="15" fill="#64748b">तारीख व समय</text>
+    <text x="396" y="406" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">${timeText}</text>
+
+    <!-- 4. MASKED / HIDDEN UPI NUMBER FOR PRIVACY (Paytm-style hidden/blurred IDs) -->
+    <rect x="28" y="440" width="384" height="148" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="44" y="474" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="15" fill="#64748b">UPI ID (गोपनीय)</text>
+    <!-- Masked/Frosted prefix + visible tail so digits stay hidden cleanly -->
+    <rect x="196" y="454" width="96" height="25" rx="7" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>
+    <text x="244" y="471" text-anchor="middle" font-family="monospace,Arial,sans-serif" font-weight="900" font-size="13" fill="#475569" filter="url(#privacyBlur)">XXXXXX</text>
+    <text x="396" y="473" text-anchor="end" font-family="monospace,Arial,sans-serif" font-weight="800" font-size="15" fill="#002970">${last4}@paytm</text>
+
+    <line x1="44" y1="494" x2="396" y2="494" stroke="#e2e8f0" stroke-width="1.5"/>
+
+    <text x="44" y="527" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="15" fill="#64748b">UPI रेफ नं.</text>
+    <!-- Redacted / Blurred Pill hiding first 8 digits + visible last 4 -->
+    <rect x="214" y="507" width="132" height="25" rx="7" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>
+    <text x="280" y="524" text-anchor="middle" font-family="monospace,Arial,sans-serif" font-weight="900" font-size="13" fill="#475569" filter="url(#privacyBlur)">XXXX XXXX</text>
+    <text x="396" y="526" text-anchor="end" font-family="monospace,Arial,sans-serif" font-weight="900" font-size="16" fill="#0f172a">${last4}</text>
+
+    <text x="220" y="568" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="13" fill="#64748b">🔒 सुरक्षा हेतु UPI नंबर छुपाया गया है</text>
+
+    <!-- Bottom Paytm Footer Strip -->
+    <rect x="28" y="604" width="384" height="48" rx="14" fill="#002970"/>
+    <text x="220" y="634" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="18" fill="#ffffff">Paytm UPI • वेरीफाइड पेमेंट प्रूफ</text>
   </svg>`
   return svgToDataUrl(svg)
 }

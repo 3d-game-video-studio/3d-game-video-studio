@@ -153,8 +153,8 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
         src: isUserUploadedPhoto
           ? prev!.src
           : createSamplePaymentReceipt(safeAmt, safeName, upiRef, dateStr),
-        label: `${safeAmt} भेजे गए`,
-        subLabel: `${safeName} • वेरीफाइड`,
+        label: safeName,
+        subLabel: `${safeAmt} • Paytm UPI ✓`,
         x: 50 + pose.dx,
         y: 54 + pose.dy,
         width: 58,
