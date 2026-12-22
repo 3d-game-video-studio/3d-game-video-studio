@@ -365,10 +365,10 @@ function drawDecorVector(
       ctx.fill()
       ctx.fillStyle = '#ffffff'
       ctx.shadowBlur = 0
-      ctx.font = `900 ${Math.round(sz * 0.14)}px Orbitron, sans-serif`
+      ctx.font = `900 ${Math.round(sz * 0.16)}px "Poppins", "Noto Sans Devanagari", sans-serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText('PRO CHAMPIONS', 0, 0)
+      ctx.fillText('विजेता टीम', 0, 0)
       break
     }
     case 'flame': {

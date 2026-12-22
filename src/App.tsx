@@ -563,7 +563,7 @@ export function App() {
           timelineZoom={timelineZoom}
           winners={winners}
           onUpdateWinner={handleUpdateWinner}
-          onAddWinner={() => handleAddWinnerWithValues('विजेता का नाम', '5,000')}
+          onAddWinner={() => handleAddWinnerWithValues('Rahul Sharma', '5,000')}
           onRemoveWinner={handleRemoveWinner}
           onSelectSlide={handleSelectSlide}
           onSelectTextElement={(slideIdx, textId) => {

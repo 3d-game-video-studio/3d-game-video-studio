@@ -152,7 +152,7 @@ export function SlideInspector({
   }
 
   const addWinnerRow = () => {
-    const cleanName = winnerNameInput.trim() || 'विजेता का नाम'
+    const cleanName = winnerNameInput.trim() || 'Rahul Sharma'
     const rawAmt = winnerAmountInput.trim() || '5,000'
     onAddWinnerWithValues(cleanName, rawAmt)
     setWinnerNameInput('')
@@ -523,7 +523,7 @@ export function SlideInspector({
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
                 <input
                   type="text"
-                  placeholder="Winner Full Name (e.g. राहुल शर्मा)"
+                  placeholder="Winner Full Name (e.g. Rahul Sharma)"
                   value={winnerNameInput}
                   onChange={(e) => setWinnerNameInput(e.target.value)}
                   className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-violet-500 sm:col-span-3"

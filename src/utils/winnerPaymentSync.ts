@@ -152,8 +152,8 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
         src: isUserUploadedPhoto
           ? prev!.src
           : createSamplePaymentReceipt(safeAmt, safeName, upiRef, dateStr),
-        label: `${safeAmt} PAID`,
-        subLabel: `${safeName} • Verified`,
+        label: `${safeAmt} भेजे गए`,
+        subLabel: `${safeName} • वेरीफाइड`,
         x: 50 + pose.dx,
         y: 54 + pose.dy,
         width: 58,
@@ -166,11 +166,11 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
     })
 
     const nextTexts = slide.texts.map((t) => {
-      if (/TOTAL PAID/i.test(t.text) && totalPaid > 0) {
+      if (/TOTAL PAID|कुल पेमेंट/i.test(t.text) && totalPaid > 0) {
         return {
           ...t,
           y: 89,
-          text: `TOTAL PAID TODAY: ₹${totalPaid.toLocaleString('en-IN')}+`,
+          text: `आज कुल पेमेंट: ₹${totalPaid.toLocaleString('en-IN')}+`,
         }
       }
       return t
