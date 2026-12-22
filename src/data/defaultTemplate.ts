@@ -262,11 +262,11 @@ export function createDefaultSlides(): Slide[] {
       ],
     },
 
-    // Slide 3 (7–13 sec): WINNER ANNOUNCEMENT (No photos — only Full Name + ₹ won stacked vertically)
+    // Slide 3 (7–12 sec): WINNER ANNOUNCEMENT (No photos — only Full Name + ₹ won stacked vertically)
     {
       id: nextId('slide'),
       title: '3. Winner Announcement',
-      durationSec: 6,
+      durationSec: 5,
       backgroundPreset: 'winner-celebration',
       customBackgroundUrl: null,
       backgroundOverlayOpacity: 0,
@@ -386,11 +386,11 @@ export function createDefaultSlides(): Slide[] {
       ],
     },
 
-    // Slide 4 (13–20 sec): PAYMENT SUCCESSFUL
+    // Slide 4 (12–18 sec): PAYMENT SUCCESSFUL
     {
       id: nextId('slide'),
       title: '4. Payment Successful',
-      durationSec: 7,
+      durationSec: 6,
       backgroundPreset: 'cash-celebration',
       customBackgroundUrl: null,
       backgroundOverlayOpacity: 0,
@@ -432,7 +432,7 @@ export function createDefaultSlides(): Slide[] {
           height: 46,
           borderRadius: 'rounded',
           borderColor: '#f59e0b',
-          animDelay: 1.75,
+          animDelay: 1.45,
           rotationDeg: 2.8,
         },
         {
@@ -447,7 +447,7 @@ export function createDefaultSlides(): Slide[] {
           height: 46,
           borderRadius: 'rounded',
           borderColor: '#7c3aed',
-          animDelay: 3.35,
+          animDelay: 2.75,
           rotationDeg: -2.0,
         },
         {
@@ -462,7 +462,7 @@ export function createDefaultSlides(): Slide[] {
           height: 46,
           borderRadius: 'rounded',
           borderColor: '#0ea5e9',
-          animDelay: 4.95,
+          animDelay: 4.05,
           rotationDeg: 1.6,
         },
       ],
@@ -504,11 +504,11 @@ export function createDefaultSlides(): Slide[] {
       ],
     },
 
-    // Slide 5 (20–25 sec): CONGRATULATIONS WINNERS!
+    // Slide 5 (18–22 sec): CONGRATULATIONS WINNERS!
     {
       id: nextId('slide'),
       title: '5. Congratulations',
-      durationSec: 5,
+      durationSec: 4,
       backgroundPreset: 'trophy-background',
       customBackgroundUrl: null,
       backgroundOverlayOpacity: 0,
@@ -561,11 +561,11 @@ export function createDefaultSlides(): Slide[] {
       ],
     },
 
-    // Slide 6 (25–30 sec): YOU CAN BE NEXT! / JOIN OUR TELEGRAM CHANNEL / PLAY • WIN • REWARDS
+    // Slide 6 (22–26 sec): YOU CAN BE NEXT! / JOIN OUR TELEGRAM CHANNEL / PLAY • WIN • REWARDS
     {
       id: nextId('slide'),
       title: '6. Join Telegram CTA',
-      durationSec: 5,
+      durationSec: 4,
       backgroundPreset: 'purple-cinematic',
       customBackgroundUrl: null,
       backgroundOverlayOpacity: 0,
@@ -631,6 +631,80 @@ export function createDefaultSlides(): Slide[] {
           animation: 'zoom',
           animDuration: 0.55,
           animDelay: 0.95,
+        },
+      ],
+    },
+
+    // Slide 7 (26–30 sec): Final Bio Link Telegram CTA
+    {
+      id: nextId('slide'),
+      title: '7. Bio Link Telegram',
+      durationSec: 4,
+      backgroundPreset: 'abstract-motion',
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: 'slide-up',
+      slideAnimDuration: 0.6,
+      slideAnimDelay: 0,
+      transition: 'fade',
+      transitionDuration: 0.45,
+      decors: [
+        { id: nextId('dec'), kind: 'crown', x: 20, y: 17, size: 110, rotation: -8, opacity: 0.95, color: '#f59e0b' },
+        { id: nextId('dec'), kind: 'sparkle', x: 16, y: 82, size: 88, rotation: -12, opacity: 0.9, color: '#0ea5e9' },
+        { id: nextId('dec'), kind: 'verified', x: 84, y: 82, size: 82, rotation: 8, opacity: 0.92, color: '#10b981' },
+      ],
+      images: [createCornerPromoLogo()],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: 'WIN DAILY REWARDS!',
+          x: 50,
+          y: 28,
+          fontSize: 54,
+          color: '#7c3aed',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.96)',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'pop-up',
+          animDuration: 0.5,
+          animDelay: 0.1,
+        },
+        {
+          id: nextId('txt'),
+          text: 'असाच टास्क पूर्ण करून आपल्यालाही\nRewards जिंकायचे असतील, तर Bio मध्ये\nलिंक दिली आहे — लिंकवर क्लिक करून\nTelegram पेज जॉइन करावे!',
+          x: 50,
+          y: 52,
+          fontSize: 38,
+          color: '#0f172a',
+          fontWeight: 800,
+          fontFamily: 'hindi-poppins',
+          align: 'center',
+          bgColor: 'rgba(255, 255, 255, 0.97)',
+          borderColor: '#7c3aed',
+          glow: false,
+          animation: 'fade',
+          animDuration: 0.65,
+          animDelay: 0.35,
+        },
+        {
+          id: nextId('txt'),
+          text: 'BIO LINK → JOIN TELEGRAM',
+          x: 50,
+          y: 75,
+          fontSize: 42,
+          color: '#0f172a',
+          fontWeight: 900,
+          fontFamily: 'gaming',
+          align: 'center',
+          bgColor: '#fbbf24',
+          borderColor: '#f59e0b',
+          glow: false,
+          animation: 'zoom',
+          animDuration: 0.55,
+          animDelay: 0.75,
         },
       ],
     },
