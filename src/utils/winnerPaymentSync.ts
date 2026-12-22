@@ -128,7 +128,7 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
 
     const slideDur = Math.max(2, slide.durationSec)
     const startOffset = 0.15
-    const step = Math.max(0.75, (slideDur - 0.75) / winners.length)
+    const step = Math.max(0.42, (slideDur - 0.7) / winners.length)
     const stackOffsets = [
       { dx: -2, dy: -1, rot: -3.2 },
       { dx: 2, dy: 0, rot: 2.8 },

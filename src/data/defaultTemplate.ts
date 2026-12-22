@@ -73,7 +73,7 @@ export function nextId(prefix: string): string {
   return `${prefix}-${Date.now()}-${uidCounter}`
 }
 
-function createCornerPromoLogo(): Slide['images'][number] {
+export function createCornerPromoLogo(): Slide['images'][number] {
   return {
     id: nextId('img'),
     kind: 'custom',

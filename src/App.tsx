@@ -1,7 +1,9 @@
 import {
+  ArrowLeft,
   Copy,
-  Film,
   GripVertical,
+  LayoutGrid,
+  Minus,
   Plus,
   RotateCcw,
   Shield,
@@ -10,11 +12,17 @@ import {
   Video,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { DesignGalleryView } from './components/DesignGalleryView'
 import { ExportModal } from './components/ExportModal'
 import { SlideInspector, type InspectorTab } from './components/SlideInspector'
 import { SlidePreviewCanvas } from './components/SlidePreviewCanvas'
 import { SlideThumbnail } from './components/SlideThumbnail'
 import { TimelineBar } from './components/TimelineBar'
+import {
+  createSlidesForDesign,
+  getDesignThemeById,
+  type DesignThemeId,
+} from './data/designThemes'
 import {
   createBlankSlide,
   createDefaultSlides,
@@ -24,7 +32,6 @@ import {
   rescaleSlidesToDuration,
 } from './data/defaultTemplate'
 import type {
-  DurationPreset,
   MusicTrack,
   SelectedElementRef,
   Slide,
@@ -39,10 +46,12 @@ import {
   syncWinnerNamesToPaymentSlides,
 } from './utils/winnerPaymentSync'
 
-const DURATION_PRESETS: DurationPreset[] = [15, 18, 20, 30, 45, 60]
+const DURATION_PRESETS: number[] = [15, 18, 20, 30]
 
 export function App() {
   // Strictly in-memory state — resets automatically on refresh/close (no DB, no backend, no storage)
+  const [selectedDesignId, setSelectedDesignId] = useState<DesignThemeId | null>(null)
+  const [galleryDurationSec, setGalleryDurationSec] = useState<number>(18)
   const [slides, setSlides] = useState<Slide[]>(() => createDefaultSlides())
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0)
   const [selectedElement, setSelectedElement] = useState<SelectedElementRef>(null)
@@ -201,10 +210,30 @@ export function App() {
     if (sl) setCurrentTimeSec(sl.startSec + 0.05)
   }
 
-  const handleApplyDurationPreset = (targetSec: DurationPreset) => {
+  const handleApplyDurationPreset = (targetSec: number) => {
+    const clamped = Math.max(10, Math.min(60, Math.round(targetSec)))
     setIsPlaying(false)
-    setSlides((prev) => syncWinnerNamesToPaymentSlides(rescaleSlidesToDuration(prev, targetSec)))
+    setGalleryDurationSec(clamped)
+    setSlides((prev) => syncWinnerNamesToPaymentSlides(rescaleSlidesToDuration(prev, clamped)))
     setCurrentTimeSec(0)
+  }
+
+  const handleOpenDesign = (designId: DesignThemeId) => {
+    setIsPlaying(false)
+    musicCtrlRef.current?.stop()
+    setIsAudioSoloPlaying(false)
+    setSelectedDesignId(designId)
+    setSlides(createSlidesForDesign(designId, galleryDurationSec))
+    setSelectedSlideIndex(0)
+    setSelectedElement(null)
+    setCurrentTimeSec(0)
+  }
+
+  const handleBackToDesigns = () => {
+    setIsPlaying(false)
+    musicCtrlRef.current?.stop()
+    setIsAudioSoloPlaying(false)
+    setSelectedDesignId(null)
   }
 
   const handleMoveElement = (
@@ -281,12 +310,25 @@ export function App() {
     setIsPlaying(false)
     musicCtrlRef.current?.stop()
     setIsAudioSoloPlaying(false)
-    setSlides(createDefaultSlides())
+    const activeId = selectedDesignId ?? 'golden-crown'
+    setSlides(createSlidesForDesign(activeId, galleryDurationSec))
     setSelectedSlideIndex(0)
     setSelectedElement(null)
     setCurrentTimeSec(0)
     setMusic(null)
   }
+
+  if (!selectedDesignId) {
+    return (
+      <DesignGalleryView
+        selectedDurationSec={galleryDurationSec}
+        onChangeDurationSec={setGalleryDurationSec}
+        onSelectDesign={handleOpenDesign}
+      />
+    )
+  }
+
+  const activeTheme = getDesignThemeById(selectedDesignId)
 
   return (
     <div className="flex min-h-screen flex-col text-slate-900">
@@ -294,30 +336,43 @@ export function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 px-3 py-2.5 backdrop-blur-md sm:px-5">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-violet-600 to-sky-400 p-[1.5px] shadow-sm">
-              <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-white">
-                <Film className="h-4.5 w-4.5 text-violet-700" />
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={handleBackToDesigns}
+              title="All 6 Video Designs"
+              className="flex items-center gap-1 rounded-xl border border-violet-200 bg-violet-50 px-2.5 py-2 text-[11px] font-bold text-violet-700 transition hover:bg-violet-600 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <LayoutGrid className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">6 Designs</span>
+            </button>
+            <img
+              src="./promo-logo.jpg"
+              alt="Logo"
+              className="h-9 w-9 rounded-full border-2 border-amber-400 object-cover shadow-sm"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-gaming text-sm font-black tracking-wider text-slate-900 sm:text-base">
                   SLIDE VIDEO STUDIO
                 </h1>
-                <span className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 md:inline-flex">
-                  <Shield className="h-2.5 w-2.5" />
-                  In-Memory • No Cloud
+                <span
+                  className="hidden items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black text-white md:inline-flex"
+                  style={{ backgroundColor: activeTheme.accentHex }}
+                >
+                  {activeTheme.numberBadge}: {activeTheme.name}
                 </span>
               </div>
               <p className="text-[10px] text-slate-500">
-                Manual 9:16 Promo Winner Video Editor (Fresh White Edition)
+                <Shield className="mr-1 inline h-2.5 w-2.5 text-emerald-600" />
+                {activeTheme.hindiTagline} • Manual 9:16 Editor
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:flex">
-              <span className="px-1.5 text-[10px] font-bold text-slate-500">PRESET</span>
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+              <span className="px-1 text-[10px] font-bold text-slate-500">TIME</span>
               {DURATION_PRESETS.map((sec) => {
                 const isActive = Math.round(totalDurationSec) === sec
                 return (
@@ -335,6 +390,27 @@ export function App() {
                   </button>
                 )
               })}
+              <div className="ml-0.5 flex items-center gap-1 border-l border-slate-200 pl-1.5">
+                <button
+                  type="button"
+                  aria-label="Decrease video time by 1 second"
+                  onClick={() => handleApplyDurationPreset(Math.round(totalDurationSec) - 1)}
+                  className="rounded-md border border-slate-200 bg-white p-1 text-slate-700 hover:border-violet-400 hover:text-violet-700"
+                >
+                  <Minus className="h-3 w-3" />
+                </button>
+                <span className="min-w-[36px] text-center font-mono text-[11px] font-black text-violet-700">
+                  {totalDurationSec.toFixed(1).replace(/\.0$/, '')}s
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase video time by 1 second"
+                  onClick={() => handleApplyDurationPreset(Math.round(totalDurationSec) + 1)}
+                  className="rounded-md border border-slate-200 bg-white p-1 text-slate-700 hover:border-violet-400 hover:text-violet-700"
+                >
+                  <Plus className="h-3 w-3" />
+                </button>
+              </div>
             </div>
 
             <select
@@ -350,11 +426,11 @@ export function App() {
             <button
               type="button"
               onClick={handleResetTemplate}
-              title="Reset to default 18s (5-slide) winner template"
+              title={`Reset ${activeTheme.name} design`}
               className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">18s Template</span>
+              <span className="hidden md:inline">Reset Design</span>
             </button>
 
             <button
