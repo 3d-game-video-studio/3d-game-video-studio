@@ -49,6 +49,63 @@ export function formatTodayPaymentDateTime(offsetMinutes = 0): string {
   return `${day} ${mon} ${dt.getFullYear()} • ${hours}:${mins} ${ampm}`
 }
 
+const ONES_WORDS = [
+  '',
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+  'Eleven',
+  'Twelve',
+  'Thirteen',
+  'Fourteen',
+  'Fifteen',
+  'Sixteen',
+  'Seventeen',
+  'Eighteen',
+  'Nineteen',
+]
+const TENS_WORDS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+
+function twoDigitWords(n: number): string {
+  if (n <= 0) return ''
+  if (n < 20) return ONES_WORDS[n]
+  const t = Math.floor(n / 10)
+  const o = n % 10
+  return o ? `${TENS_WORDS[t]} ${ONES_WORDS[o]}` : TENS_WORDS[t]
+}
+
+function threeDigitWords(n: number): string {
+  const h = Math.floor(n / 100)
+  const rem = n % 100
+  const parts: string[] = []
+  if (h > 0) parts.push(`${ONES_WORDS[h]} Hundred`)
+  if (rem > 0) parts.push(twoDigitWords(rem))
+  return parts.join(' ')
+}
+
+function amountToRupeesWords(amountText: string): string {
+  const num = Number(amountText.replace(/[^\d]/g, ''))
+  if (!Number.isFinite(num) || num <= 0) return 'Rupees Zero Only'
+  if (num >= 100_000_000) return `Rupees ${num.toLocaleString('en-IN')} Only`
+  const crore = Math.floor(num / 10_000_000)
+  const lakh = Math.floor((num % 10_000_000) / 100_000)
+  const thousand = Math.floor((num % 100_000) / 1_000)
+  const rest = num % 1_000
+  const parts: string[] = []
+  if (crore > 0) parts.push(`${twoDigitWords(crore)} Crore`)
+  if (lakh > 0) parts.push(`${twoDigitWords(lakh)} Lakh`)
+  if (thousand > 0) parts.push(`${twoDigitWords(thousand)} Thousand`)
+  if (rest > 0) parts.push(threeDigitWords(rest))
+  return `Rupees ${parts.join(' ')} Only`
+}
+
 export function createSamplePaymentReceipt(
   amountText: string,
   recipientName: string,
@@ -56,85 +113,84 @@ export function createSamplePaymentReceipt(
   timeText = formatTodayPaymentDateTime(),
 ): string {
   const safeName = (recipientName.trim() || 'Winner').slice(0, 22)
-  const initials = safeName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
-    .join('') || 'W'
+  const nameParts = safeName.split(/\s+/).filter(Boolean)
+  const initials =
+    nameParts.length >= 2
+      ? `${nameParts[0][0] ?? ''}${nameParts[nameParts.length - 1][0] ?? ''}`.toUpperCase()
+      : (nameParts[0]?.slice(0, 2) ?? 'W').toUpperCase()
   const last4 = (upiRef.replace(/\D/g, '').slice(-4) || '1038').padStart(4, '0')
-  const nameFontSize = safeName.length > 15 ? 22 : 26
+  const rupeesWords = amountToRupeesWords(amountText)
+  const wordsSize = rupeesWords.length > 34 ? 12 : 14
+  const amtSize = amountText.length > 8 ? 38 : 44
+  const amtTickX = Math.min(380, Math.max(150, 36 + Math.round(amountText.length * amtSize * 0.63) + 24))
+  const toNameSize = safeName.length > 16 ? 19 : safeName.length > 12 ? 22 : 25
+  const blueBadgeX = Math.min(326, Math.max(140, 36 + Math.round(safeName.length * toNameSize * 0.62) + 18))
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="680" viewBox="0 0 440 680">
-    <defs>
-      <linearGradient id="ptmCard" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="100%" stop-color="#f0f9ff"/>
-      </linearGradient>
-      <linearGradient id="ptmTop" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e0f7ff"/>
-        <stop offset="100%" stop-color="#bae6fd"/>
-      </linearGradient>
-      <filter id="privacyBlur" x="-10%" y="-20%" width="120%" height="140%">
-        <feGaussianBlur stdDeviation="2.6"/>
-      </filter>
-    </defs>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="620" viewBox="0 0 440 620">
+    <!-- Light Paytm-Blue Screen Backdrop matching uploaded screenshot (440x620 = exact 9:16 card aspect) -->
+    <rect width="440" height="620" rx="28" fill="#eef4fc" stroke="#cbd5e1" stroke-width="3"/>
 
-    <!-- Paytm Clean White Card Frame -->
-    <rect width="440" height="680" rx="30" fill="url(#ptmCard)" stroke="#00BAF2" stroke-width="5"/>
+    <!-- Top Header Row: Back Arrow + Sent Successfully | Share  Help -->
+    <path d="M36 42 L22 42 M22 42 L29 35 M22 42 L29 49" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="50" y="48" font-family="Arial,sans-serif" font-weight="800" font-size="19" fill="#0f172a">Sent Successfully</text>
+    <text x="372" y="47" text-anchor="end" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#1d4ed8">Share</text>
+    <text x="418" y="47" text-anchor="end" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#1d4ed8">Help</text>
 
-    <!-- Top Paytm Header Bar -->
-    <rect x="18" y="18" width="404" height="106" rx="22" fill="url(#ptmTop)"/>
-    <!-- Paytm Two-Tone Wordmark -->
-    <text x="172" y="66" text-anchor="end" font-family="Arial,sans-serif" font-weight="900" font-size="30" fill="#002970">Pay</text>
-    <text x="172" y="66" text-anchor="start" font-family="Arial,sans-serif" font-weight="900" font-size="30" fill="#00BAF2">tm</text>
-    <rect x="228" y="42" width="118" height="30" rx="15" fill="#002970"/>
-    <text x="287" y="62" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="13" fill="#ffffff">UPI VERIFIED</text>
-    <text x="220" y="102" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="22" fill="#002970">पेमेंट सफल हुआ</text>
-    <!-- Signature Paytm Two-Tone Divider Strip -->
-    <rect x="18" y="116" width="202" height="8" rx="4" fill="#002970"/>
-    <rect x="220" y="116" width="202" height="8" rx="4" fill="#00BAF2"/>
+    <!-- Main Crisp White Rounded Receipt Card -->
+    <rect x="16" y="74" width="408" height="528" rx="24" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
 
-    <!-- 1. WINNER NAME SECTION (Top Most Detail) -->
-    <rect x="28" y="140" width="384" height="92" rx="18" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
-    <circle cx="72" cy="186" r="26" fill="#002970"/>
-    <text x="72" y="195" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="20" fill="#ffffff">${initials}</text>
-    <text x="112" y="168" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="13" fill="#0284c7">विजेता (Paid To)</text>
-    <text x="112" y="204" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="${nameFontSize}" fill="#0f172a">${safeName}</text>
+    <!-- Section 1: Amount + Green Verified Seal Tick -->
+    <text x="36" y="118" font-family="Arial,sans-serif" font-weight="700" font-size="16" fill="#1e293b">Amount</text>
+    <text x="36" y="174" font-family="Arial,sans-serif" font-weight="900" font-size="${amtSize}" fill="#0f172a">${amountText}</text>
+    <circle cx="${amtTickX}" cy="158" r="19" fill="#10b981"/>
+    <path d="M${amtTickX - 8} 158 L${amtTickX - 2} 164 L${amtTickX + 9} 152" fill="none" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- 2. AMOUNT SECTION (Directly Below Winner Name with Paytm Green Tick) -->
-    <rect x="28" y="246" width="384" height="114" rx="20" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.5"/>
-    <text x="196" y="308" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="52" fill="#0f172a">${amountText}</text>
-    <circle cx="364" cy="292" r="21" fill="#16a34a"/>
-    <path d="M354 292 L361 300 L375 284" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="220" y="344" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="15" fill="#15803d">राशि सफलतापूर्वक भेजी गई ✓</text>
+    <!-- Amount in Words -->
+    <text x="36" y="212" font-family="Arial,sans-serif" font-weight="600" font-size="${wordsSize}" fill="#334155">${rupeesWords}</text>
 
-    <!-- 3. DATE & TIME SECTION (Directly Below Amount) -->
-    <rect x="28" y="374" width="384" height="52" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-    <text x="44" y="405" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="15" fill="#64748b">तारीख व समय</text>
-    <text x="396" y="406" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">${timeText}</text>
+    <!-- Money Transfer Green Pill + Edit -->
+    <rect x="36" y="236" width="144" height="34" rx="17" fill="#eaf5e6" stroke="#c8e2be" stroke-width="1.3"/>
+    <rect x="46" y="246" width="17" height="13" rx="2" fill="#a7f3d0" stroke="#059669" stroke-width="1.3"/>
+    <text x="54" y="256" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9" fill="#065f46">₹</text>
+    <text x="70" y="257" font-family="Arial,sans-serif" font-weight="700" font-size="13" fill="#1e293b">Money Transfer</text>
+    <text x="198" y="258" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#1d4ed8">Edit</text>
 
-    <!-- 4. MASKED / HIDDEN UPI NUMBER FOR PRIVACY (Paytm-style hidden/blurred IDs) -->
-    <rect x="28" y="440" width="384" height="148" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
-    <text x="44" y="474" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="15" fill="#64748b">UPI ID (गोपनीय)</text>
-    <!-- Masked/Frosted prefix + visible tail so digits stay hidden cleanly -->
-    <rect x="196" y="454" width="96" height="25" rx="7" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>
-    <text x="244" y="471" text-anchor="middle" font-family="monospace,Arial,sans-serif" font-weight="900" font-size="13" fill="#475569" filter="url(#privacyBlur)">XXXXXX</text>
-    <text x="396" y="473" text-anchor="end" font-family="monospace,Arial,sans-serif" font-weight="800" font-size="15" fill="#002970">${last4}@paytm</text>
+    <!-- Card Horizontal Divider -->
+    <line x1="34" y1="298" x2="406" y2="298" stroke="#e5e7eb" stroke-width="1.6"/>
 
-    <line x1="44" y1="494" x2="396" y2="494" stroke="#e2e8f0" stroke-width="1.5"/>
+    <!-- Section 2: To + Winner Name + Blue Tick + Purple Initials Avatar -->
+    <text x="36" y="336" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#334155">To</text>
+    <text x="36" y="372" font-family="Arial,sans-serif" font-weight="900" font-size="${toNameSize}" fill="#0f172a">${safeName}</text>
+    <circle cx="${blueBadgeX}" cy="364" r="11" fill="#0ea5e9"/>
+    <path d="M${blueBadgeX - 5} 364 L${blueBadgeX - 1} 368 L${blueBadgeX + 5} 360" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <text x="44" y="527" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="15" fill="#64748b">UPI रेफ नं.</text>
-    <!-- Redacted / Blurred Pill hiding first 8 digits + visible last 4 -->
-    <rect x="214" y="507" width="132" height="25" rx="7" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1"/>
-    <text x="280" y="524" text-anchor="middle" font-family="monospace,Arial,sans-serif" font-weight="900" font-size="13" fill="#475569" filter="url(#privacyBlur)">XXXX XXXX</text>
-    <text x="396" y="526" text-anchor="end" font-family="monospace,Arial,sans-serif" font-weight="900" font-size="16" fill="#0f172a">${last4}</text>
+    <!-- Right Lavender Initials Circle (like KG) -->
+    <circle cx="372" cy="374" r="29" fill="#e0e7ff"/>
+    <text x="372" y="382" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="20" fill="#4f46e5">${initials}</text>
 
-    <text x="220" y="568" text-anchor="middle" font-family="'Laila','Noto Sans Devanagari',Arial,sans-serif" font-weight="700" font-size="13" fill="#64748b">🔒 सुरक्षा हेतु UPI नंबर छुपाया गया है</text>
+    <!-- UPI ID + SOLID BLACK REDACTION LINE DRAWN OVER UPI ID -->
+    <text x="36" y="408" font-family="Arial,sans-serif" font-weight="600" font-size="14" fill="#1e293b">UPI ID:</text>
+    <text x="92" y="408" font-family="Arial,sans-serif" font-weight="600" font-size="14" fill="#475569">winner_${last4}@okicici</text>
+    <rect x="88" y="393" width="218" height="22" rx="6" fill="#09090b"/>
+    <path d="M90 404 L302 403" stroke="#000000" stroke-width="17" stroke-linecap="round"/>
 
-    <!-- Bottom Paytm Footer Strip -->
-    <rect x="28" y="604" width="384" height="48" rx="14" fill="#002970"/>
-    <text x="220" y="634" text-anchor="middle" font-family="'Yatra One','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="18" fill="#ffffff">Paytm UPI • वेरीफाइड पेमेंट प्रूफ</text>
+    <!-- on Google Pay Badge Row -->
+    <text x="36" y="440" font-family="Arial,sans-serif" font-weight="600" font-size="14" fill="#334155">on</text>
+    <circle cx="66" cy="435" r="7" fill="#3b82f6"/>
+    <circle cx="72" cy="435" r="5" fill="#10b981"/>
+    <text x="84" y="440" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#334155">Google Pay</text>
+
+    <!-- Pay Again & View History Pill Buttons -->
+    <rect x="36" y="468" width="128" height="38" rx="19" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="100" y="492" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#1d4ed8">Pay Again</text>
+
+    <rect x="176" y="468" width="146" height="38" rx="19" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="249" y="492" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#1d4ed8">View History</text>
+
+    <!-- Subtle Bottom Strip with Live Date & Time + Verified Seal -->
+    <line x1="34" y1="530" x2="406" y2="530" stroke="#f1f5f9" stroke-width="1.5"/>
+    <text x="220" y="558" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="13" fill="#475569">${timeText}</text>
+    <text x="220" y="582" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#059669">✓ Verified UPI Payment • UPI Privacy Protected</text>
   </svg>`
   return svgToDataUrl(svg)
 }
