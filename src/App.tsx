@@ -508,6 +508,7 @@ export function App() {
                   musicCtrlRef.current?.startFromTimeline(music, sec, totalDurationSec)
                 }
               }}
+              onPlaybackTick={setCurrentTimeSec}
               onSelectElement={setSelectedElement}
               onMoveElement={handleMoveElement}
               onActiveSlideChange={(idx) => setSelectedSlideIndex(idx)}

@@ -77,6 +77,15 @@ export function buildTimelineSlices(slides: Slide[]): TimelineSlice[] {
   })
 }
 
+function getTransitionDurationForSlice(slices: TimelineSlice[], index: number): number {
+  const cur = slices[index]
+  const next = index + 1 < slices.length ? slices[index + 1] : null
+  if (!cur || !next) return 0
+  const maxAllowedTrans = Math.min(cur.slide.durationSec * 0.45, next.slide.durationSec * 0.45)
+  const tDur = Math.max(0, Math.min(cur.slide.transitionDuration, maxAllowedTrans))
+  return tDur > 0.02 ? tDur : 0
+}
+
 export function resolveTimelineAtTime(slides: Slide[], globalTimeSec: number): TimelineFrameState | null {
   if (slides.length === 0) return null
   const slices = buildTimelineSlices(slides)
@@ -92,19 +101,16 @@ export function resolveTimelineAtTime(slides: Slide[], globalTimeSec: number): T
   }
 
   const nextSlice = currentSlice.index + 1 < slices.length ? slices[currentSlice.index + 1] : null
-  const currentLocal = Math.max(0, clamped - currentSlice.startSec)
+  const prevTDur = currentSlice.index > 0 ? getTransitionDurationForSlice(slices, currentSlice.index - 1) : 0
+  const currentLocal = prevTDur + Math.max(0, clamped - currentSlice.startSec)
 
   let transitionProgress = 0
   let nextLocalTimeSec = 0
-  if (nextSlice) {
-    const maxAllowedTrans = Math.min(
-      currentSlice.slide.durationSec * 0.45,
-      nextSlice.slide.durationSec * 0.45,
-    )
-    const tDur = Math.max(0, Math.min(currentSlice.slide.transitionDuration, maxAllowedTrans))
-    if (tDur > 0.02 && clamped >= currentSlice.endSec - tDur) {
+  const tDur = getTransitionDurationForSlice(slices, currentSlice.index)
+  if (nextSlice && tDur > 0) {
+    if (clamped >= currentSlice.endSec - tDur) {
       transitionProgress = clamp01((clamped - (currentSlice.endSec - tDur)) / tDur)
-      nextLocalTimeSec = transitionProgress * tDur
+      nextLocalTimeSec = Math.max(0, clamped - (currentSlice.endSec - tDur))
     }
   }
 

@@ -21,6 +21,7 @@ interface SlidePreviewCanvasProps {
   onTogglePlayAll: () => void
   onPreviewSelectedSlide: () => void
   onSeek: (timeSec: number) => void
+  onPlaybackTick?: (timeSec: number) => void
   onSelectElement: (ref: SelectedElementRef) => void
   onMoveElement: (ref: NonNullable<SelectedElementRef>, xPct: number, yPct: number) => void
   onActiveSlideChange: (idx: number) => void
@@ -45,6 +46,7 @@ export function SlidePreviewCanvas({
   onTogglePlayAll,
   onPreviewSelectedSlide,
   onSeek,
+  onPlaybackTick,
   onSelectElement,
   onMoveElement,
   onActiveSlideChange,
@@ -82,10 +84,14 @@ export function SlidePreviewCanvas({
   latestSlideIndexRef.current = selectedSlideIndex
   const onSeekRef = useRef(onSeek)
   onSeekRef.current = onSeek
+  const onPlaybackTickRef = useRef(onPlaybackTick ?? onSeek)
+  onPlaybackTickRef.current = onPlaybackTick ?? onSeek
   const onActiveSlideRef = useRef(onActiveSlideChange)
   onActiveSlideRef.current = onActiveSlideChange
   const onTogglePlayAllRef = useRef(onTogglePlayAll)
   onTogglePlayAllRef.current = onTogglePlayAll
+  const onPreviewSelectedRef = useRef(onPreviewSelectedSlide)
+  onPreviewSelectedRef.current = onPreviewSelectedSlide
 
   const { width } = getResolutionDimensions(resolution)
   const previewW = width === 1080 ? 540 : 450
@@ -137,7 +143,11 @@ export function SlidePreviewCanvas({
     if (!isPlaying) return
     let rafId = 0
     const startWall = performance.now()
-    const startVideoSec = isPreviewingSingleSlide ? 0 : latestCurrentTimeRef.current
+    const startVideoSec = isPreviewingSingleSlide
+      ? 0
+      : latestCurrentTimeRef.current >= totalDurationSec - 0.05
+        ? 0
+        : latestCurrentTimeRef.current
     const singleSlide = slides[latestSlideIndexRef.current]
     const singleDuration = singleSlide ? singleSlide.durationSec : 3
     let lastParentSyncMs = 0
@@ -148,7 +158,15 @@ export function SlidePreviewCanvas({
       const ctx = canvas?.getContext('2d')
 
       if (isPreviewingSingleSlide && singleSlide) {
-        const localT = (startVideoSec + elapsed) % singleDuration
+        const localT = startVideoSec + elapsed
+        if (localT >= singleDuration) {
+          setLiveClockSec(singleDuration)
+          if (ctx) {
+            renderSingleSlide(ctx, singleSlide, previewW, previewH, singleDuration, null)
+          }
+          onPreviewSelectedRef.current()
+          return
+        }
         setLiveClockSec(localT)
         if (ctx) {
           renderSingleSlide(ctx, singleSlide, previewW, previewH, localT, null)
@@ -159,7 +177,7 @@ export function SlidePreviewCanvas({
 
       const nextTime = startVideoSec + elapsed
       if (nextTime >= totalDurationSec) {
-        onSeekRef.current(0)
+        onPlaybackTickRef.current(0)
         onTogglePlayAllRef.current()
         return
       }
@@ -167,7 +185,7 @@ export function SlidePreviewCanvas({
       setLiveClockSec(nextTime)
       if (now - lastParentSyncMs >= 65) {
         lastParentSyncMs = now
-        onSeekRef.current(nextTime)
+        onPlaybackTickRef.current(nextTime)
       }
       if (ctx) {
         const st = renderTimelineFrame(ctx, slides, previewW, previewH, nextTime, null)
