@@ -647,7 +647,7 @@ export function SlideInspector({
                     </div>
                     <input
                       type="range"
-                      min={24}
+                      min={18}
                       max={120}
                       step={2}
                       value={activeText.fontSize}
@@ -688,8 +688,8 @@ export function SlideInspector({
                     </div>
                     <input
                       type="range"
-                      min={8}
-                      max={92}
+                      min={5}
+                      max={95}
                       value={activeText.x}
                       onChange={(e) => updateText(activeText.id, { x: Number(e.target.value) })}
                       className="w-full accent-sky-500"
@@ -702,13 +702,29 @@ export function SlideInspector({
                     </div>
                     <input
                       type="range"
-                      min={8}
-                      max={92}
+                      min={5}
+                      max={95}
                       value={activeText.y}
                       onChange={(e) => updateText(activeText.id, { y: Number(e.target.value) })}
                       className="w-full accent-sky-500"
                     />
                   </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold text-slate-500 uppercase">Badge Shape</span>
+                  <select
+                    value={activeText.shape || 'pill'}
+                    onChange={(e) =>
+                      updateText(activeText.id, {
+                        shape: e.target.value as 'pill' | 'circle',
+                      })
+                    }
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-900"
+                  >
+                    <option value="pill">Rounded Pill</option>
+                    <option value="circle">Circle Badge (गोल)</option>
+                  </select>
                 </div>
 
                 <div>

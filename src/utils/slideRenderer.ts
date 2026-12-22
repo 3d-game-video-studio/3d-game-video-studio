@@ -602,27 +602,61 @@ function drawTextLayer(
   ctx.scale(scale, scale)
   ctx.globalAlpha *= alpha
 
+  const isCircle = el.shape === 'circle'
   ctx.font = `${el.fontWeight} ${fontPx}px ${getFontFamilyCss(el.fontFamily)}`
-  ctx.textAlign = el.align
+  ctx.textAlign = isCircle ? 'center' : el.align
   ctx.textBaseline = 'middle'
 
-  // Measure lines for pill background & selection box
+  // Measure lines for pill or circle badge background & selection box
   const maxWidth = lines.reduce((m, ln) => Math.max(m, ctx.measureText(ln || ' ').width), 0)
   const padX = 34 * s
   const padY = 20 * s
-  const boxW = Math.min(w * 0.92, maxWidth + padX * 2)
-  const boxH = lines.length * lineH + padY * 2
-  const boxX = el.align === 'left' ? -padX : el.align === 'right' ? -boxW + padX : -boxW / 2
+  const circleR = Math.min(w * 0.24, Math.max(maxWidth / 2, (lines.length * lineH) / 2) + 26 * s)
+  const boxW = isCircle ? circleR * 2 : Math.min(w * 0.92, maxWidth + padX * 2)
+  const boxH = isCircle ? circleR * 2 : lines.length * lineH + padY * 2
+  const boxX = isCircle
+    ? -circleR
+    : el.align === 'left'
+      ? -padX
+      : el.align === 'right'
+        ? -boxW + padX
+        : -boxW / 2
   const boxY = -boxH / 2
 
   if (el.bgColor && el.bgColor !== 'transparent') {
-    drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 24 * s)
-    ctx.fillStyle = el.bgColor
-    ctx.fill()
-    if (el.borderColor && el.borderColor !== 'transparent') {
-      ctx.strokeStyle = el.borderColor
-      ctx.lineWidth = 3.5 * s
-      ctx.stroke()
+    if (isCircle) {
+      ctx.save()
+      ctx.shadowColor = el.borderColor && el.borderColor !== 'transparent' ? el.borderColor : el.bgColor
+      ctx.shadowBlur = 18 * s
+      ctx.beginPath()
+      ctx.arc(0, 0, circleR, 0, Math.PI * 2)
+      ctx.fillStyle = el.bgColor
+      ctx.fill()
+      ctx.restore()
+
+      if (el.borderColor && el.borderColor !== 'transparent') {
+        ctx.strokeStyle = el.borderColor
+        ctx.lineWidth = 4.5 * s
+        ctx.beginPath()
+        ctx.arc(0, 0, circleR, 0, Math.PI * 2)
+        ctx.stroke()
+
+        // Inner thin accent ring for circular stamp polish
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'
+        ctx.lineWidth = 2 * s
+        ctx.beginPath()
+        ctx.arc(0, 0, Math.max(4, circleR - 8 * s), 0, Math.PI * 2)
+        ctx.stroke()
+      }
+    } else {
+      drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 24 * s)
+      ctx.fillStyle = el.bgColor
+      ctx.fill()
+      if (el.borderColor && el.borderColor !== 'transparent') {
+        ctx.strokeStyle = el.borderColor
+        ctx.lineWidth = 3.5 * s
+        ctx.stroke()
+      }
     }
   }
 

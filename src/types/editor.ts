@@ -70,6 +70,7 @@ export interface TextElement {
     | 'hindi-rozha'
     | 'hindi-kalam'
   align: 'left' | 'center' | 'right'
+  shape?: 'pill' | 'circle'
   bgColor: string // e.g. 'transparent' or 'rgba(10, 8, 22, 0.78)'
   borderColor: string // e.g. 'transparent' or '#f5c542'
   glow: boolean

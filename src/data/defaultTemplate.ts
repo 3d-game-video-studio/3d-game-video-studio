@@ -76,19 +76,20 @@ export function nextId(prefix: string): string {
 function createTopPromoBanner(): Slide['texts'][number] {
   return {
     id: nextId('txt'),
-    text: 'टास्क पूरा करो और जीतो पैसा',
-    x: 6,
-    y: 5.5,
-    fontSize: 30,
+    text: 'टास्क पूरा करो\nऔर जीतो\nReward / Cash Prize',
+    x: 14,
+    y: 8.5,
+    fontSize: 22,
     color: '#ffffff',
     fontWeight: 800,
     fontFamily: 'hindi-yatra',
-    align: 'left',
+    align: 'center',
+    shape: 'circle',
     bgColor: '#7c3aed',
     borderColor: '#f59e0b',
     glow: false,
-    animation: 'fade',
-    animDuration: 0.35,
+    animation: 'pop-up',
+    animDuration: 0.45,
     animDelay: 0,
   }
 }
