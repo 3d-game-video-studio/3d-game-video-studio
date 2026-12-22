@@ -4,6 +4,8 @@ import {
   Image,
   Music,
   Plus,
+  Trash2,
+  Trophy,
   Type,
   ZoomIn,
   ZoomOut,
@@ -13,6 +15,7 @@ import { BACKGROUND_PRESETS } from '../data/defaultTemplate'
 import type { MusicTrack, SelectedElementRef, Slide } from '../types/editor'
 import { extractWaveformPeaks } from '../utils/audioEngine'
 import { buildTimelineSlices } from '../utils/slideRenderer'
+import type { ParsedWinnerEntry } from '../utils/winnerPaymentSync'
 import { SlideThumbnail } from './SlideThumbnail'
 
 interface TimelineBarProps {
@@ -22,6 +25,10 @@ interface TimelineBarProps {
   currentTimeSec: number
   music: MusicTrack | null
   timelineZoom: number
+  winners: ParsedWinnerEntry[]
+  onUpdateWinner: (idx: number, patch: { name?: string; amount?: string }) => void
+  onAddWinner: () => void
+  onRemoveWinner: (idx: number) => void
   onSelectSlide: (idx: number) => void
   onSelectTextElement: (slideIdx: number, textId: string) => void
   onUpdateTextValue: (slideIdx: number, textId: string, text: string) => void
@@ -41,6 +48,10 @@ export function TimelineBar({
   currentTimeSec,
   music,
   timelineZoom,
+  winners,
+  onUpdateWinner,
+  onAddWinner,
+  onRemoveWinner,
   onSelectSlide,
   onSelectTextElement,
   onUpdateTextValue,
@@ -435,6 +446,63 @@ export function TimelineBar({
             placeholder="Type Hindi or English text here..."
             className="min-w-[200px] flex-1 rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-amber-400"
           />
+        </div>
+      )}
+
+      {/* Direct Winner Names & ₹ Editor right below Timeline */}
+      {winners.length > 0 && (
+        <div className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50/45 p-2.5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-900">
+              <Trophy className="h-3.5 w-3.5 text-amber-600" />
+              Edit Winners (Changes Winner Slide + Payment Cards Together):
+            </span>
+            <button
+              type="button"
+              onClick={onAddWinner}
+              className="btn-purple-neon flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px]"
+            >
+              <Plus className="h-3 w-3" />
+              Add Winner
+            </button>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {winners.map((w, idx) => (
+              <div
+                key={`tl-winner-${idx}`}
+                className="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-white p-1.5"
+              >
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">
+                  #{idx + 1}
+                </span>
+                <input
+                  type="text"
+                  aria-label={`Timeline Winner ${idx + 1} Name`}
+                  placeholder="Winner Name"
+                  value={w.name}
+                  onChange={(e) => onUpdateWinner(idx, { name: e.target.value })}
+                  className="min-w-0 flex-1 rounded border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-violet-500"
+                />
+                <input
+                  type="text"
+                  aria-label={`Timeline Winner ${idx + 1} Amount`}
+                  placeholder="₹"
+                  value={w.amountText.replace(/^₹/, '')}
+                  onChange={(e) => onUpdateWinner(idx, { amount: e.target.value })}
+                  className="w-20 rounded border border-slate-200 px-2 py-1 text-xs font-bold text-emerald-700 outline-none focus:border-violet-500"
+                />
+                <button
+                  type="button"
+                  disabled={winners.length <= 1}
+                  aria-label={`Remove Winner ${idx + 1}`}
+                  onClick={() => onRemoveWinner(idx)}
+                  className="rounded p-1 text-rose-500 hover:bg-rose-50 disabled:opacity-30"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </section>

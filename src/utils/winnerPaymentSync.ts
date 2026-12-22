@@ -1,4 +1,5 @@
-import type { ImageElement, Slide } from '../types/editor'
+import type { ImageElement, Slide, TextElement } from '../types/editor'
+import { nextId } from '../data/defaultTemplate'
 import { createSamplePaymentReceipt, formatTodayPaymentDateTime } from './sampleAssets'
 
 export interface ParsedWinnerEntry {
@@ -7,7 +8,7 @@ export interface ParsedWinnerEntry {
   numericAmount: number
 }
 
-const WINNER_LINE_RE = /^\s*(?:\d+[.)]\s*)?(.+?)\s*[—–-]+\s*(₹?\s*[\d,]+)\s*$/
+const WINNER_LINE_RE = /^\s*(?:\d+[.)]\s*)?(.*?)\s*[—–-]+\s*₹\s*([\d,]*)\s*$/
 
 export function parseWinnersFromSlides(slides: Slide[]): ParsedWinnerEntry[] {
   const winnerSlide =
@@ -21,14 +22,89 @@ export function parseWinnersFromSlides(slides: Slide[]): ParsedWinnerEntry[] {
     const m = txt.text.match(WINNER_LINE_RE)
     if (!m) continue
     const name = m[1].trim()
-    const rawAmt = m[2].replace(/\s+/g, '')
-    const amountText = rawAmt.startsWith('₹') ? rawAmt : `₹${rawAmt}`
-    const numericAmount = Number(rawAmt.replace(/[^\d]/g, '')) || 0
-    if (name) {
-      parsed.push({ name, amountText, numericAmount })
-    }
+    const rawDigits = m[2].replace(/\s+/g, '')
+    const amountText = `₹${rawDigits}`
+    const numericAmount = Number(rawDigits.replace(/[^\d]/g, '')) || 0
+    parsed.push({ name, amountText, numericAmount })
   }
   return parsed
+}
+
+function buildSyncedWinnerRow(
+  idx: number,
+  w: ParsedWinnerEntry,
+  totalRows: number,
+  existing?: TextElement,
+  startY = 38,
+): TextElement {
+  const palette = ['#f59e0b', '#7c3aed', '#0ea5e9', '#10b981']
+  const stepY = totalRows <= 4 ? 12 : Math.max(8.5, 42 / Math.max(1, totalRows))
+  const y = existing ? existing.y : Math.min(78, Math.round((startY + idx * stepY) * 10) / 10)
+  return {
+    id: existing?.id ?? nextId('txt'),
+    text: `${idx + 1}. ${w.name}  —  ${w.amountText}`,
+    x: existing?.x ?? 50,
+    y,
+    fontSize: existing?.fontSize ?? (totalRows > 4 ? 38 : 44),
+    color: existing?.color ?? '#0f172a',
+    fontWeight: existing?.fontWeight ?? 900,
+    fontFamily: existing?.fontFamily ?? 'hindi-laila',
+    align: existing?.align ?? 'center',
+    shape: existing?.shape,
+    bgColor: existing?.bgColor ?? 'rgba(255, 255, 255, 0.97)',
+    borderColor: existing?.borderColor ?? palette[idx % palette.length],
+    glow: existing?.glow ?? false,
+    animation: existing?.animation ?? 'pop-up',
+    animDuration: existing?.animDuration ?? 0.45,
+    animDelay: existing?.animDelay ?? Math.min(2.4, 0.25 + idx * 0.25),
+  }
+}
+
+/**
+ * Replaces the winner entries across Slide 2 (Winning Team), Slide 3 (Winner Announcement),
+ * and Slide 4 (Payment Successful) seamlessly from an explicit list of { name, amountText }.
+ */
+export function applyWinnersListToSlides(
+  slides: Slide[],
+  winners: Array<{ name: string; amount: string }>,
+): Slide[] {
+  const normalized: ParsedWinnerEntry[] = winners.map((w) => {
+    const cleanName = w.name
+    const cleanRawAmt = w.amount.replace(/\s+/g, '')
+    const amountText = cleanRawAmt.startsWith('₹') ? cleanRawAmt : `₹${cleanRawAmt}`
+    const numericAmount = Number(cleanRawAmt.replace(/[^\d]/g, '')) || 0
+    return { name: cleanName, amountText, numericAmount }
+  })
+
+  const updatedTextSlides = slides.map((slide) => {
+    const isWinnerAnnounce = /winner\s*announcement/i.test(slide.title)
+    const isWinningTeam = /winning\s*team/i.test(slide.title)
+    if (!isWinnerAnnounce && !isWinningTeam) return slide
+
+    const nonWinnerTexts = slide.texts.filter((t) => !WINNER_LINE_RE.test(t.text))
+    const existingWinnerTexts = slide.texts.filter((t) => WINNER_LINE_RE.test(t.text))
+
+    const targetList = isWinningTeam ? normalized.slice(0, 2) : normalized
+    const nextWinnerRows = targetList.map((w, idx) =>
+      buildSyncedWinnerRow(
+        idx,
+        w,
+        targetList.length,
+        existingWinnerTexts[idx],
+        isWinningTeam ? 46 : 38,
+      ),
+    )
+
+    // Keep heading first, winner rows in middle, footer CTA last
+    const heading = nonWinnerTexts[0] ? [nonWinnerTexts[0]] : []
+    const tail = nonWinnerTexts.slice(1)
+    return {
+      ...slide,
+      texts: [...heading, ...nextWinnerRows, ...tail],
+    }
+  })
+
+  return syncWinnerNamesToPaymentSlides(updatedTextSlides)
 }
 
 /**
@@ -63,14 +139,16 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
       const nextDelay = Number((startOffset + (idx + 1) * step).toFixed(2))
       const hideAtSec = idx < winners.length - 1 ? Number((nextDelay + 0.58).toFixed(2)) : undefined
 
+      const safeName = w.name.trim() || 'Winner'
+      const safeAmt = w.amountText === '₹' ? '₹0' : w.amountText
       return {
         id: prev?.id ?? `pay-sync-${idx + 1}-${Date.now()}`,
         kind: 'payment',
         src: isUserUploadedPhoto
           ? prev!.src
-          : createSamplePaymentReceipt(w.amountText, w.name, upiRef, dateStr),
-        label: `${w.amountText} PAID`,
-        subLabel: `${w.name} • Verified`,
+          : createSamplePaymentReceipt(safeAmt, safeName, upiRef, dateStr),
+        label: `${safeAmt} PAID`,
+        subLabel: `${safeName} • Verified`,
         x: 50,
         y: 55,
         width: 60,

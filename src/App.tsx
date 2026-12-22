@@ -33,7 +33,11 @@ import type {
 import { LiveMusicController, decodeMusicFile } from './utils/audioEngine'
 import { preloadSlideImages } from './utils/imageCache'
 import { buildTimelineSlices } from './utils/slideRenderer'
-import { syncWinnerNamesToPaymentSlides } from './utils/winnerPaymentSync'
+import {
+  applyWinnersListToSlides,
+  parseWinnersFromSlides,
+  syncWinnerNamesToPaymentSlides,
+} from './utils/winnerPaymentSync'
 
 const DURATION_PRESETS: DurationPreset[] = [15, 30, 45, 60]
 
@@ -61,8 +65,48 @@ export function App() {
 
   const slices = useMemo(() => buildTimelineSlices(slides), [slides])
   const totalDurationSec = useMemo(() => getTotalDurationSec(slides), [slides])
+  const winners = useMemo(() => parseWinnersFromSlides(slides), [slides])
   const safeSelectedIdx = Math.min(selectedSlideIndex, Math.max(0, slides.length - 1))
   const activeSlide = slides[safeSelectedIdx]
+
+  const handleUpdateWinner = (idx: number, patch: { name?: string; amount?: string }) => {
+    setSlides((prev) => {
+      const current = parseWinnersFromSlides(prev).map((w) => ({
+        name: w.name,
+        amount: w.amountText,
+      }))
+      if (!current[idx]) return prev
+      current[idx] = {
+        name: patch.name !== undefined ? patch.name : current[idx].name,
+        amount: patch.amount !== undefined ? patch.amount : current[idx].amount,
+      }
+      return applyWinnersListToSlides(prev, current)
+    })
+  }
+
+  const handleAddWinnerWithValues = (name: string, amount: string) => {
+    setSlides((prev) => {
+      const current = parseWinnersFromSlides(prev).map((w) => ({
+        name: w.name,
+        amount: w.amountText,
+      }))
+      return applyWinnersListToSlides(prev, [...current, { name, amount }])
+    })
+  }
+
+  const handleRemoveWinner = (idx: number) => {
+    setSlides((prev) => {
+      const current = parseWinnersFromSlides(prev).map((w) => ({
+        name: w.name,
+        amount: w.amountText,
+      }))
+      if (current.length <= 1) return prev
+      return applyWinnersListToSlides(
+        prev,
+        current.filter((_, i) => i !== idx),
+      )
+    })
+  }
 
   useEffect(() => {
     void preloadSlideImages(slides)
@@ -500,6 +544,10 @@ export function App() {
                   setMusic(null)
                 }}
                 onToggleAudioSolo={handleToggleAudioSolo}
+                winners={winners}
+                onUpdateWinner={handleUpdateWinner}
+                onAddWinnerWithValues={handleAddWinnerWithValues}
+                onRemoveWinner={handleRemoveWinner}
               />
             )}
           </section>
@@ -513,6 +561,10 @@ export function App() {
           currentTimeSec={currentTimeSec}
           music={music}
           timelineZoom={timelineZoom}
+          winners={winners}
+          onUpdateWinner={handleUpdateWinner}
+          onAddWinner={() => handleAddWinnerWithValues('विजेता का नाम', '5,000')}
+          onRemoveWinner={handleRemoveWinner}
           onSelectSlide={handleSelectSlide}
           onSelectTextElement={(slideIdx, textId) => {
             setIsPlaying(false)

@@ -34,6 +34,7 @@ import type {
   TextElement,
 } from '../types/editor'
 import { extractWaveformPeaks } from '../utils/audioEngine'
+import type { ParsedWinnerEntry } from '../utils/winnerPaymentSync'
 
 export type InspectorTab = 'slide' | 'text' | 'media' | 'music'
 
@@ -55,6 +56,10 @@ interface SlideInspectorProps {
   onUpdateMusic: (patch: Partial<MusicTrack>) => void
   onRemoveMusic: () => void
   onToggleAudioSolo: () => void
+  winners: ParsedWinnerEntry[]
+  onUpdateWinner: (idx: number, patch: { name?: string; amount?: string }) => void
+  onAddWinnerWithValues: (name: string, amount: string) => void
+  onRemoveWinner: (idx: number) => void
 }
 
 const COLOR_SWATCHES = [
@@ -90,6 +95,10 @@ export function SlideInspector({
   onUpdateMusic,
   onRemoveMusic,
   onToggleAudioSolo,
+  winners,
+  onUpdateWinner,
+  onAddWinnerWithValues,
+  onRemoveWinner,
 }: SlideInspectorProps) {
   const [winnerNameInput, setWinnerNameInput] = useState('')
   const [winnerAmountInput, setWinnerAmountInput] = useState('5,000')
@@ -143,33 +152,9 @@ export function SlideInspector({
   }
 
   const addWinnerRow = () => {
-    const existingRows = slide.texts.filter((t) => t.text.includes('—') || t.text.includes('₹'))
-    const nextNum = existingRows.length + 1
-    const nextY = Math.min(82, 38 + existingRows.length * 11)
-    const palette = ['#f59e0b', '#7c3aed', '#0ea5e9', '#10b981']
     const cleanName = winnerNameInput.trim() || 'विजेता का नाम'
     const rawAmt = winnerAmountInput.trim() || '5,000'
-    const formattedAmt = rawAmt.startsWith('₹') ? rawAmt : `₹${rawAmt}`
-
-    const newRow: TextElement = {
-      id: nextId('txt'),
-      text: `${nextNum}. ${cleanName}  —  ${formattedAmt}`,
-      x: 50,
-      y: nextY,
-      fontSize: 44,
-      color: '#0f172a',
-      fontWeight: 900,
-      fontFamily: 'hindi-laila',
-      align: 'center',
-      bgColor: 'rgba(255, 255, 255, 0.97)',
-      borderColor: palette[(nextNum - 1) % palette.length],
-      glow: false,
-      animation: 'pop-up',
-      animDuration: 0.45,
-      animDelay: Math.min(2.5, 0.25 + existingRows.length * 0.25),
-    }
-    onUpdateSlide({ texts: [...slide.texts, newRow] })
-    onSelectElement({ type: 'text', id: newRow.id })
+    onAddWinnerWithValues(cleanName, rawAmt)
     setWinnerNameInput('')
   }
 
@@ -559,6 +544,42 @@ export function SlideInspector({
                 <Plus className="h-3.5 w-3.5" />
                 Add Winner Name + ₹ to Slide
               </button>
+
+              {winners.length > 0 && (
+                <div className="space-y-1.5 border-t border-violet-200/70 pt-2">
+                  <span className="block text-[10px] font-bold text-slate-600 uppercase">
+                    Edit Existing Winners ({winners.length})
+                  </span>
+                  {winners.map((w, idx) => (
+                    <div key={`insp-win-${idx}`} className="flex items-center gap-1.5">
+                      <span className="w-5 text-[10px] font-black text-violet-700">#{idx + 1}</span>
+                      <input
+                        type="text"
+                        aria-label={`Inspector Winner ${idx + 1} Name`}
+                        value={w.name}
+                        onChange={(e) => onUpdateWinner(idx, { name: e.target.value })}
+                        className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-amber-400"
+                      />
+                      <input
+                        type="text"
+                        aria-label={`Inspector Winner ${idx + 1} Amount`}
+                        value={w.amountText.replace(/^₹/, '')}
+                        onChange={(e) => onUpdateWinner(idx, { amount: e.target.value })}
+                        className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-emerald-700 outline-none focus:border-amber-400"
+                      />
+                      <button
+                        type="button"
+                        disabled={winners.length <= 1}
+                        aria-label={`Inspector Remove Winner ${idx + 1}`}
+                        onClick={() => onRemoveWinner(idx)}
+                        className="rounded p-1 text-rose-500 hover:bg-rose-50 disabled:opacity-30"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Inline Editable List of ALL Words on Current Page */}
