@@ -179,7 +179,13 @@ export function SlidePreviewCanvas({
 
     for (let i = slide.texts.length - 1; i >= 0; i--) {
       const t = slide.texts[i]
-      if (Math.abs(xPct - t.x) < 28 && Math.abs(yPct - t.y) < 8) {
+      const xMatch =
+        t.align === 'left'
+          ? xPct >= t.x - 4 && xPct <= t.x + 56
+          : t.align === 'right'
+            ? xPct <= t.x + 4 && xPct >= t.x - 56
+            : Math.abs(xPct - t.x) < 30
+      if (xMatch && Math.abs(yPct - t.y) < 7) {
         const ref: NonNullable<SelectedElementRef> = { type: 'text', id: t.id }
         onSelectElement(ref)
         dragStateRef.current = { ref, offsetX: t.x - xPct, offsetY: t.y - yPct }

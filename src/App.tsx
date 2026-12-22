@@ -45,7 +45,7 @@ export function App() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isPreviewingSingleSlide, setIsPreviewingSingleSlide] = useState(false)
   const [timelineZoom, setTimelineZoom] = useState(1)
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('slide')
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('text')
   const [mobileView, setMobileView] = useState<'preview' | 'edit'>('preview')
   const [music, setMusic] = useState<MusicTrack | null>(null)
   const [isAudioSoloPlaying, setIsAudioSoloPlaying] = useState(false)
