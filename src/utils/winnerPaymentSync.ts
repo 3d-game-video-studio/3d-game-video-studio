@@ -31,36 +31,15 @@ export function parseWinnersFromSlides(slides: Slide[]): ParsedWinnerEntry[] {
   return parsed
 }
 
-function getPaymentLayoutSlots(count: number): Array<{ x: number; y: number; width: number; height: number }> {
-  if (count <= 1) {
-    return [{ x: 50, y: 55, width: 40, height: 35 }]
-  }
-  if (count === 2) {
-    return [
-      { x: 27, y: 55, width: 39, height: 34 },
-      { x: 73, y: 55, width: 39, height: 34 },
-    ]
-  }
-  return [
-    { x: 30, y: 41, width: 28, height: 22 },
-    { x: 70, y: 41, width: 28, height: 22 },
-    { x: 30, y: 69, width: 28, height: 22 },
-    { x: 70, y: 69, width: 28, height: 22 },
-  ]
-}
-
 /**
- * Automatically syncs winner names & ₹ amounts from Winner Announcement into
- * Payment Successful proof cards, using today's live date & time.
+ * Syncs winner names & ₹ amounts from Winner Announcement into zoomed-in sequential
+ * Payment Successful proof cards (one after another at center), using today's live date & time.
  */
 export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
   const winners = parseWinnersFromSlides(slides)
   if (winners.length === 0) return slides
 
-  // Show up to 4 winners (latest 4 if user added >4 so newly added winners are always visible!)
-  const shownWinners = winners.length > 4 ? winners.slice(-4) : winners
   const totalPaid = winners.reduce((acc, w) => acc + w.numericAmount, 0)
-  const slots = getPaymentLayoutSlots(shownWinners.length)
   const borderPalette = ['#10b981', '#f59e0b', '#7c3aed', '#0ea5e9']
 
   return slides.map((slide) => {
@@ -71,12 +50,18 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
     const nonPaymentImages = slide.images.filter((im) => im.kind !== 'payment')
     const existingPayments = slide.images.filter((im) => im.kind === 'payment')
 
-    const nextPayments: ImageElement[] = shownWinners.map((w, idx) => {
+    const slideDur = Math.max(2, slide.durationSec)
+    const startOffset = 0.15
+    const step = Math.max(1.1, (slideDur - 0.55) / winners.length)
+
+    const nextPayments: ImageElement[] = winners.map((w, idx) => {
       const prev = existingPayments[idx]
-      const slot = slots[idx]
       const upiRef = `UPI-${48291030 + idx * 7}`
-      const dateStr = formatTodayPaymentDateTime((shownWinners.length - idx) * 2)
+      const dateStr = formatTodayPaymentDateTime((winners.length - idx) * 2)
       const isUserUploadedPhoto = Boolean(prev && !prev.src.startsWith('data:image/svg+xml'))
+      const animDelay = Number((startOffset + idx * step).toFixed(2))
+      const nextDelay = Number((startOffset + (idx + 1) * step).toFixed(2))
+      const hideAtSec = idx < winners.length - 1 ? Number((nextDelay + 0.58).toFixed(2)) : undefined
 
       return {
         id: prev?.id ?? `pay-sync-${idx + 1}-${Date.now()}`,
@@ -86,13 +71,14 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
           : createSamplePaymentReceipt(w.amountText, w.name, upiRef, dateStr),
         label: `${w.amountText} PAID`,
         subLabel: `${w.name} • Verified`,
-        x: slot.x,
-        y: slot.y,
-        width: slot.width,
-        height: slot.height,
+        x: 50,
+        y: 55,
+        width: 60,
+        height: 48,
         borderRadius: 'rounded',
         borderColor: borderPalette[idx % borderPalette.length],
-        animDelay: 0.2 + idx * 0.25,
+        animDelay,
+        hideAtSec,
       }
     })
 

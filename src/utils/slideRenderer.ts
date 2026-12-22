@@ -405,10 +405,12 @@ function drawImageLayer(
   isSelected: boolean,
 ): void {
   const s = w / 1080
-  const dur = 0.5
-  const t = clamp01((localTime - el.animDelay) / dur)
+  const dur = el.kind === 'payment' ? 0.55 : 0.5
   if (localTime < el.animDelay) return
-  const ease = easeOutBack(t)
+  if (el.hideAtSec !== undefined && localTime >= el.hideAtSec) return
+  const t = clamp01((localTime - el.animDelay) / dur)
+  const scaleFactor =
+    el.kind === 'payment' ? 0.35 + 0.65 * easeOutCubic(t) : 0.65 + 0.35 * easeOutBack(t)
 
   const cx = (el.x / 100) * w
   const cy = (el.y / 100) * h
@@ -417,8 +419,8 @@ function drawImageLayer(
 
   ctx.save()
   ctx.translate(cx, cy)
-  ctx.scale(0.65 + 0.35 * ease, 0.65 + 0.35 * ease)
-  ctx.globalAlpha *= Math.min(1, t * 2)
+  ctx.scale(scaleFactor, scaleFactor)
+  ctx.globalAlpha *= Math.min(1, t * 2.2)
 
   const img = getCachedImageSync(el.src)
   const left = -boxW / 2
@@ -494,10 +496,10 @@ function drawImageLayer(
   // Optional label ribbon for Winner / Payment cards
   if (el.label || el.subLabel) {
     const pillW = Math.max(boxW * 0.94, 210 * s)
-    const pillH = (el.subLabel ? 72 : 44) * s
-    const pillY = el.borderRadius === 'circle' ? Math.min(boxW, boxH) / 2 - 6 * s : boxH / 2 - 10 * s
+    const pillH = (el.subLabel ? 78 : 46) * s
+    const pillY = el.borderRadius === 'circle' ? Math.min(boxW, boxH) / 2 - 4 * s : boxH / 2 + 4 * s
     drawRoundedRectPath(ctx, -pillW / 2, pillY, pillW, pillH, 16 * s)
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)'
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.98)'
     ctx.fill()
     ctx.strokeStyle = el.borderColor || '#f59e0b'
     ctx.lineWidth = 2.5 * s
@@ -507,13 +509,13 @@ function drawImageLayer(
     ctx.textBaseline = 'middle'
     if (el.label) {
       ctx.fillStyle = '#0f172a'
-      ctx.font = `800 ${Math.round(24 * s)}px "Plus Jakarta Sans", sans-serif`
-      ctx.fillText(el.label, 0, pillY + (el.subLabel ? 24 * s : pillH / 2))
+      ctx.font = `800 ${Math.round(23 * s)}px "Poppins", "Noto Sans Devanagari", sans-serif`
+      ctx.fillText(el.label, 0, pillY + (el.subLabel ? 26 * s : pillH / 2))
     }
     if (el.subLabel) {
       ctx.fillStyle = el.kind === 'payment' ? '#059669' : '#7c3aed'
-      ctx.font = `800 ${Math.round(20 * s)}px Orbitron, sans-serif`
-      ctx.fillText(el.subLabel, 0, pillY + 51 * s)
+      ctx.font = `800 ${Math.round(20 * s)}px "Poppins", "Noto Sans Devanagari", sans-serif`
+      ctx.fillText(el.subLabel, 0, pillY + 54 * s)
     }
   }
 

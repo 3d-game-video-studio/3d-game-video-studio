@@ -91,8 +91,11 @@ export function App() {
   const updateSlideAt = (idx: number, patch: Partial<Slide>) => {
     setSlides((prev) => {
       const updated = prev.map((s, i) => (i === idx ? { ...s, ...patch } : s))
-      // Whenever Winner slide text changes, sync winner names & ₹ into Payment proofs
-      if (patch.texts !== undefined && !/payment/i.test(updated[idx]?.title || '')) {
+      // Sync payment proof cards when Winner slide text changes or Payment slide duration resizes
+      if (
+        (patch.texts !== undefined && !/payment/i.test(updated[idx]?.title || '')) ||
+        (patch.durationSec !== undefined && /payment/i.test(updated[idx]?.title || ''))
+      ) {
         return syncWinnerNamesToPaymentSlides(updated)
       }
       return updated
@@ -156,7 +159,7 @@ export function App() {
 
   const handleApplyDurationPreset = (targetSec: DurationPreset) => {
     setIsPlaying(false)
-    setSlides((prev) => rescaleSlidesToDuration(prev, targetSec))
+    setSlides((prev) => syncWinnerNamesToPaymentSlides(rescaleSlidesToDuration(prev, targetSec)))
     setCurrentTimeSec(0)
   }
 
