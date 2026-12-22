@@ -37,12 +37,26 @@ export function createSampleWinnerAvatar(
   return svgToDataUrl(svg)
 }
 
+export function formatTodayPaymentDateTime(offsetMinutes = 0): string {
+  const dt = new Date(Date.now() - offsetMinutes * 60_000)
+  const day = dt.getDate()
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const mon = months[dt.getMonth()]
+  let hours = dt.getHours()
+  const mins = String(dt.getMinutes()).padStart(2, '0')
+  const ampm = hours >= 12 ? 'PM' : 'AM'
+  hours = hours % 12 || 12
+  return `${day} ${mon} ${dt.getFullYear()} • ${hours}:${mins} ${ampm}`
+}
+
 export function createSamplePaymentReceipt(
   amountText: string,
   recipientName: string,
   upiRef: string,
-  timeText: string,
+  timeText = formatTodayPaymentDateTime(),
 ): string {
+  const safeName = recipientName.trim().slice(0, 22)
+  const nameFontSize = safeName.length > 15 ? 15 : 18
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="680" viewBox="0 0 440 680">
     <defs>
       <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -58,18 +72,18 @@ export function createSamplePaymentReceipt(
     <rect x="20" y="20" width="400" height="170" rx="22" fill="url(#hdr)"/>
     <circle cx="220" cy="80" r="32" fill="#ffffff" fill-opacity="0.25"/>
     <path d="M204 80 L216 92 L240 66" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="220" y="148" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="#ffffff">PAYMENT SUCCESSFUL</text>
-    <text x="220" y="274" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="60" fill="#0f172a">${amountText}</text>
-    <text x="220" y="316" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="16" fill="#059669">INSTANT UPI TRANSFER VERIFIED</text>
+    <text x="220" y="148" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="22" fill="#ffffff">PAYMENT SUCCESSFUL</text>
+    <text x="220" y="274" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="58" fill="#0f172a">${amountText}</text>
+    <text x="220" y="316" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="16" fill="#059669">INSTANT UPI TRANSFER VERIFIED</text>
     <line x1="34" y1="352" x2="406" y2="352" stroke="#cbd5e1" stroke-width="2.5"/>
-    <text x="36" y="406" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#64748b">Paid To</text>
-    <text x="404" y="406" text-anchor="end" font-family="Arial,sans-serif" font-weight="800" font-size="18" fill="#0f172a">${recipientName}</text>
-    <text x="36" y="462" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#64748b">UPI Ref</text>
-    <text x="404" y="462" text-anchor="end" font-family="Arial,sans-serif" font-weight="800" font-size="17" fill="#0284c7">${upiRef}</text>
-    <text x="36" y="518" font-family="Arial,sans-serif" font-weight="700" font-size="17" fill="#64748b">Time</text>
-    <text x="404" y="518" text-anchor="end" font-family="Arial,sans-serif" font-weight="800" font-size="17" fill="#0f172a">${timeText}</text>
+    <text x="36" y="406" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">Paid To</text>
+    <text x="404" y="406" text-anchor="end" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="${nameFontSize}" fill="#0f172a">${safeName}</text>
+    <text x="36" y="462" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">UPI Ref</text>
+    <text x="404" y="462" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="16" fill="#0284c7">${upiRef}</text>
+    <text x="36" y="518" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">Date &amp; Time</text>
+    <text x="404" y="518" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">${timeText}</text>
     <rect x="34" y="562" width="372" height="50" rx="14" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
-    <text x="220" y="593" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="#065f46">VERIFIED SCREENSHOT PROOF</text>
+    <text x="220" y="593" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="16" fill="#065f46">VERIFIED SCREENSHOT PROOF</text>
   </svg>`
   return svgToDataUrl(svg)
 }

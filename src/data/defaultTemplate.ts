@@ -6,7 +6,7 @@ import type {
   TextAnimationType,
   TransitionType,
 } from '../types/editor'
-import { createSamplePaymentReceipt } from '../utils/sampleAssets'
+import { createSamplePaymentReceipt, formatTodayPaymentDateTime } from '../utils/sampleAssets'
 
 export const BACKGROUND_PRESETS: Array<{
   id: BackgroundPresetId
@@ -80,10 +80,10 @@ function createCornerPromoLogo(): Slide['images'][number] {
     src: './promo-logo.jpg',
     label: '',
     subLabel: '',
-    x: 14,
-    y: 8.5,
-    width: 24,
-    height: 13.5,
+    x: 16,
+    y: 10.5,
+    width: 17,
+    height: 9.5,
     borderRadius: 'circle',
     borderColor: '#f59e0b',
     animDelay: 0,
@@ -91,8 +91,10 @@ function createCornerPromoLogo(): Slide['images'][number] {
 }
 
 export function createDefaultSlides(): Slide[] {
-  const proof1 = createSamplePaymentReceipt('₹25,000', 'Aarav Sharma', 'UPI-48291038', 'Today • 6:02 PM')
-  const proof2 = createSamplePaymentReceipt('₹15,000', 'Rohan Kulkarni', 'UPI-48291044', 'Today • 6:04 PM')
+  const proof1 = createSamplePaymentReceipt('₹25,000', 'Aarav Sharma', 'UPI-48291038', formatTodayPaymentDateTime(6))
+  const proof2 = createSamplePaymentReceipt('₹15,000', 'Rohan Kulkarni', 'UPI-48291044', formatTodayPaymentDateTime(4))
+  const proof3 = createSamplePaymentReceipt('₹10,000', 'Sneha Patil', 'UPI-48291051', formatTodayPaymentDateTime(2))
+  const proof4 = createSamplePaymentReceipt('₹5,000', 'Priya Deshmukh', 'UPI-48291058', formatTodayPaymentDateTime(0))
 
   return [
     // Slide 1 (0–3 sec): TODAY'S WINNERS / Aaj Kon Jinkla?
@@ -408,28 +410,56 @@ export function createDefaultSlides(): Slide[] {
           kind: 'payment',
           src: proof1,
           label: '₹25,000 PAID',
-          subLabel: 'Aarav S. • Verified',
-          x: 27,
-          y: 55,
-          width: 39,
-          height: 34,
+          subLabel: 'Aarav Sharma • Verified',
+          x: 30,
+          y: 41,
+          width: 28,
+          height: 22,
           borderRadius: 'rounded',
           borderColor: '#10b981',
-          animDelay: 0.25,
+          animDelay: 0.2,
         },
         {
           id: nextId('img'),
           kind: 'payment',
           src: proof2,
           label: '₹15,000 PAID',
-          subLabel: 'Rohan K. • Verified',
-          x: 73,
-          y: 55,
-          width: 39,
-          height: 34,
+          subLabel: 'Rohan Kulkarni • Verified',
+          x: 70,
+          y: 41,
+          width: 28,
+          height: 22,
           borderRadius: 'rounded',
           borderColor: '#f59e0b',
-          animDelay: 0.65,
+          animDelay: 0.45,
+        },
+        {
+          id: nextId('img'),
+          kind: 'payment',
+          src: proof3,
+          label: '₹10,000 PAID',
+          subLabel: 'Sneha Patil • Verified',
+          x: 30,
+          y: 69,
+          width: 28,
+          height: 22,
+          borderRadius: 'rounded',
+          borderColor: '#7c3aed',
+          animDelay: 0.7,
+        },
+        {
+          id: nextId('img'),
+          kind: 'payment',
+          src: proof4,
+          label: '₹5,000 PAID',
+          subLabel: 'Priya Deshmukh • Verified',
+          x: 70,
+          y: 69,
+          width: 28,
+          height: 22,
+          borderRadius: 'rounded',
+          borderColor: '#0ea5e9',
+          animDelay: 0.95,
         },
       ],
       texts: [
@@ -437,7 +467,7 @@ export function createDefaultSlides(): Slide[] {
           id: nextId('txt'),
           text: 'PAYMENT SUCCESSFUL',
           x: 50,
-          y: 24,
+          y: 23,
           fontSize: 54,
           color: '#065f46',
           fontWeight: 900,
@@ -452,9 +482,9 @@ export function createDefaultSlides(): Slide[] {
         },
         {
           id: nextId('txt'),
-          text: 'TOTAL PAID TODAY: ₹50,000+',
+          text: 'TOTAL PAID TODAY: ₹55,000+',
           x: 50,
-          y: 86,
+          y: 89,
           fontSize: 42,
           color: '#0f172a',
           fontWeight: 900,

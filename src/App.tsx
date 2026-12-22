@@ -33,6 +33,7 @@ import type {
 import { LiveMusicController, decodeMusicFile } from './utils/audioEngine'
 import { preloadSlideImages } from './utils/imageCache'
 import { buildTimelineSlices } from './utils/slideRenderer'
+import { syncWinnerNamesToPaymentSlides } from './utils/winnerPaymentSync'
 
 const DURATION_PRESETS: DurationPreset[] = [15, 30, 45, 60]
 
@@ -88,7 +89,14 @@ export function App() {
   }, [music?.volume, isPlaying, isAudioSoloPlaying])
 
   const updateSlideAt = (idx: number, patch: Partial<Slide>) => {
-    setSlides((prev) => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)))
+    setSlides((prev) => {
+      const updated = prev.map((s, i) => (i === idx ? { ...s, ...patch } : s))
+      // Whenever Winner slide text changes, sync winner names & ₹ into Payment proofs
+      if (patch.texts !== undefined && !/payment/i.test(updated[idx]?.title || '')) {
+        return syncWinnerNamesToPaymentSlides(updated)
+      }
+      return updated
+    })
   }
 
   const handleAddSlide = () => {
