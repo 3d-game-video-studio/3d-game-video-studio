@@ -12,7 +12,7 @@ const WINNER_LINE_RE = /^\s*(?:\d+[.)]\s*)?(.*?)\s*[—–-]+\s*₹\s*([\d,]*)\s
 
 export function parseWinnersFromSlides(slides: Slide[]): ParsedWinnerEntry[] {
   const winnerSlide =
-    slides.find((s) => /winner\s*announcement/i.test(s.title)) ||
+    slides.find((s) => /winners?\s*(list|announcement)/i.test(s.title)) ||
     slides.find((s) => s.texts.some((t) => WINNER_LINE_RE.test(t.text)))
 
   if (!winnerSlide) return []
@@ -35,28 +35,28 @@ function buildSyncedWinnerRow(
   w: ParsedWinnerEntry,
   totalRows: number,
   existing?: TextElement,
-  startY = 38,
+  startY = 34,
 ): TextElement {
-  const palette = ['#f59e0b', '#7c3aed', '#0ea5e9', '#10b981']
-  const stepY = totalRows <= 4 ? 12 : Math.max(8.5, 42 / Math.max(1, totalRows))
+  const palette = ['#f59e0b', '#7c3aed', '#0ea5e9', '#10b981', '#ec4899']
+  const stepY = totalRows <= 4 ? 12 : totalRows === 5 ? 10 : Math.max(8, 42 / Math.max(1, totalRows))
   const y = existing ? existing.y : Math.min(78, Math.round((startY + idx * stepY) * 10) / 10)
   return {
     id: existing?.id ?? nextId('txt'),
     text: `${idx + 1}. ${w.name}  —  ${w.amountText}`,
     x: existing?.x ?? 50,
     y,
-    fontSize: existing?.fontSize ?? (totalRows > 4 ? 38 : 44),
+    fontSize: existing?.fontSize ?? (totalRows > 4 ? 40 : 44),
     color: existing?.color ?? '#0f172a',
     fontWeight: existing?.fontWeight ?? 900,
-    fontFamily: existing?.fontFamily ?? 'hindi-laila',
+    fontFamily: existing?.fontFamily ?? 'hindi-arya',
     align: existing?.align ?? 'center',
     shape: existing?.shape,
     bgColor: existing?.bgColor ?? 'rgba(255, 255, 255, 0.97)',
     borderColor: existing?.borderColor ?? palette[idx % palette.length],
     glow: existing?.glow ?? false,
     animation: existing?.animation ?? 'pop-up',
-    animDuration: existing?.animDuration ?? 0.45,
-    animDelay: existing?.animDelay ?? Math.min(2.4, 0.25 + idx * 0.25),
+    animDuration: existing?.animDuration ?? 0.4,
+    animDelay: existing?.animDelay ?? Math.min(2.0, 0.2 + idx * 0.22),
   }
 }
 
@@ -77,7 +77,7 @@ export function applyWinnersListToSlides(
   })
 
   const updatedTextSlides = slides.map((slide) => {
-    const isWinnerAnnounce = /winner\s*announcement/i.test(slide.title)
+    const isWinnerAnnounce = /winners?\s*(list|announcement)/i.test(slide.title)
     const isWinningTeam = /winning\s*team/i.test(slide.title)
     if (!isWinnerAnnounce && !isWinningTeam) return slide
 
@@ -91,7 +91,7 @@ export function applyWinnersListToSlides(
         w,
         targetList.length,
         existingWinnerTexts[idx],
-        isWinningTeam ? 46 : 38,
+        isWinningTeam ? 46 : 34,
       ),
     )
 
@@ -116,7 +116,7 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
   if (winners.length === 0) return slides
 
   const totalPaid = winners.reduce((acc, w) => acc + w.numericAmount, 0)
-  const borderPalette = ['#10b981', '#f59e0b', '#7c3aed', '#0ea5e9']
+  const borderPalette = ['#10b981', '#f59e0b', '#7c3aed', '#0ea5e9', '#ec4899']
 
   return slides.map((slide) => {
     const isPaymentSlide =
@@ -128,12 +128,13 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
 
     const slideDur = Math.max(2, slide.durationSec)
     const startOffset = 0.15
-    const step = Math.max(1.0, (slideDur - 0.65) / winners.length)
+    const step = Math.max(0.75, (slideDur - 0.75) / winners.length)
     const stackOffsets = [
       { dx: -2, dy: -1, rot: -3.2 },
       { dx: 2, dy: 0, rot: 2.8 },
       { dx: -1, dy: 1, rot: -2.0 },
       { dx: 1, dy: 1.5, rot: 1.6 },
+      { dx: 0, dy: 2, rot: -1.4 },
     ]
 
     const nextPayments: ImageElement[] = winners.map((w, idx) => {

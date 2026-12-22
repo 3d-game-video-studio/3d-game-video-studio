@@ -39,7 +39,7 @@ import {
   syncWinnerNamesToPaymentSlides,
 } from './utils/winnerPaymentSync'
 
-const DURATION_PRESETS: DurationPreset[] = [15, 30, 45, 60]
+const DURATION_PRESETS: DurationPreset[] = [15, 18, 20, 30, 45, 60]
 
 export function App() {
   // Strictly in-memory state — resets automatically on refresh/close (no DB, no backend, no storage)
@@ -350,11 +350,11 @@ export function App() {
             <button
               type="button"
               onClick={handleResetTemplate}
-              title="Reset to default 30s winner template"
+              title="Reset to default 18s (5-slide) winner template"
               className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">30s Template</span>
+              <span className="hidden md:inline">18s Template</span>
             </button>
 
             <button

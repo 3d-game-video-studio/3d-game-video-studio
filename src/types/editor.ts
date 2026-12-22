@@ -1,5 +1,5 @@
 export type VideoResolution = '1080x1920' | '720x1280'
-export type DurationPreset = 15 | 30 | 45 | 60
+export type DurationPreset = 15 | 18 | 20 | 30 | 45 | 60
 
 export type SlideAnimationType =
   | 'fade-in'
