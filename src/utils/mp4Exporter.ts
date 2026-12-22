@@ -75,6 +75,9 @@ async function exportWithWebCodecs(
 
   onProgress({ percent: 4, stage: 'Preloading slide media...' })
   await preloadSlideImages(slides)
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    await document.fonts.ready
+  }
   if (signal?.aborted) throw new Error('Export cancelled.')
 
   const sampleRate = 48000

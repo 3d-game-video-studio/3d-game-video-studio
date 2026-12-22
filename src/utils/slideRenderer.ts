@@ -521,9 +521,24 @@ function drawImageLayer(
 }
 
 function getFontFamilyCss(family: TextElement['fontFamily']): string {
-  if (family === 'gaming') return '"Orbitron", "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif'
-  if (family === 'royal') return '"Cinzel", "Noto Sans Devanagari", Georgia, serif'
-  return '"Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif'
+  switch (family) {
+    case 'gaming':
+      return '"Orbitron", "Teko", "Noto Sans Devanagari", sans-serif'
+    case 'royal':
+      return '"Cinzel", "Rozha One", "Noto Sans Devanagari", Georgia, serif'
+    case 'hindi-teko':
+      return '"Teko", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-yatra':
+      return '"Yatra One", "Noto Sans Devanagari", sans-serif'
+    case 'hindi-rozha':
+      return '"Rozha One", "Noto Sans Devanagari", serif'
+    case 'hindi-kalam':
+      return '"Kalam", "Noto Sans Devanagari", cursive, sans-serif'
+    case 'hindi-poppins':
+    case 'sans':
+    default:
+      return '"Poppins", "Noto Sans Devanagari", system-ui, sans-serif'
+  }
 }
 
 function splitGraphemes(text: string): string[] {

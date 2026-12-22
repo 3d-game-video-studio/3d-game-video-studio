@@ -55,6 +55,15 @@ export function SlidePreviewCanvas({
     offsetY: number
   } | null>(null)
   const [liveClockSec, setLiveClockSec] = useState(currentTimeSec)
+  const [fontsLoadedTick, setFontsLoadedTick] = useState(0)
+
+  useEffect(() => {
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      void document.fonts.ready.then(() => {
+        setFontsLoadedTick((n) => n + 1)
+      })
+    }
+  }, [])
 
   const latestCurrentTimeRef = useRef(currentTimeSec)
   latestCurrentTimeRef.current = currentTimeSec
@@ -110,6 +119,7 @@ export function SlidePreviewCanvas({
     previewW,
     previewH,
     selectedElement,
+    fontsLoadedTick,
   ])
 
   useEffect(() => {

@@ -60,7 +60,15 @@ export interface TextElement {
   fontSize: number // px at 1080px reference width
   color: string
   fontWeight: 700 | 800 | 900
-  fontFamily: 'gaming' | 'royal' | 'sans'
+  fontFamily:
+    | 'gaming'
+    | 'royal'
+    | 'sans'
+    | 'hindi-poppins'
+    | 'hindi-teko'
+    | 'hindi-yatra'
+    | 'hindi-rozha'
+    | 'hindi-kalam'
   align: 'left' | 'center' | 'right'
   bgColor: string // e.g. 'transparent' or 'rgba(10, 8, 22, 0.78)'
   borderColor: string // e.g. 'transparent' or '#f5c542'

@@ -159,7 +159,7 @@ export function SlideInspector({
       fontSize: 44,
       color: '#0f172a',
       fontWeight: 900,
-      fontFamily: 'sans',
+      fontFamily: 'hindi-poppins',
       align: 'center',
       bgColor: 'rgba(255, 255, 255, 0.97)',
       borderColor: palette[(nextNum - 1) % palette.length],
@@ -668,9 +668,14 @@ export function SlideInspector({
                       }
                       className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-900"
                     >
+                      <option value="hindi-poppins">Poppins (Clean Hindi &amp; English)</option>
+                      <option value="hindi-teko">Teko (Bold Gaming Hindi)</option>
+                      <option value="hindi-yatra">Yatra One (Stylish Poster Hindi)</option>
+                      <option value="hindi-rozha">Rozha One (Royal Display Hindi)</option>
+                      <option value="hindi-kalam">Kalam (Brush Script Hindi)</option>
                       <option value="gaming">Gaming Orbitron</option>
                       <option value="royal">Royal Cinzel</option>
-                      <option value="sans">Modern Sans</option>
+                      <option value="sans">Standard Sans</option>
                     </select>
                   </div>
                 </div>
