@@ -405,22 +405,27 @@ function drawImageLayer(
   isSelected: boolean,
 ): void {
   const s = w / 1080
-  const dur = el.kind === 'payment' ? 0.55 : 0.5
+  const dur = el.kind === 'payment' ? 0.48 : 0.5
   if (localTime < el.animDelay) return
   if (el.hideAtSec !== undefined && localTime >= el.hideAtSec) return
   const t = clamp01((localTime - el.animDelay) / dur)
+  const easeDrop = easeOutCubic(t)
   const scaleFactor =
-    el.kind === 'payment' ? 0.35 + 0.65 * easeOutCubic(t) : 0.65 + 0.35 * easeOutBack(t)
+    el.kind === 'payment' ? 1.46 - 0.46 * easeDrop : 0.65 + 0.35 * easeOutBack(t)
+  const dropOffsetY = el.kind === 'payment' ? -(1 - easeDrop) * 95 * s : 0
 
   const cx = (el.x / 100) * w
-  const cy = (el.y / 100) * h
+  const cy = (el.y / 100) * h + dropOffsetY
   const boxW = (el.width / 100) * w
   const boxH = (el.height / 100) * h
 
   ctx.save()
   ctx.translate(cx, cy)
+  if (el.rotationDeg) {
+    ctx.rotate((el.rotationDeg * Math.PI) / 180)
+  }
   ctx.scale(scaleFactor, scaleFactor)
-  ctx.globalAlpha *= Math.min(1, t * 2.2)
+  ctx.globalAlpha *= Math.min(1, t * 2.8)
 
   const img = getCachedImageSync(el.src)
   const left = -boxW / 2

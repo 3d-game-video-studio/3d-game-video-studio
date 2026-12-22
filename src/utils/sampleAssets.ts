@@ -55,8 +55,9 @@ export function createSamplePaymentReceipt(
   upiRef: string,
   timeText = formatTodayPaymentDateTime(),
 ): string {
-  const safeName = recipientName.trim().slice(0, 22)
-  const nameFontSize = safeName.length > 15 ? 15 : 18
+  const safeName = (recipientName.trim() || 'Winner').slice(0, 22)
+  const bannerNameSize = safeName.length > 15 ? 24 : 30
+  const detailNameSize = safeName.length > 15 ? 15 : 18
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="680" viewBox="0 0 440 680">
     <defs>
       <linearGradient id="card" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -68,22 +69,32 @@ export function createSamplePaymentReceipt(
         <stop offset="100%" stop-color="#059669"/>
       </linearGradient>
     </defs>
-    <rect width="440" height="680" rx="30" fill="url(#card)" stroke="#10b981" stroke-width="4"/>
-    <rect x="20" y="20" width="400" height="170" rx="22" fill="url(#hdr)"/>
-    <circle cx="220" cy="80" r="32" fill="#ffffff" fill-opacity="0.25"/>
-    <path d="M204 80 L216 92 L240 66" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="220" y="148" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="22" fill="#ffffff">PAYMENT SUCCESSFUL</text>
-    <text x="220" y="274" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="58" fill="#0f172a">${amountText}</text>
-    <text x="220" y="316" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="16" fill="#059669">INSTANT UPI TRANSFER VERIFIED</text>
-    <line x1="34" y1="352" x2="406" y2="352" stroke="#cbd5e1" stroke-width="2.5"/>
-    <text x="36" y="406" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">Paid To</text>
-    <text x="404" y="406" text-anchor="end" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="${nameFontSize}" fill="#0f172a">${safeName}</text>
-    <text x="36" y="462" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">UPI Ref</text>
-    <text x="404" y="462" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="16" fill="#0284c7">${upiRef}</text>
-    <text x="36" y="518" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">Date &amp; Time</text>
-    <text x="404" y="518" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">${timeText}</text>
-    <rect x="34" y="562" width="372" height="50" rx="14" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
-    <text x="220" y="593" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="16" fill="#065f46">VERIFIED SCREENSHOT PROOF</text>
+    <rect width="440" height="680" rx="30" fill="url(#card)" stroke="#10b981" stroke-width="5"/>
+    <rect x="20" y="20" width="400" height="146" rx="22" fill="url(#hdr)"/>
+    <circle cx="220" cy="70" r="28" fill="#ffffff" fill-opacity="0.25"/>
+    <path d="M206 70 L216 80 L238 56" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="220" y="132" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="22" fill="#ffffff">PAYMENT SUCCESSFUL</text>
+
+    <!-- Prominent Winner Name Banner right on the Receipt -->
+    <rect x="28" y="182" width="384" height="68" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+    <text x="220" y="202" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="13" fill="#b45309">WINNER NAME</text>
+    <text x="220" y="234" text-anchor="middle" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="900" font-size="${bannerNameSize}" fill="#0f172a">${safeName}</text>
+
+    <!-- Huge Prize Amount -->
+    <text x="220" y="324" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="62" fill="#059669">${amountText}</text>
+    <text x="220" y="358" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">PRIZE WON • INSTANT UPI VERIFIED</text>
+
+    <line x1="34" y1="382" x2="406" y2="382" stroke="#cbd5e1" stroke-width="2.5"/>
+    <text x="36" y="424" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">Winner</text>
+    <text x="404" y="424" text-anchor="end" font-family="'Poppins','Noto Sans Devanagari',Arial,sans-serif" font-weight="800" font-size="${detailNameSize}" fill="#0f172a">${safeName}</text>
+    <text x="36" y="468" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">Prize Amount</text>
+    <text x="404" y="468" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="19" fill="#059669">${amountText}</text>
+    <text x="36" y="512" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">UPI Ref</text>
+    <text x="404" y="512" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="16" fill="#0284c7">${upiRef}</text>
+    <text x="36" y="556" font-family="'Poppins',Arial,sans-serif" font-weight="700" font-size="16" fill="#64748b">Date &amp; Time</text>
+    <text x="404" y="556" text-anchor="end" font-family="'Poppins',Arial,sans-serif" font-weight="800" font-size="15" fill="#0f172a">${timeText}</text>
+    <rect x="34" y="582" width="372" height="48" rx="14" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
+    <text x="220" y="612" text-anchor="middle" font-family="'Poppins',Arial,sans-serif" font-weight="900" font-size="16" fill="#065f46">VERIFIED SCREENSHOT PROOF</text>
   </svg>`
   return svgToDataUrl(svg)
 }

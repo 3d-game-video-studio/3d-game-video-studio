@@ -100,7 +100,8 @@ export interface ImageElement {
   borderRadius: 'circle' | 'rounded' | 'sharp'
   borderColor: string
   animDelay: number // seconds
-  hideAtSec?: number // optional seconds when covered by next stacked card
+  hideAtSec?: number // optional seconds when hidden
+  rotationDeg?: number // optional slight tilt for stacked cards
 }
 
 export interface DecorElement {

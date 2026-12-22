@@ -128,7 +128,13 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
 
     const slideDur = Math.max(2, slide.durationSec)
     const startOffset = 0.15
-    const step = Math.max(1.1, (slideDur - 0.55) / winners.length)
+    const step = Math.max(1.0, (slideDur - 0.65) / winners.length)
+    const stackOffsets = [
+      { dx: -2, dy: -1, rot: -3.2 },
+      { dx: 2, dy: 0, rot: 2.8 },
+      { dx: -1, dy: 1, rot: -2.0 },
+      { dx: 1, dy: 1.5, rot: 1.6 },
+    ]
 
     const nextPayments: ImageElement[] = winners.map((w, idx) => {
       const prev = existingPayments[idx]
@@ -136,8 +142,7 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
       const dateStr = formatTodayPaymentDateTime((winners.length - idx) * 2)
       const isUserUploadedPhoto = Boolean(prev && !prev.src.startsWith('data:image/svg+xml'))
       const animDelay = Number((startOffset + idx * step).toFixed(2))
-      const nextDelay = Number((startOffset + (idx + 1) * step).toFixed(2))
-      const hideAtSec = idx < winners.length - 1 ? Number((nextDelay + 0.58).toFixed(2)) : undefined
+      const pose = stackOffsets[idx % stackOffsets.length]
 
       const safeName = w.name.trim() || 'Winner'
       const safeAmt = w.amountText === '₹' ? '₹0' : w.amountText
@@ -149,14 +154,14 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
           : createSamplePaymentReceipt(safeAmt, safeName, upiRef, dateStr),
         label: `${safeAmt} PAID`,
         subLabel: `${safeName} • Verified`,
-        x: 50,
-        y: 55,
-        width: 60,
-        height: 48,
+        x: 50 + pose.dx,
+        y: 54 + pose.dy,
+        width: 58,
+        height: 46,
         borderRadius: 'rounded',
         borderColor: borderPalette[idx % borderPalette.length],
         animDelay,
-        hideAtSec,
+        rotationDeg: pose.rot,
       }
     })
 
