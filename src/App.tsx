@@ -20,6 +20,7 @@ import {
   createDefaultSlides,
   duplicateSlide,
   getTotalDurationSec,
+  nextId,
   rescaleSlidesToDuration,
 } from './data/defaultTemplate'
 import type {
@@ -497,10 +498,50 @@ export function App() {
         <TimelineBar
           slides={slides}
           selectedSlideIndex={safeSelectedIdx}
+          selectedElement={selectedElement}
           currentTimeSec={currentTimeSec}
           music={music}
           timelineZoom={timelineZoom}
           onSelectSlide={handleSelectSlide}
+          onSelectTextElement={(slideIdx, textId) => {
+            setIsPlaying(false)
+            setIsPreviewingSingleSlide(false)
+            setSelectedSlideIndex(slideIdx)
+            setSelectedElement({ type: 'text', id: textId })
+            setInspectorTab('text')
+          }}
+          onUpdateTextValue={(slideIdx, textId, text) => {
+            const targetSlide = slides[slideIdx]
+            if (!targetSlide) return
+            updateSlideAt(slideIdx, {
+              texts: targetSlide.texts.map((t) => (t.id === textId ? { ...t, text } : t)),
+            })
+          }}
+          onAddTextToSlide={(slideIdx) => {
+            const targetSlide = slides[slideIdx]
+            if (!targetSlide) return
+            const nextTxt = {
+              id: nextId('txt'),
+              text: 'नया टेक्स्ट लिखें',
+              x: 50,
+              y: 50,
+              fontSize: 48,
+              color: '#0f172a',
+              fontWeight: 900 as const,
+              fontFamily: 'sans' as const,
+              align: 'center' as const,
+              bgColor: 'rgba(255, 255, 255, 0.96)',
+              borderColor: '#7c3aed',
+              glow: false,
+              animation: 'pop-up' as const,
+              animDuration: 0.45,
+              animDelay: 0.15,
+            }
+            updateSlideAt(slideIdx, { texts: [...targetSlide.texts, nextTxt] })
+            setSelectedSlideIndex(slideIdx)
+            setSelectedElement({ type: 'text', id: nextTxt.id })
+            setInspectorTab('text')
+          }}
           onSeek={(sec) => {
             setCurrentTimeSec(sec)
             const matched = slices.find((s) => sec >= s.startSec && sec <= s.endSec)

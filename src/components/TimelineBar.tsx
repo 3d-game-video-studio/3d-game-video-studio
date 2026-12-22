@@ -1,6 +1,16 @@
-import { ArrowLeftRight, GripVertical, Music, Plus, ZoomIn, ZoomOut } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  GripVertical,
+  Image,
+  Music,
+  Plus,
+  Type,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
-import type { MusicTrack, Slide } from '../types/editor'
+import { BACKGROUND_PRESETS } from '../data/defaultTemplate'
+import type { MusicTrack, SelectedElementRef, Slide } from '../types/editor'
 import { extractWaveformPeaks } from '../utils/audioEngine'
 import { buildTimelineSlices } from '../utils/slideRenderer'
 import { SlideThumbnail } from './SlideThumbnail'
@@ -8,10 +18,14 @@ import { SlideThumbnail } from './SlideThumbnail'
 interface TimelineBarProps {
   slides: Slide[]
   selectedSlideIndex: number
+  selectedElement: SelectedElementRef
   currentTimeSec: number
   music: MusicTrack | null
   timelineZoom: number
   onSelectSlide: (idx: number) => void
+  onSelectTextElement: (slideIdx: number, textId: string) => void
+  onUpdateTextValue: (slideIdx: number, textId: string, text: string) => void
+  onAddTextToSlide: (slideIdx: number) => void
   onSeek: (timeSec: number) => void
   onReorderSlides: (fromIdx: number, toIdx: number) => void
   onResizeSlideDuration: (idx: number, durationSec: number) => void
@@ -23,10 +37,14 @@ interface TimelineBarProps {
 export function TimelineBar({
   slides,
   selectedSlideIndex,
+  selectedElement,
   currentTimeSec,
   music,
   timelineZoom,
   onSelectSlide,
+  onSelectTextElement,
+  onUpdateTextValue,
+  onAddTextToSlide,
   onSeek,
   onReorderSlides,
   onResizeSlideDuration,
@@ -40,13 +58,19 @@ export function TimelineBar({
 
   const slices = useMemo(() => buildTimelineSlices(slides), [slides])
   const totalSec = slices.length > 0 ? slices[slices.length - 1].endSec : 1
-  const pxPerSec = 42 * timelineZoom
-  const totalWidthPx = Math.max(360, totalSec * pxPerSec)
+  const pxPerSec = 48 * timelineZoom
+  const totalWidthPx = Math.max(420, totalSec * pxPerSec)
 
   const waveformPeaks = useMemo(
     () => extractWaveformPeaks(music?.audioBuffer || null, 64),
     [music?.audioBuffer],
   )
+
+  const activeSlide = slides[selectedSlideIndex]
+  const activeText =
+    activeSlide && selectedElement?.type === 'text'
+      ? activeSlide.texts.find((t) => t.id === selectedElement.id) ?? activeSlide.texts[0] ?? null
+      : activeSlide?.texts[0] ?? null
 
   const handleRulerPointer = (clientX: number) => {
     const el = trackScrollRef.current
@@ -94,6 +118,7 @@ export function TimelineBar({
 
   return (
     <section className="studio-panel rounded-2xl p-3">
+      {/* Timeline Header */}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="font-gaming text-xs font-bold tracking-wider text-violet-700 uppercase">
@@ -103,7 +128,7 @@ export function TimelineBar({
             {slides.length} Slides • {totalSec.toFixed(1)}s
           </span>
           <span className="hidden text-[10px] text-slate-500 sm:inline">
-            Drag clips to reorder • Drag right edge to adjust duration • Click ruler to seek
+            Top: Background Slides • Middle: Typing / Words • Bottom: Music
           </span>
         </div>
 
@@ -146,6 +171,7 @@ export function TimelineBar({
         </div>
       </div>
 
+      {/* Scrollable 3-Lane Track Container */}
       <div
         ref={trackScrollRef}
         className="relative overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 pb-2"
@@ -177,12 +203,20 @@ export function TimelineBar({
             ))}
           </div>
 
-          {/* Slide Clips Lane */}
-          <div className="relative mt-2 flex items-stretch px-0" style={{ width: `${totalWidthPx}px` }}>
+          {/* LANE 1: Background & Slide Clips (Top Row) */}
+          <div className="mt-1.5 flex items-center gap-1.5 px-2 text-[9px] font-extrabold tracking-wider text-amber-700 uppercase">
+            <Image className="h-3 w-3" />
+            <span>1. Background / Slides</span>
+          </div>
+          <div className="relative mt-1 flex items-stretch px-0" style={{ width: `${totalWidthPx}px` }}>
             {slices.map(({ slide, index, startSec, endSec }) => {
-              const clipWidthPx = Math.max(54, slide.durationSec * pxPerSec)
+              const clipWidthPx = Math.max(64, slide.durationSec * pxPerSec)
               const isSelected = index === selectedSlideIndex
               const isDropTarget = dropTargetIdx === index && dragIdx !== null && dragIdx !== index
+              const presetLabel = slide.customBackgroundUrl
+                ? 'Custom BG'
+                : BACKGROUND_PRESETS.find((b) => b.id === slide.backgroundPreset)?.label ??
+                  slide.backgroundPreset
 
               return (
                 <div
@@ -211,7 +245,7 @@ export function TimelineBar({
                     onSeek(startSec + 0.05)
                   }}
                   style={{ width: `${clipWidthPx}px` }}
-                  className={`group relative flex h-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border bg-white transition ${
+                  className={`group relative flex h-18 shrink-0 cursor-pointer overflow-hidden rounded-xl border bg-white transition ${
                     isSelected
                       ? 'border-amber-400 ring-2 ring-amber-400/50 shadow-sm'
                       : isDropTarget
@@ -219,11 +253,11 @@ export function TimelineBar({
                         : 'border-slate-200 hover:border-violet-300'
                   }`}
                 >
-                  <div className="relative h-full w-11 shrink-0 overflow-hidden border-r border-slate-200 bg-white">
+                  <div className="relative h-full w-10 shrink-0 overflow-hidden border-r border-slate-200 bg-white">
                     <SlideThumbnail
                       slide={slide}
-                      width={66}
-                      height={116}
+                      width={60}
+                      height={106}
                       className="h-full w-full object-cover"
                     />
                     <span className="absolute top-1 left-1 rounded bg-slate-900/80 px-1 text-[9px] font-black text-amber-300">
@@ -231,15 +265,15 @@ export function TimelineBar({
                     </span>
                   </div>
 
-                  <div className="flex min-w-0 flex-1 flex-col justify-between bg-gradient-to-br from-white to-sky-50/70 p-1.5 pr-3">
+                  <div className="flex min-w-0 flex-1 flex-col justify-between bg-gradient-to-br from-white to-amber-50/50 p-1.5 pr-3">
                     <div className="flex items-center gap-1">
                       <GripVertical className="h-3 w-3 shrink-0 text-slate-400" />
-                      <span className="truncate text-[11px] font-bold text-slate-800">
-                        {slide.title}
+                      <span className="truncate text-[10px] font-bold text-slate-800">
+                        {presetLabel}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-1 text-[9px]">
-                      <span className="rounded bg-sky-50 px-1.5 py-0.5 font-mono font-bold text-sky-700">
+                      <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono font-bold text-amber-800">
                         {slide.durationSec}s
                       </span>
                       <span className="truncate font-medium text-slate-500">
@@ -272,7 +306,76 @@ export function TimelineBar({
             })}
           </div>
 
-          {/* Music Track Lane */}
+          {/* LANE 2: Typing / Words Track (Directly Below Background Clips!) */}
+          <div className="mt-2 flex items-center gap-1.5 px-2 text-[9px] font-extrabold tracking-wider text-violet-700 uppercase">
+            <Type className="h-3 w-3" />
+            <span>2. Typing / Words Track (Click any word chip to edit)</span>
+          </div>
+          <div className="relative mt-1 flex items-stretch px-0" style={{ width: `${totalWidthPx}px` }}>
+            {slices.map(({ slide, index, startSec }) => {
+              const clipWidthPx = Math.max(64, slide.durationSec * pxPerSec)
+              const isSlideSel = index === selectedSlideIndex
+
+              return (
+                <div
+                  key={`txt-lane-${slide.id}`}
+                  style={{ width: `${clipWidthPx}px` }}
+                  className={`flex min-h-16 shrink-0 flex-col gap-1 border-r border-slate-200 px-1.5 py-1.5 transition ${
+                    isSlideSel ? 'bg-violet-50/80' : 'bg-white/85'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-1">
+                    {slide.texts.map((txt, tIdx) => {
+                      const isTextSel =
+                        isSlideSel &&
+                        selectedElement?.type === 'text' &&
+                        selectedElement.id === txt.id
+                      return (
+                        <button
+                          key={txt.id}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onSelectTextElement(index, txt.id)
+                            onSeek(startSec + Math.min(slide.durationSec * 0.4, txt.animDelay + 0.15))
+                          }}
+                          title={`${txt.text} (${txt.animation})`}
+                          className={`inline-flex max-w-full items-center gap-1 truncate rounded-md border px-1.5 py-0.5 text-[10px] font-bold transition ${
+                            isTextSel
+                              ? 'border-sky-500 bg-sky-500 text-white shadow-xs'
+                              : 'border-violet-200 bg-white text-slate-800 hover:border-violet-400 hover:bg-violet-50'
+                          }`}
+                        >
+                          <span
+                            className={`text-[8px] font-black ${
+                              isTextSel ? 'text-amber-200' : 'text-violet-600'
+                            }`}
+                          >
+                            T{tIdx + 1}
+                          </span>
+                          <span className="truncate">{txt.text.replace(/\n/g, ' ')}</span>
+                        </button>
+                      )
+                    })}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onAddTextToSlide(index)
+                      }}
+                      title={`Add text to Slide #${index + 1}`}
+                      className="inline-flex items-center gap-0.5 rounded-md border border-dashed border-violet-300 bg-violet-50/70 px-1.5 py-0.5 text-[9px] font-bold text-violet-700 hover:bg-violet-100"
+                    >
+                      <Plus className="h-2.5 w-2.5" />
+                      Text
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* LANE 3: Music Track */}
           <div
             onClick={onUploadMusicClick}
             style={{ width: `${totalWidthPx}px` }}
@@ -302,7 +405,7 @@ export function TimelineBar({
               </div>
             ) : (
               <span className="text-[11px] font-semibold text-slate-600">
-                + Tap here or open Music tab to upload background audio track
+                3. Music Track — Tap here to upload background audio
               </span>
             )}
           </div>
@@ -316,6 +419,24 @@ export function TimelineBar({
           </div>
         </div>
       </div>
+
+      {/* Quick Inline Typing Bar right below Timeline for Selected Word */}
+      {activeSlide && activeText && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-xl border border-violet-200 bg-violet-50/50 px-3 py-2">
+          <span className="flex items-center gap-1 text-[11px] font-extrabold text-violet-800">
+            <Type className="h-3.5 w-3.5 text-amber-600" />
+            Slide #{selectedSlideIndex + 1} Word:
+          </span>
+          <input
+            type="text"
+            aria-label="Quick edit timeline word"
+            value={activeText.text.replace(/\n/g, ' ')}
+            onChange={(e) => onUpdateTextValue(selectedSlideIndex, activeText.id, e.target.value)}
+            placeholder="Type Hindi or English text here..."
+            className="min-w-[200px] flex-1 rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-amber-400"
+          />
+        </div>
+      )}
     </section>
   )
 }
