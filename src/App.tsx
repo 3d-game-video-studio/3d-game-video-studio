@@ -43,6 +43,7 @@ import { buildTimelineSlices } from './utils/slideRenderer'
 import {
   applyWinnersListToSlides,
   parseWinnersFromSlides,
+  pickNextUniqueIndianNames,
   syncWinnerNamesToPaymentSlides,
 } from './utils/winnerPaymentSync'
 
@@ -114,6 +115,25 @@ export function App() {
         prev,
         current.filter((_, i) => i !== idx),
       )
+    })
+  }
+
+  const handleAutoFillIndianWinners = () => {
+    setSlides((prev) => {
+      const current = parseWinnersFromSlides(prev).map((w) => ({
+        name: w.name,
+        amount: w.amountText,
+      }))
+      if (current.length === 0) return prev
+      const freshNames = pickNextUniqueIndianNames(
+        current.length,
+        current.map((w) => w.name),
+      )
+      const updated = current.map((w, idx) => ({
+        name: freshNames[idx] ?? w.name,
+        amount: w.amount,
+      }))
+      return applyWinnersListToSlides(prev, updated)
     })
   }
 
@@ -625,6 +645,7 @@ export function App() {
                 onUpdateWinner={handleUpdateWinner}
                 onAddWinnerWithValues={handleAddWinnerWithValues}
                 onRemoveWinner={handleRemoveWinner}
+                onAutoFillIndianWinners={handleAutoFillIndianWinners}
               />
             )}
           </section>
@@ -642,6 +663,7 @@ export function App() {
           onUpdateWinner={handleUpdateWinner}
           onAddWinner={() => handleAddWinnerWithValues('Rahul Sharma', '5,000')}
           onRemoveWinner={handleRemoveWinner}
+          onAutoFillIndianWinners={handleAutoFillIndianWinners}
           onSelectSlide={handleSelectSlide}
           onSelectTextElement={(slideIdx, textId) => {
             setIsPlaying(false)

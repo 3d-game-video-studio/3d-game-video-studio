@@ -7,6 +7,7 @@ import {
   Play,
   Plus,
   Receipt,
+  RefreshCw,
   Sparkles,
   Trash2,
   Trophy,
@@ -60,6 +61,7 @@ interface SlideInspectorProps {
   onUpdateWinner: (idx: number, patch: { name?: string; amount?: string }) => void
   onAddWinnerWithValues: (name: string, amount: string) => void
   onRemoveWinner: (idx: number) => void
+  onAutoFillIndianWinners: () => void
 }
 
 const COLOR_SWATCHES = [
@@ -99,6 +101,7 @@ export function SlideInspector({
   onUpdateWinner,
   onAddWinnerWithValues,
   onRemoveWinner,
+  onAutoFillIndianWinners,
 }: SlideInspectorProps) {
   const [winnerNameInput, setWinnerNameInput] = useState('')
   const [winnerAmountInput, setWinnerAmountInput] = useState('5,000')
@@ -547,9 +550,20 @@ export function SlideInspector({
 
               {winners.length > 0 && (
                 <div className="space-y-1.5 border-t border-violet-200/70 pt-2">
-                  <span className="block text-[10px] font-bold text-slate-600 uppercase">
-                    Edit Existing Winners ({winners.length})
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="block text-[10px] font-bold text-slate-600 uppercase">
+                      Edit Existing Winners ({winners.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onAutoFillIndianWinners}
+                      aria-label="Inspector auto fill new Indian winner names"
+                      title="नवीन भारतीय नावे भरा"
+                      className="group flex h-8 w-8 items-center justify-center rounded-full border-2 border-amber-400 bg-gradient-to-br from-amber-300 to-orange-400 text-slate-900 shadow-sm transition hover:scale-105 hover:border-violet-600 active:scale-95"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-180" />
+                    </button>
+                  </div>
                   {winners.map((w, idx) => (
                     <div key={`insp-win-${idx}`} className="flex items-center gap-1.5">
                       <span className="w-5 text-[10px] font-black text-violet-700">#{idx + 1}</span>

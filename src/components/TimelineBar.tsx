@@ -1,4 +1,4 @@
-import { Check, GripVertical, Image, Music, Plus, Trash2, Trophy, Type, ZoomIn, ZoomOut, ArrowLeftRight } from 'lucide-react'
+import { Check, GripVertical, Image, Music, Plus, RefreshCw, Trash2, Trophy, Type, ZoomIn, ZoomOut, ArrowLeftRight } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { BACKGROUND_PRESETS } from '../data/defaultTemplate'
 import type { MusicTrack, SelectedElementRef, Slide } from '../types/editor'
@@ -18,6 +18,7 @@ interface TimelineBarProps {
   onUpdateWinner: (idx: number, patch: { name?: string; amount?: string }) => void
   onAddWinner: () => void
   onRemoveWinner: (idx: number) => void
+  onAutoFillIndianWinners: () => void
   onSelectSlide: (idx: number) => void
   onSelectTextElement: (slideIdx: number, textId: string) => void
   onUpdateTextValue: (slideIdx: number, textId: string, text: string) => void
@@ -41,6 +42,7 @@ export function TimelineBar({
   onUpdateWinner,
   onAddWinner,
   onRemoveWinner,
+  onAutoFillIndianWinners,
   onSelectSlide,
   onSelectTextElement,
   onUpdateTextValue,
@@ -477,16 +479,27 @@ export function TimelineBar({
               <Trophy className="h-3.5 w-3.5 text-amber-600" />
               Edit Winners (Changes Winner Slide + Payment Cards Together):
             </span>
-            <button
-              type="button"
-              onClick={onAddWinner}
-              className="btn-purple-neon flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px]"
-            >
-              <Plus className="h-3 w-3" />
-              Add Winner
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onAutoFillIndianWinners}
+                aria-label="Auto fill new Indian winner names"
+                title="नवीन भारतीय विजेत्यांची नावे ऑटोमॅटिक भरा (पुन्हा-पुन्हा न येणारी)"
+                className="group flex h-9 w-9 items-center justify-center rounded-full border-2 border-amber-400 bg-gradient-to-br from-amber-300 via-amber-400 to-orange-400 text-slate-900 shadow-md transition hover:scale-105 hover:border-violet-600 active:scale-95"
+              >
+                <RefreshCw className="h-4 w-4 transition-transform duration-300 group-hover:rotate-180" />
+              </button>
+              <button
+                type="button"
+                onClick={onAddWinner}
+                className="btn-purple-neon flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px]"
+              >
+                <Plus className="h-3 w-3" />
+                Add Winner
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {winners.map((w, idx) => (
               <div
                 key={`tl-winner-${idx}`}

@@ -8,6 +8,148 @@ export interface ParsedWinnerEntry {
   numericAmount: number
 }
 
+const INDIAN_WINNER_NAMES: string[] = [
+  'Kiran Deshpande',
+  'Sagar Shinde',
+  'Neha Kulkarni',
+  'Aditya Pawar',
+  'Pooja Jadhav',
+  'Siddharth More',
+  'Vaishali Kale',
+  'Pratik Sawant',
+  'Mansi Gokhale',
+  'Omkar Bhosale',
+  'Tanvi Deshmukh',
+  'Nikhil Joshi',
+  'Shruti Chavan',
+  'Ritesh Kadam',
+  'Ananya Patwardhan',
+  'Gaurav Phadke',
+  'Komal Gaikwad',
+  'Saurabh Mane',
+  'Pallavi Shirke',
+  'Harshad Naik',
+  'Rutuja Salunkhe',
+  'Mayur Nimbalkar',
+  'Divya Sonawane',
+  'Abhishek Thorat',
+  'Snehalata Waghmare',
+  'Akash Rane',
+  'Ashwini Borkar',
+  'Vivek Jagtap',
+  'Shweta Mahajan',
+  'Chetan Kumbhar',
+  'Pranjal Oak',
+  'Tushar Gadgil',
+  'Aarti Chitare',
+  'Kunal Shelke',
+  'Sonal Bapat',
+  'Deepak Suryawanshi',
+  'Nandini Kamble',
+  'Swapnil Marathe',
+  'Meera Ghorpade',
+  'Tejas Khot',
+  'Gauri Zambre',
+  'Pankaj Mundhe',
+  'Sayali Tambe',
+  'Yashwant Bansode',
+  'Kavita Sathe',
+  'Prashant Raut',
+  'Priyanka Phanse',
+  'Varun Patankar',
+  'Shraddha Gokhale',
+  'Sanket Chavan',
+  'Mohit Gupta',
+  'Anjali Verma',
+  'Rahul Tiwari',
+  'Ritika Sharma',
+  'Vikash Yadav',
+  'Shubham Mishra',
+  'Nidhi Pandey',
+  'Karan Malhotra',
+  'Simran Kaur',
+  'Arjun Kapoor',
+  'Megha Chauhan',
+  'Rajat Saxena',
+  'Swati Dubey',
+  'Deepanshu Agarwal',
+  'Bhavna Tripathi',
+  'Harshit Srivastava',
+  'Sakshi Nair',
+  'Tarun Menon',
+  'Lakshmi Iyer',
+  'Karthik Reddy',
+  'Divakar Krishnan',
+  'Sowmya Rao',
+  'Nitin Desai',
+  'Suhani Patel',
+  'Manish Shah',
+  'Kruti Parmar',
+  'Hardik Mehta',
+  'Roshni Rathod',
+  'Yuvraj Solanki',
+  'Ishita Bhatt',
+  'Pranav Thakkar',
+  'Kajal Chaudhary',
+  'Sandeep Soni',
+  'Payal Prajapati',
+  'Dinesh Rajput',
+  'Reena Bishnoi',
+  'Arvind Sinha',
+  'Monika Chatterjee',
+  'Naveen Sen',
+  'Kriti Mukherjee',
+  'Ankur Das',
+  'Sohini Banerjee',
+  'Subham Roy',
+  'Riya Ghosh',
+  'Soumya Bose',
+  'Ayan Chatterjee',
+  'Ishaan Kapoor',
+  'Pallab Verma',
+  'Shreya Iyer',
+  'Aryan Malhotra',
+]
+
+// Strictly in-memory set tracking every name already used in this session (never repeats until pool finishes)
+const usedIndianNames = new Set<string>()
+
+function shuffleCopy<T>(items: T[]): T[] {
+  const arr = [...items]
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
+export function pickNextUniqueIndianNames(count: number, currentNames: string[]): string[] {
+  const currentSet = new Set(currentNames.map((n) => n.trim().toLowerCase()).filter(Boolean))
+  for (const name of currentNames) {
+    const trimmed = name.trim()
+    if (trimmed) usedIndianNames.add(trimmed)
+  }
+
+  let available = INDIAN_WINNER_NAMES.filter(
+    (name) => !usedIndianNames.has(name) && !currentSet.has(name.toLowerCase()),
+  )
+
+  if (available.length < count) {
+    usedIndianNames.clear()
+    for (const name of currentNames) {
+      const trimmed = name.trim()
+      if (trimmed) usedIndianNames.add(trimmed)
+    }
+    available = INDIAN_WINNER_NAMES.filter((name) => !currentSet.has(name.toLowerCase()))
+  }
+
+  const chosen = shuffleCopy(available).slice(0, count)
+  for (const name of chosen) {
+    usedIndianNames.add(name)
+  }
+  return chosen
+}
+
 const WINNER_LINE_RE = /^\s*(?:\d+[.)]\s*)?(.*?)\s*[—–-]+\s*₹\s*([\d,]*)\s*$/
 
 export function parseWinnersFromSlides(slides: Slide[]): ParsedWinnerEntry[] {
