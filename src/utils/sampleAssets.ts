@@ -112,7 +112,7 @@ export function createSamplePaymentReceipt(
   upiRef: string,
   timeText = formatTodayPaymentDateTime(),
 ): string {
-  const safeName = (recipientName.trim() || 'Winner').slice(0, 22)
+  const safeName = (recipientName.trim() || 'Winner').slice(0, 28)
   const nameParts = safeName.split(/\s+/).filter(Boolean)
   const initials =
     nameParts.length >= 2
@@ -123,8 +123,9 @@ export function createSamplePaymentReceipt(
   const wordsSize = rupeesWords.length > 34 ? 12 : 14
   const amtSize = amountText.length > 8 ? 38 : 44
   const amtTickX = Math.min(380, Math.max(150, 36 + Math.round(amountText.length * amtSize * 0.63) + 24))
-  const toNameSize = safeName.length > 16 ? 19 : safeName.length > 12 ? 22 : 25
-  const blueBadgeX = Math.min(326, Math.max(140, 36 + Math.round(safeName.length * toNameSize * 0.62) + 18))
+  const toNameSize =
+    safeName.length > 23 ? 17 : safeName.length > 18 ? 19 : safeName.length > 14 ? 21 : 24
+  const blueBadgeX = Math.min(324, Math.max(140, 36 + Math.round(safeName.length * toNameSize * 0.61) + 18))
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="620" viewBox="0 0 440 620">
     <!-- Light Paytm-Blue Screen Backdrop matching uploaded screenshot (440x620 = exact 9:16 card aspect) -->

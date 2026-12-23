@@ -423,11 +423,11 @@ export function createSlidesForDesign(
   targetDurationSec = 18,
 ): Slide[] {
   const cfg = getDesignThemeById(themeId)
-  const proof1 = createSamplePaymentReceipt('₹25,000', 'Aarav Sharma', 'UPI-48291038', formatTodayPaymentDateTime(8))
-  const proof2 = createSamplePaymentReceipt('₹15,000', 'Rohan Kulkarni', 'UPI-48291044', formatTodayPaymentDateTime(6))
-  const proof3 = createSamplePaymentReceipt('₹10,000', 'Sneha Patil', 'UPI-48291051', formatTodayPaymentDateTime(4))
-  const proof4 = createSamplePaymentReceipt('₹5,000', 'Priya Deshmukh', 'UPI-48291058', formatTodayPaymentDateTime(2))
-  const proof5 = createSamplePaymentReceipt('₹3,000', 'Vikram Joshi', 'UPI-48291065', formatTodayPaymentDateTime(0))
+  const proof1 = createSamplePaymentReceipt('₹25,000', 'Aarav Rajesh Sharma', 'UPI-48291038', formatTodayPaymentDateTime(8))
+  const proof2 = createSamplePaymentReceipt('₹15,000', 'Rohan Suresh Kulkarni', 'UPI-48291044', formatTodayPaymentDateTime(6))
+  const proof3 = createSamplePaymentReceipt('₹10,000', 'Sagar Ramesh Shinde', 'UPI-48291051', formatTodayPaymentDateTime(4))
+  const proof4 = createSamplePaymentReceipt('₹5,000', 'Kiran Raju Ganjave', 'UPI-48291058', formatTodayPaymentDateTime(2))
+  const proof5 = createSamplePaymentReceipt('₹3,000', 'Vikram Anil Joshi', 'UPI-48291065', formatTodayPaymentDateTime(0))
 
   const baseSlides: Slide[] = [
     // Slide 1 (0–3s): HOOK ANIMATION
@@ -542,10 +542,10 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '1. Aarav Sharma  —  ₹25,000',
+          text: '1. Aarav Rajesh Sharma  —  ₹25,000',
           x: 50,
           y: 34,
-          fontSize: 40,
+          fontSize: 35,
           color: '#0f172a',
           fontWeight: 900,
           fontFamily: cfg.fonts.winners,
@@ -559,10 +559,10 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '2. Rohan Kulkarni  —  ₹15,000',
+          text: '2. Rohan Suresh Kulkarni  —  ₹15,000',
           x: 50,
           y: 44,
-          fontSize: 40,
+          fontSize: 35,
           color: '#0f172a',
           fontWeight: 900,
           fontFamily: cfg.fonts.winners,
@@ -576,10 +576,10 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '3. Sneha Patil  —  ₹10,000',
+          text: '3. Sagar Ramesh Shinde  —  ₹10,000',
           x: 50,
           y: 54,
-          fontSize: 40,
+          fontSize: 35,
           color: '#0f172a',
           fontWeight: 900,
           fontFamily: cfg.fonts.winners,
@@ -593,10 +593,10 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '4. Priya Deshmukh  —  ₹5,000',
+          text: '4. Kiran Raju Ganjave  —  ₹5,000',
           x: 50,
           y: 64,
-          fontSize: 40,
+          fontSize: 35,
           color: '#0f172a',
           fontWeight: 900,
           fontFamily: cfg.fonts.winners,
@@ -610,10 +610,10 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '5. Vikram Joshi  —  ₹3,000',
+          text: '5. Vikram Anil Joshi  —  ₹3,000',
           x: 50,
           y: 74,
-          fontSize: 40,
+          fontSize: 35,
           color: '#0f172a',
           fontWeight: 900,
           fontFamily: cfg.fonts.winners,
@@ -668,7 +668,7 @@ export function createSlidesForDesign(
           id: nextId('img'),
           kind: 'payment',
           src: proof1,
-          label: 'Aarav Sharma',
+          label: 'Aarav Rajesh Sharma',
           subLabel: '₹25,000 • Paytm UPI ✓',
           x: 48,
           y: 53,
@@ -683,7 +683,7 @@ export function createSlidesForDesign(
           id: nextId('img'),
           kind: 'payment',
           src: proof2,
-          label: 'Rohan Kulkarni',
+          label: 'Rohan Suresh Kulkarni',
           subLabel: '₹15,000 • Paytm UPI ✓',
           x: 52,
           y: 54,
@@ -698,7 +698,7 @@ export function createSlidesForDesign(
           id: nextId('img'),
           kind: 'payment',
           src: proof3,
-          label: 'Sneha Patil',
+          label: 'Sagar Ramesh Shinde',
           subLabel: '₹10,000 • Paytm UPI ✓',
           x: 49,
           y: 55,
@@ -713,7 +713,7 @@ export function createSlidesForDesign(
           id: nextId('img'),
           kind: 'payment',
           src: proof4,
-          label: 'Priya Deshmukh',
+          label: 'Kiran Raju Ganjave',
           subLabel: '₹5,000 • Paytm UPI ✓',
           x: 51,
           y: 55.5,
@@ -728,7 +728,7 @@ export function createSlidesForDesign(
           id: nextId('img'),
           kind: 'payment',
           src: proof5,
-          label: 'Vikram Joshi',
+          label: 'Vikram Anil Joshi',
           subLabel: '₹3,000 • Paytm UPI ✓',
           x: 50,
           y: 56,
