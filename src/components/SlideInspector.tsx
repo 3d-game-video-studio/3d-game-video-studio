@@ -104,7 +104,7 @@ export function SlideInspector({
   onAutoFillIndianWinners,
 }: SlideInspectorProps) {
   const [winnerNameInput, setWinnerNameInput] = useState('')
-  const [winnerAmountInput, setWinnerAmountInput] = useState('5,000')
+  const [winnerAmountInput, setWinnerAmountInput] = useState('500')
 
   const activeText =
     selectedElement?.type === 'text'
@@ -156,7 +156,7 @@ export function SlideInspector({
 
   const addWinnerRow = () => {
     const cleanName = winnerNameInput.trim() || 'Pooja Amol Patil'
-    const rawAmt = winnerAmountInput.trim() || '5,000'
+    const rawAmt = winnerAmountInput.trim() || '500'
     onAddWinnerWithValues(cleanName, rawAmt)
     setWinnerNameInput('')
   }
@@ -533,7 +533,7 @@ export function SlideInspector({
                 />
                 <input
                   type="text"
-                  placeholder="₹ Amount (e.g. 25,000)"
+                  placeholder="₹ Amount (e.g. 500)"
                   value={winnerAmountInput}
                   onChange={(e) => setWinnerAmountInput(e.target.value)}
                   className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-violet-500 sm:col-span-2"

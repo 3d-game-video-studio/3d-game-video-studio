@@ -214,9 +214,9 @@ export function applyWinnersListToSlides(
 ): Slide[] {
   const normalized: ParsedWinnerEntry[] = winners.map((w) => {
     const cleanName = w.name
-    const cleanRawAmt = w.amount.replace(/\s+/g, '')
-    const amountText = cleanRawAmt.startsWith('₹') ? cleanRawAmt : `₹${cleanRawAmt}`
-    const numericAmount = Number(cleanRawAmt.replace(/[^\d]/g, '')) || 0
+    const cleanDigits = w.amount.replace(/[^\d,]/g, '')
+    const amountText = `₹${cleanDigits}`
+    const numericAmount = Number(cleanDigits.replace(/[^\d]/g, '')) || 0
     return { name: cleanName, amountText, numericAmount }
   })
 

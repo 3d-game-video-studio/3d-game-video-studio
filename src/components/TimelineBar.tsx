@@ -516,14 +516,17 @@ export function TimelineBar({
                   onChange={(e) => onUpdateWinner(idx, { name: e.target.value })}
                   className="min-w-0 flex-1 rounded border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-violet-500"
                 />
-                <input
-                  type="text"
-                  aria-label={`Timeline Winner ${idx + 1} Amount`}
-                  placeholder="₹"
-                  value={w.amountText.replace(/^₹/, '')}
-                  onChange={(e) => onUpdateWinner(idx, { amount: e.target.value })}
-                  className="w-16 rounded border border-slate-200 px-2 py-1 text-xs font-bold text-emerald-700 outline-none focus:border-violet-500"
-                />
+                <div className="flex items-center rounded border border-slate-200 bg-emerald-50/50 px-1.5 focus-within:border-violet-500">
+                  <span className="text-[11px] font-black text-emerald-700">₹</span>
+                  <input
+                    type="text"
+                    aria-label={`Timeline Winner ${idx + 1} Amount`}
+                    placeholder="500"
+                    value={w.amountText.replace(/^₹/, '')}
+                    onChange={(e) => onUpdateWinner(idx, { amount: e.target.value })}
+                    className="w-12 bg-transparent py-1 pl-0.5 text-xs font-bold text-emerald-800 outline-none"
+                  />
+                </div>
                 <button
                   type="button"
                   disabled={winners.length <= 1}

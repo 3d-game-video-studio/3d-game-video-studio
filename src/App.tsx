@@ -661,7 +661,7 @@ export function App() {
           timelineZoom={timelineZoom}
           winners={winners}
           onUpdateWinner={handleUpdateWinner}
-          onAddWinner={() => handleAddWinnerWithValues('Rahul Mahendra Tiwari', '5,000')}
+          onAddWinner={() => handleAddWinnerWithValues('Rahul Mahendra Tiwari', '500')}
           onRemoveWinner={handleRemoveWinner}
           onAutoFillIndianWinners={handleAutoFillIndianWinners}
           onSelectSlide={handleSelectSlide}

@@ -423,11 +423,11 @@ export function createSlidesForDesign(
   targetDurationSec = 18,
 ): Slide[] {
   const cfg = getDesignThemeById(themeId)
-  const proof1 = createSamplePaymentReceipt('₹25,000', 'Pooja Amol Patil', 'UPI-48291038', formatTodayPaymentDateTime(8))
-  const proof2 = createSamplePaymentReceipt('₹15,000', 'Aarav Rajesh Sharma', 'UPI-48291044', formatTodayPaymentDateTime(6))
-  const proof3 = createSamplePaymentReceipt('₹10,000', 'Sneha Pravin Kulkarni', 'UPI-48291051', formatTodayPaymentDateTime(4))
-  const proof4 = createSamplePaymentReceipt('₹5,000', 'Kiran Raju Ganjave', 'UPI-48291058', formatTodayPaymentDateTime(2))
-  const proof5 = createSamplePaymentReceipt('₹3,000', 'Priya Mahesh Deshmukh', 'UPI-48291065', formatTodayPaymentDateTime(0))
+  const proof1 = createSamplePaymentReceipt('₹500', 'Pooja Amol Patil', 'UPI-48291038', formatTodayPaymentDateTime(8))
+  const proof2 = createSamplePaymentReceipt('₹500', 'Aarav Rajesh Sharma', 'UPI-48291044', formatTodayPaymentDateTime(6))
+  const proof3 = createSamplePaymentReceipt('₹500', 'Sneha Pravin Kulkarni', 'UPI-48291051', formatTodayPaymentDateTime(4))
+  const proof4 = createSamplePaymentReceipt('₹500', 'Kiran Raju Ganjave', 'UPI-48291058', formatTodayPaymentDateTime(2))
+  const proof5 = createSamplePaymentReceipt('₹500', 'Priya Mahesh Deshmukh', 'UPI-48291065', formatTodayPaymentDateTime(0))
 
   const baseSlides: Slide[] = [
     // Slide 1 (0–3s): HOOK ANIMATION
@@ -542,7 +542,7 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '1. Pooja Amol Patil  —  ₹25,000',
+          text: '1. Pooja Amol Patil  —  ₹500',
           x: 50,
           y: 34,
           fontSize: 35,
@@ -559,7 +559,7 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '2. Aarav Rajesh Sharma  —  ₹15,000',
+          text: '2. Aarav Rajesh Sharma  —  ₹500',
           x: 50,
           y: 44,
           fontSize: 35,
@@ -576,7 +576,7 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '3. Sneha Pravin Kulkarni  —  ₹10,000',
+          text: '3. Sneha Pravin Kulkarni  —  ₹500',
           x: 50,
           y: 54,
           fontSize: 35,
@@ -593,7 +593,7 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '4. Kiran Raju Ganjave  —  ₹5,000',
+          text: '4. Kiran Raju Ganjave  —  ₹500',
           x: 50,
           y: 64,
           fontSize: 35,
@@ -610,7 +610,7 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: '5. Priya Mahesh Deshmukh  —  ₹3,000',
+          text: '5. Priya Mahesh Deshmukh  —  ₹500',
           x: 50,
           y: 74,
           fontSize: 35,
@@ -669,7 +669,7 @@ export function createSlidesForDesign(
           kind: 'payment',
           src: proof1,
           label: 'Pooja Amol Patil',
-          subLabel: '₹25,000 • Paytm UPI ✓',
+          subLabel: '₹500 • Paytm UPI ✓',
           x: 48,
           y: 53,
           width: 58,
@@ -684,7 +684,7 @@ export function createSlidesForDesign(
           kind: 'payment',
           src: proof2,
           label: 'Aarav Rajesh Sharma',
-          subLabel: '₹15,000 • Paytm UPI ✓',
+          subLabel: '₹500 • Paytm UPI ✓',
           x: 52,
           y: 54,
           width: 58,
@@ -699,7 +699,7 @@ export function createSlidesForDesign(
           kind: 'payment',
           src: proof3,
           label: 'Sneha Pravin Kulkarni',
-          subLabel: '₹10,000 • Paytm UPI ✓',
+          subLabel: '₹500 • Paytm UPI ✓',
           x: 49,
           y: 55,
           width: 58,
@@ -714,7 +714,7 @@ export function createSlidesForDesign(
           kind: 'payment',
           src: proof4,
           label: 'Kiran Raju Ganjave',
-          subLabel: '₹5,000 • Paytm UPI ✓',
+          subLabel: '₹500 • Paytm UPI ✓',
           x: 51,
           y: 55.5,
           width: 58,
@@ -729,7 +729,7 @@ export function createSlidesForDesign(
           kind: 'payment',
           src: proof5,
           label: 'Priya Mahesh Deshmukh',
-          subLabel: '₹3,000 • Paytm UPI ✓',
+          subLabel: '₹500 • Paytm UPI ✓',
           x: 50,
           y: 56,
           width: 58,
@@ -760,7 +760,7 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: 'आज कुल पेमेंट: ₹58,000+',
+          text: 'आज कुल पेमेंट: ₹2,500+',
           x: 50,
           y: 89,
           fontSize: 44,
