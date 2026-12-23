@@ -91,11 +91,11 @@ export function createCornerPromoLogo(): Slide['images'][number] {
 }
 
 export function createDefaultSlides(): Slide[] {
-  const proof1 = createSamplePaymentReceipt('₹25,000', 'Aarav Sharma', 'UPI-48291038', formatTodayPaymentDateTime(8))
-  const proof2 = createSamplePaymentReceipt('₹15,000', 'Rohan Kulkarni', 'UPI-48291044', formatTodayPaymentDateTime(6))
-  const proof3 = createSamplePaymentReceipt('₹10,000', 'Sneha Patil', 'UPI-48291051', formatTodayPaymentDateTime(4))
-  const proof4 = createSamplePaymentReceipt('₹5,000', 'Priya Deshmukh', 'UPI-48291058', formatTodayPaymentDateTime(2))
-  const proof5 = createSamplePaymentReceipt('₹3,000', 'Vikram Joshi', 'UPI-48291065', formatTodayPaymentDateTime(0))
+  const proof1 = createSamplePaymentReceipt('₹25,000', 'Pooja Amol Patil', 'UPI-48291038', formatTodayPaymentDateTime(8))
+  const proof2 = createSamplePaymentReceipt('₹15,000', 'Aarav Rajesh Sharma', 'UPI-48291044', formatTodayPaymentDateTime(6))
+  const proof3 = createSamplePaymentReceipt('₹10,000', 'Sneha Pravin Kulkarni', 'UPI-48291051', formatTodayPaymentDateTime(4))
+  const proof4 = createSamplePaymentReceipt('₹5,000', 'Kiran Raju Ganjave', 'UPI-48291058', formatTodayPaymentDateTime(2))
+  const proof5 = createSamplePaymentReceipt('₹3,000', 'Priya Mahesh Deshmukh', 'UPI-48291065', formatTodayPaymentDateTime(0))
 
   return [
     // Slide 1 (0–3 sec): HOOK ANIMATION
@@ -210,7 +210,7 @@ export function createDefaultSlides(): Slide[] {
         },
         {
           id: nextId('txt'),
-          text: '1. Aarav Sharma  —  ₹25,000',
+          text: '1. Pooja Amol Patil  —  ₹25,000',
           x: 50,
           y: 34,
           fontSize: 40,
@@ -227,7 +227,7 @@ export function createDefaultSlides(): Slide[] {
         },
         {
           id: nextId('txt'),
-          text: '2. Rohan Kulkarni  —  ₹15,000',
+          text: '2. Aarav Rajesh Sharma  —  ₹15,000',
           x: 50,
           y: 44,
           fontSize: 40,
@@ -244,7 +244,7 @@ export function createDefaultSlides(): Slide[] {
         },
         {
           id: nextId('txt'),
-          text: '3. Sneha Patil  —  ₹10,000',
+          text: '3. Sneha Pravin Kulkarni  —  ₹10,000',
           x: 50,
           y: 54,
           fontSize: 40,
@@ -261,7 +261,7 @@ export function createDefaultSlides(): Slide[] {
         },
         {
           id: nextId('txt'),
-          text: '4. Priya Deshmukh  —  ₹5,000',
+          text: '4. Kiran Raju Ganjave  —  ₹5,000',
           x: 50,
           y: 64,
           fontSize: 40,
@@ -278,7 +278,7 @@ export function createDefaultSlides(): Slide[] {
         },
         {
           id: nextId('txt'),
-          text: '5. Vikram Joshi  —  ₹3,000',
+          text: '5. Priya Mahesh Deshmukh  —  ₹3,000',
           x: 50,
           y: 74,
           fontSize: 40,
@@ -336,8 +336,8 @@ export function createDefaultSlides(): Slide[] {
           id: nextId('img'),
           kind: 'payment',
           src: proof1,
-          label: '₹25,000 भेजे गए',
-          subLabel: 'Aarav Sharma • वेरीफाइड',
+          label: 'Pooja Amol Patil',
+          subLabel: '₹25,000 • Paytm UPI ✓',
           x: 48,
           y: 53,
           width: 58,
@@ -351,8 +351,8 @@ export function createDefaultSlides(): Slide[] {
           id: nextId('img'),
           kind: 'payment',
           src: proof2,
-          label: '₹15,000 भेजे गए',
-          subLabel: 'Rohan Kulkarni • वेरीफाइड',
+          label: 'Aarav Rajesh Sharma',
+          subLabel: '₹15,000 • Paytm UPI ✓',
           x: 52,
           y: 54,
           width: 58,
@@ -366,8 +366,8 @@ export function createDefaultSlides(): Slide[] {
           id: nextId('img'),
           kind: 'payment',
           src: proof3,
-          label: '₹10,000 भेजे गए',
-          subLabel: 'Sneha Patil • वेरीफाइड',
+          label: 'Sneha Pravin Kulkarni',
+          subLabel: '₹10,000 • Paytm UPI ✓',
           x: 49,
           y: 55,
           width: 58,
@@ -381,8 +381,8 @@ export function createDefaultSlides(): Slide[] {
           id: nextId('img'),
           kind: 'payment',
           src: proof4,
-          label: '₹5,000 भेजे गए',
-          subLabel: 'Priya Deshmukh • वेरीफाइड',
+          label: 'Kiran Raju Ganjave',
+          subLabel: '₹5,000 • Paytm UPI ✓',
           x: 51,
           y: 55.5,
           width: 58,
@@ -396,8 +396,8 @@ export function createDefaultSlides(): Slide[] {
           id: nextId('img'),
           kind: 'payment',
           src: proof5,
-          label: '₹3,000 भेजे गए',
-          subLabel: 'Vikram Joshi • वेरीफाइड',
+          label: 'Priya Mahesh Deshmukh',
+          subLabel: '₹3,000 • Paytm UPI ✓',
           x: 50,
           y: 56,
           width: 58,

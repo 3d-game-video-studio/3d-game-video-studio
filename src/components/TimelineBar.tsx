@@ -499,7 +499,7 @@ export function TimelineBar({
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {winners.map((w, idx) => (
               <div
                 key={`tl-winner-${idx}`}
@@ -522,7 +522,7 @@ export function TimelineBar({
                   placeholder="₹"
                   value={w.amountText.replace(/^₹/, '')}
                   onChange={(e) => onUpdateWinner(idx, { amount: e.target.value })}
-                  className="w-20 rounded border border-slate-200 px-2 py-1 text-xs font-bold text-emerald-700 outline-none focus:border-violet-500"
+                  className="w-16 rounded border border-slate-200 px-2 py-1 text-xs font-bold text-emerald-700 outline-none focus:border-violet-500"
                 />
                 <button
                   type="button"
