@@ -82,11 +82,11 @@ export function DesignGalleryView({
                 </h1>
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
                   <Shield className="h-3 w-3" />
-                  6 Designs • 5 Slides
+                  6 Designs • 4 Slides
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                कोणतीही एक डिझाइन निवडा — ५ विजेते, पेमेंट प्रूफ आणि Bio लिंकसह थेट एडिट व Export MP4 करा!
+                कोणतीही एक डिझाइन निवडा — प्रत्येक डिझाइनमध्ये वेगळा रंग, वेगळे ॲनिमेशन, पेमेंट प्रूफ आणि TaskWinners स्लाईड्स आहेत!
               </p>
             </div>
           </div>
@@ -150,7 +150,7 @@ export function DesignGalleryView({
               6 वेगवेगळ्या डिझाइन्स (Choose Your Video Design)
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
-              सगळ्या डिझाइन्समध्ये तुमचाच लोगो, ५ स्लाईड्स (Hook → 5 Winners → Payment Proof → बधाई → Bio Link) आणि {selectedDurationSec}s वेळ सेट आहे.
+              सगळ्या डिझाइन्समध्ये तुमचाच TaskWinners लोगो, ४ स्लाईड्स (Payment Proof → Congratulations → Your Chance → Join TaskWinners) आणि {selectedDurationSec}s वेळ सेट आहे.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
@@ -184,7 +184,7 @@ export function DesignGalleryView({
                     />
                   ))}
                   <span className="ml-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-600">
-                    {selectedDurationSec}s • 5 Slides
+                    {selectedDurationSec}s • 4 Slides
                   </span>
                 </div>
               </div>
@@ -204,6 +204,12 @@ export function DesignGalleryView({
                     {theme.name}
                   </h3>
                   <p className="text-xs font-bold text-violet-700">{theme.hindiTagline}</p>
+                  <span
+                    className="mt-1 inline-block rounded-md px-2 py-0.5 text-[10px] font-extrabold text-white"
+                    style={{ backgroundColor: theme.accentHex }}
+                  >
+                    {theme.animStyleBadge}
+                  </span>
                   <p className="mt-1 line-clamp-2 text-[11px] text-slate-500">
                     {theme.description}
                   </p>

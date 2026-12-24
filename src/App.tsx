@@ -25,7 +25,6 @@ import {
 } from './data/designThemes'
 import {
   createBlankSlide,
-  createDefaultSlides,
   duplicateSlide,
   getTotalDurationSec,
   nextId,
@@ -53,7 +52,7 @@ export function App() {
   // Strictly in-memory state — resets automatically on refresh/close (no DB, no backend, no storage)
   const [selectedDesignId, setSelectedDesignId] = useState<DesignThemeId | null>(null)
   const [galleryDurationSec, setGalleryDurationSec] = useState<number>(18)
-  const [slides, setSlides] = useState<Slide[]>(() => createDefaultSlides())
+  const [slides, setSlides] = useState<Slide[]>(() => createSlidesForDesign('golden-crown', 18))
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0)
   const [selectedElement, setSelectedElement] = useState<SelectedElementRef>(null)
   const [resolution, setResolution] = useState<VideoResolution>('1080x1920')
@@ -446,7 +445,7 @@ export function App() {
             <button
               type="button"
               onClick={handleResetTemplate}
-              title={`Reset ${activeTheme.name} design`}
+              title={`Reset ${activeTheme.name} 4-slide design`}
               className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />

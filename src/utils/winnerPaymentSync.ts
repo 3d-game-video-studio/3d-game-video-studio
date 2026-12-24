@@ -159,19 +159,36 @@ export function parseWinnersFromSlides(slides: Slide[]): ParsedWinnerEntry[] {
     slides.find((s) => /winners?\s*(list|announcement)/i.test(s.title)) ||
     slides.find((s) => s.texts.some((t) => WINNER_LINE_RE.test(t.text)))
 
-  if (!winnerSlide) return []
-
-  const parsed: ParsedWinnerEntry[] = []
-  for (const txt of winnerSlide.texts) {
-    const m = txt.text.match(WINNER_LINE_RE)
-    if (!m) continue
-    const name = m[1].trim()
-    const rawDigits = m[2].replace(/\s+/g, '')
-    const amountText = `₹${rawDigits}`
-    const numericAmount = Number(rawDigits.replace(/[^\d]/g, '')) || 0
-    parsed.push({ name, amountText, numericAmount })
+  if (winnerSlide) {
+    const parsed: ParsedWinnerEntry[] = []
+    for (const txt of winnerSlide.texts) {
+      const m = txt.text.match(WINNER_LINE_RE)
+      if (!m) continue
+      const name = m[1].trim()
+      const rawDigits = m[2].replace(/\s+/g, '')
+      const amountText = `₹${rawDigits}`
+      const numericAmount = Number(rawDigits.replace(/[^\d]/g, '')) || 0
+      parsed.push({ name, amountText, numericAmount })
+    }
+    if (parsed.length > 0) return parsed
   }
-  return parsed
+
+  const paymentSlide =
+    slides.find((s) => /payment/i.test(s.title) && s.images.some((im) => im.kind === 'payment')) ||
+    slides.find((s) => s.images.some((im) => im.kind === 'payment'))
+
+  if (!paymentSlide) return []
+
+  return paymentSlide.images
+    .filter((im) => im.kind === 'payment')
+    .map((im) => {
+      const name = im.label.trim() || 'Winner'
+      const amtMatch = im.subLabel.match(/₹\s*([\d,]*)/)
+      const rawDigits = amtMatch ? amtMatch[1].replace(/\s+/g, '') : '500'
+      const amountText = `₹${rawDigits}`
+      const numericAmount = Number(rawDigits.replace(/[^\d]/g, '')) || 0
+      return { name, amountText, numericAmount }
+    })
 }
 
 function buildSyncedWinnerRow(
@@ -248,15 +265,18 @@ export function applyWinnersListToSlides(
     }
   })
 
-  return syncWinnerNamesToPaymentSlides(updatedTextSlides)
+  return syncWinnerNamesToPaymentSlides(updatedTextSlides, normalized)
 }
 
 /**
- * Syncs winner names & ₹ amounts from Winner Announcement into zoomed-in sequential
- * Payment Successful proof cards (one after another at center), using today's live date & time.
+ * Syncs winner names & ₹ amounts into zoomed-in sequential
+ * Payment Proof cards (one after another at center), using today's live date & time.
  */
-export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
-  const winners = parseWinnersFromSlides(slides)
+export function syncWinnerNamesToPaymentSlides(
+  slides: Slide[],
+  explicitWinners?: ParsedWinnerEntry[],
+): Slide[] {
+  const winners = explicitWinners && explicitWinners.length > 0 ? explicitWinners : parseWinnersFromSlides(slides)
   if (winners.length === 0) return slides
 
   const totalPaid = winners.reduce((acc, w) => acc + w.numericAmount, 0)
@@ -270,15 +290,20 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
     const nonPaymentImages = slide.images.filter((im) => im.kind !== 'payment')
     const existingPayments = slide.images.filter((im) => im.kind === 'payment')
 
+    const firstPay = existingPayments[0]
+    const cardW = firstPay?.width ?? 48
+    const cardH = firstPay?.height ?? 34
+    const baseY = firstPay ? Math.max(54, Math.min(68, Math.round(firstPay.y))) : 64
+
     const slideDur = Math.max(2, slide.durationSec)
-    const startOffset = 0.15
-    const step = Math.max(0.42, (slideDur - 0.7) / winners.length)
+    const startOffset = 0.25
+    const step = Math.max(0.42, (slideDur - 0.85) / winners.length)
     const stackOffsets = [
-      { dx: -2, dy: -1, rot: -3.2 },
-      { dx: 2, dy: 0, rot: 2.8 },
-      { dx: -1, dy: 1, rot: -2.0 },
+      { dx: -2, dy: -1, rot: -3.0 },
+      { dx: 2, dy: 0, rot: 2.6 },
+      { dx: -1, dy: 1, rot: -1.8 },
       { dx: 1, dy: 1.5, rot: 1.6 },
-      { dx: 0, dy: 2, rot: -1.4 },
+      { dx: 0, dy: 2, rot: -1.2 },
     ]
 
     const nextPayments: ImageElement[] = winners.map((w, idx) => {
@@ -300,11 +325,11 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
         label: safeName,
         subLabel: `${safeAmt} • Paytm UPI ✓`,
         x: 50 + pose.dx,
-        y: 54 + pose.dy,
-        width: 58,
-        height: 46,
+        y: baseY + pose.dy,
+        width: cardW,
+        height: cardH,
         borderRadius: 'rounded',
-        borderColor: borderPalette[idx % borderPalette.length],
+        borderColor: prev?.borderColor ?? borderPalette[idx % borderPalette.length],
         animDelay,
         rotationDeg: pose.rot,
       }
@@ -314,7 +339,6 @@ export function syncWinnerNamesToPaymentSlides(slides: Slide[]): Slide[] {
       if (/TOTAL PAID|कुल पेमेंट/i.test(t.text) && totalPaid > 0) {
         return {
           ...t,
-          y: 89,
           text: `आज कुल पेमेंट: ₹${totalPaid.toLocaleString('en-IN')}+`,
         }
       }
