@@ -18,7 +18,7 @@ function slugifyName(name: string): string {
   )
 }
 
-async function imageSrcToPngBlob(src: string): Promise<Blob> {
+async function loadImg(src: string): Promise<HTMLImageElement> {
   const img = new Image()
   if (!src.startsWith('data:') && !src.startsWith('blob:')) {
     img.crossOrigin = 'anonymous'
@@ -28,6 +28,11 @@ async function imageSrcToPngBlob(src: string): Promise<Blob> {
     img.onerror = () => reject(new Error('Could not load receipt image'))
     img.src = src
   })
+  return img
+}
+
+async function imageSrcToPngBlob(src: string): Promise<Blob> {
+  const img = await loadImg(src)
 
   const targetW = img.naturalWidth > 600 ? img.naturalWidth : 880
   const targetH =
@@ -42,6 +47,31 @@ async function imageSrcToPngBlob(src: string): Promise<Blob> {
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, targetW, targetH)
   ctx.drawImage(img, 0, 0, targetW, targetH)
+
+  // Stamp circular PLAY2WIN background watermark cleanly onto the exported PNG proof
+  try {
+    const wm = await loadImg('./promo-logo.jpg')
+    const wmSize = Math.min(targetW, targetH) * 0.68
+    const rad = wmSize / 2
+    ctx.save()
+    ctx.translate(targetW / 2, targetH * 0.54)
+    ctx.beginPath()
+    ctx.arc(0, 0, rad, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.globalAlpha = 0.12
+    ctx.globalCompositeOperation = 'multiply'
+    const sc = Math.max(wmSize / (wm.naturalWidth || 1), wmSize / (wm.naturalHeight || 1))
+    ctx.drawImage(
+      wm,
+      (-(wm.naturalWidth || wmSize) * sc) / 2,
+      (-(wm.naturalHeight || wmSize) * sc) / 2,
+      (wm.naturalWidth || wmSize) * sc,
+      (wm.naturalHeight || wmSize) * sc,
+    )
+    ctx.restore()
+  } catch {
+    // Ignore if watermark image fails offline
+  }
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -192,12 +222,18 @@ export function PaymentProofShareStrip({ slides, winners }: PaymentProofShareStr
                 </span>
               </div>
 
-              {/* Payment Proof Photo directly under Winner Name */}
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              {/* Payment Proof Photo directly under Winner Name (with PLAY2WIN background watermark) */}
+              <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <img
                   src={card.src}
                   alt={`${card.name} Payment Proof`}
                   className="aspect-[440/620] w-full object-contain"
+                />
+                <img
+                  src="./promo-logo.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[54%] left-1/2 w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.12] mix-blend-multiply"
                 />
               </div>
 

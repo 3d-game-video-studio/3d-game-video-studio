@@ -72,8 +72,8 @@ export function DesignGalleryView({
           <div className="flex items-center gap-3">
             <img
               src="./promo-logo.jpg"
-              alt="TaskWinners Logo"
-              className="h-11 w-11 rounded-full border-2 border-amber-400 bg-black p-0.5 object-contain shadow-sm"
+              alt="PLAY2WIN Logo"
+              className="h-11 w-11 rounded-full border-2 border-amber-400 bg-white object-cover shadow-sm"
             />
             <div>
               <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export function DesignGalleryView({
               6 वेगवेगळ्या डिझाइन्स (Choose Your Video Design)
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
-              सगळ्या डिझाइन्समध्ये तुमचाच TaskWinners लोगो, ४ स्लाईड्स (Payment Proof → Congratulations → Your Chance → Join TaskWinners) आणि {selectedDurationSec}s वेळ सेट आहे.
+              सगळ्या डिझाइन्समध्ये तुमचाच PLAY2WIN लोगो + बॅकग्राउंड वॉटरमार्क, ४ स्लाईड्स (Payment Proof → Congratulations → Your Chance → Join TaskWinners) आणि {selectedDurationSec}s वेळ सेट आहे.
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">

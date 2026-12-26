@@ -471,9 +471,9 @@ function drawImageLayer(
       const iw = img.naturalWidth || img.width
       const ih = img.naturalHeight || img.height
       if (el.kind === 'custom') {
-        ctx.fillStyle = '#050507'
+        ctx.fillStyle = '#ffffff'
         ctx.fillRect(-rad, -rad, rad * 2, rad * 2)
-        const sc = Math.min((rad * 1.88) / iw, (rad * 1.88) / ih)
+        const sc = Math.min((rad * 1.96) / iw, (rad * 1.96) / ih)
         ctx.drawImage(img, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc)
       } else {
         const sc = Math.max((rad * 2) / iw, (rad * 2) / ih)
@@ -488,6 +488,9 @@ function drawImageLayer(
       const ih = img.naturalHeight || img.height
       const sc = Math.max(boxW / iw, boxH / ih)
       ctx.drawImage(img, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc)
+    }
+    if (el.kind === 'payment') {
+      drawCircularWatermark(ctx, 0, 0, Math.min(boxW, boxH) * 0.72, 0.1)
     }
   }
   ctx.restore()
@@ -718,6 +721,31 @@ function drawTextLayer(
   ctx.restore()
 }
 
+function drawCircularWatermark(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  diameter: number,
+  alpha: number,
+): void {
+  const wm = getCachedImageSync('./promo-logo.jpg')
+  if (!wm) return
+  const iw = wm.naturalWidth || wm.width
+  const ih = wm.naturalHeight || wm.height
+  if (!iw || !ih) return
+  const rad = diameter / 2
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.beginPath()
+  ctx.arc(0, 0, rad, 0, Math.PI * 2)
+  ctx.clip()
+  ctx.globalAlpha *= alpha
+  ctx.globalCompositeOperation = 'multiply'
+  const sc = Math.max(diameter / iw, diameter / ih)
+  ctx.drawImage(wm, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc)
+  ctx.restore()
+}
+
 export function renderSingleSlide(
   ctx: CanvasRenderingContext2D,
   slide: Slide,
@@ -738,6 +766,9 @@ export function renderSingleSlide(
     h,
     localTime,
   )
+
+  // Subtle centered PLAY2WIN background watermark on every slide
+  drawCircularWatermark(ctx, w / 2, h * 0.52, w * 0.68, 0.1)
 
   // 2. Slide-level animation wrapper for foreground layers
   ctx.save()
