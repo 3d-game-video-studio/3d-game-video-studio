@@ -490,7 +490,7 @@ function drawImageLayer(
       ctx.drawImage(img, (-iw * sc) / 2, (-ih * sc) / 2, iw * sc, ih * sc)
     }
     if (el.kind === 'payment') {
-      drawCircularWatermark(ctx, 0, 0, Math.min(boxW, boxH) * 0.72, 0.1)
+      drawCircularWatermark(ctx, 0, 0, Math.min(boxW, boxH) * 0.46, 0.05)
     }
   }
   ctx.restore()
@@ -767,8 +767,8 @@ export function renderSingleSlide(
     localTime,
   )
 
-  // Subtle centered PLAY2WIN background watermark on every slide
-  drawCircularWatermark(ctx, w / 2, h * 0.52, w * 0.68, 0.1)
+  // Subtle compact PLAY2WIN background watermark on every slide
+  drawCircularWatermark(ctx, w / 2, h * 0.52, w * 0.42, 0.045)
 
   // 2. Slide-level animation wrapper for foreground layers
   ctx.save()

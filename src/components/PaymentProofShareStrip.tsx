@@ -48,17 +48,17 @@ async function imageSrcToPngBlob(src: string): Promise<Blob> {
   ctx.fillRect(0, 0, targetW, targetH)
   ctx.drawImage(img, 0, 0, targetW, targetH)
 
-  // Stamp circular PLAY2WIN background watermark cleanly onto the exported PNG proof
+  // Stamp subtle compact circular PLAY2WIN background watermark onto the exported PNG proof
   try {
     const wm = await loadImg('./promo-logo.jpg')
-    const wmSize = Math.min(targetW, targetH) * 0.68
+    const wmSize = Math.min(targetW, targetH) * 0.46
     const rad = wmSize / 2
     ctx.save()
     ctx.translate(targetW / 2, targetH * 0.54)
     ctx.beginPath()
     ctx.arc(0, 0, rad, 0, Math.PI * 2)
     ctx.clip()
-    ctx.globalAlpha = 0.12
+    ctx.globalAlpha = 0.055
     ctx.globalCompositeOperation = 'multiply'
     const sc = Math.max(wmSize / (wm.naturalWidth || 1), wmSize / (wm.naturalHeight || 1))
     ctx.drawImage(
@@ -233,7 +233,7 @@ export function PaymentProofShareStrip({ slides, winners }: PaymentProofShareStr
                   src="./promo-logo.jpg"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-[54%] left-1/2 w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.12] mix-blend-multiply"
+                  className="pointer-events-none absolute top-[54%] left-1/2 w-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.055] mix-blend-multiply"
                 />
               </div>
 
