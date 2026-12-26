@@ -14,6 +14,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DesignGalleryView } from './components/DesignGalleryView'
 import { ExportModal } from './components/ExportModal'
+import { PaymentProofShareStrip } from './components/PaymentProofShareStrip'
 import { SlideInspector, type InspectorTab } from './components/SlideInspector'
 import { SlidePreviewCanvas } from './components/SlidePreviewCanvas'
 import { SlideThumbnail } from './components/SlideThumbnail'
@@ -717,6 +718,9 @@ export function App() {
             setMobileView('edit')
           }}
         />
+
+        {/* Per-Winner Payment Proof Photos + Share right below Video & Edit Winners */}
+        <PaymentProofShareStrip slides={slides} winners={winners} />
       </main>
 
       {showExportModal && (
