@@ -7,17 +7,98 @@ function svgToDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
+const FEMALE_FIRST_NAMES = new Set([
+  'pooja', 'puja', 'sneha', 'priya', 'neha', 'vaishali', 'mansi', 'tanvi', 'shruti', 'komal',
+  'pallavi', 'rutuja', 'divya', 'ashwini', 'shweta', 'sonal', 'nandini', 'meera', 'sayali',
+  'sayli', 'priyanka', 'shraddha', 'kavita', 'aarti', 'ananya', 'anjali', 'ritika', 'nidhi',
+  'simran', 'swati', 'bhavna', 'sakshi', 'lakshmi', 'suhani', 'roshni', 'ishita', 'payal',
+  'reena', 'kriti', 'sohini', 'riya', 'shreya', 'gauri', 'prajakta', 'amruta', 'rohini',
+  'mayuri', 'sonali', 'rupali', 'manisha', 'dipali', 'deepali', 'yogita', 'kajal', 'monika',
+  'pranjal', 'seema', 'rani', 'radha', 'rekha', 'sunita', 'anita', 'kavya', 'diya', 'aditi',
+  'kirti', 'nikita', 'harshada', 'tejaswini', 'vaidehi', 'gayatri', 'madhuri', 'supriya',
+  'snehal', 'vidya', 'varsha', 'bhagyashree', 'samiksha', 'sanika', 'saniya', 'janvi',
+  'shravani', 'tanushree', 'namrata', 'rasika', 'sujata', 'archana', 'swapnali', 'sheetal',
+  'rashmi', 'shilpa', 'meenal', 'trupti', 'amisha', 'khushi', 'naina', 'muskan', 'pratiksha',
+  'akanksha', 'shivani', 'shiwani', 'jyoti', 'smita', 'savita', 'vandana', 'kalpana', 'usha',
+  'asha', 'nisha', 'sangeeta', 'mamta', 'geeta', 'meena', 'hema', 'shobha', 'lalita', 'padma',
+  'vidhi', 'ishwari', 'arya', 'aarya', 'navya', 'avani', 'siya', 'tara', 'pihu', 'rhea', 'zoya',
+  'snehalata',
+])
+
+export function inferWinnerGender(winnerName: string): 'female' | 'male' {
+  const first = (winnerName.trim().split(/\s+/)[0] || '').toLowerCase().replace(/[^a-z]/g, '')
+  if (!first) return 'male'
+  if (FEMALE_FIRST_NAMES.has(first)) return 'female'
+  if (/(ika|ita|shree|priya|devi|lata|vati)$/.test(first)) return 'female'
+  return 'male'
+}
+
 export function createSampleWinnerAvatar(
-  initials: string,
+  winnerName: string,
   accentHex: string,
   rankLabel: string,
 ): string {
+  const gender = inferWinnerGender(winnerName)
+  const avatarArtwork =
+    gender === 'female'
+      ? `
+      <!-- Girl Back Long Hair -->
+      <path d="M88 158 C84 96 116 62 160 62 C204 62 236 96 232 158 L244 244 C222 254 198 258 160 258 C122 258 98 254 76 244 Z" fill="#1e1b4b"/>
+      <!-- Girl Shoulders / Kurti Outfit -->
+      <path d="M74 298 C78 228 114 202 160 202 C206 202 242 228 246 298 Z" fill="${accentHex}"/>
+      <path d="M134 206 L160 238 L186 206" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+      <!-- Neck -->
+      <rect x="144" y="176" width="32" height="34" rx="14" fill="#f1b894"/>
+      <!-- Girl Face -->
+      <ellipse cx="160" cy="142" rx="46" ry="50" fill="#f4c19f"/>
+      <!-- Blush cheeks -->
+      <ellipse cx="131" cy="152" rx="8" ry="4.5" fill="#fb7185" fill-opacity="0.35"/>
+      <ellipse cx="189" cy="152" rx="8" ry="4.5" fill="#fb7185" fill-opacity="0.35"/>
+      <!-- Front Parted Hair + Cute Hairband/Clip -->
+      <path d="M112 132 C112 86 140 74 160 74 C180 74 208 86 208 132 C196 108 178 100 160 104 C142 100 124 108 112 132 Z" fill="#1e1b4b"/>
+      <path d="M114 114 Q160 88 206 114" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+      <!-- Cute Earrings -->
+      <circle cx="114" cy="156" r="4.5" fill="#fbbf24"/>
+      <circle cx="206" cy="156" r="4.5" fill="#fbbf24"/>
+      <!-- Eyes & Eyebrows & Bindi & Smile -->
+      <path d="M132 128 Q140 123 148 127" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
+      <path d="M172 127 Q180 123 188 128" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="141" cy="139" r="5" fill="#0f172a"/>
+      <circle cx="179" cy="139" r="5" fill="#0f172a"/>
+      <circle cx="142.5" cy="137.5" r="1.6" fill="#ffffff"/>
+      <circle cx="180.5" cy="137.5" r="1.6" fill="#ffffff"/>
+      <circle cx="160" cy="126" r="2.6" fill="#e11d48"/>
+      <path d="M146 162 Q160 175 174 162" fill="none" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>`
+      : `
+      <!-- Boy Shoulders / Sporty Jacket -->
+      <path d="M70 298 C74 226 112 200 160 200 C208 200 246 226 250 298 Z" fill="${accentHex}"/>
+      <path d="M130 202 L160 246 L190 202 Z" fill="#ffffff" fill-opacity="0.92"/>
+      <path d="M142 204 L160 232 L178 204" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Neck -->
+      <rect x="142" y="176" width="36" height="34" rx="14" fill="#e8ae86"/>
+      <!-- Ears -->
+      <ellipse cx="111" cy="144" rx="7" ry="12" fill="#e8ae86"/>
+      <ellipse cx="209" cy="144" rx="7" ry="12" fill="#e8ae86"/>
+      <!-- Boy Face -->
+      <ellipse cx="160" cy="140" rx="46" ry="51" fill="#f0ba94"/>
+      <!-- Stylish Short Quiff Hair -->
+      <path d="M111 136 C108 86 134 62 166 64 C196 66 212 88 209 136 C204 114 190 100 170 98 C144 96 122 108 111 136 Z" fill="#0f172a"/>
+      <path d="M132 76 Q166 56 196 82" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+      <!-- Eyes, Eyebrows & Confident Smile -->
+      <path d="M130 126 Q140 121 150 125" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M170 125 Q180 121 190 126" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="141" cy="138" r="5" fill="#0f172a"/>
+      <circle cx="179" cy="138" r="5" fill="#0f172a"/>
+      <circle cx="142.5" cy="136.5" r="1.6" fill="#ffffff"/>
+      <circle cx="180.5" cy="136.5" r="1.6" fill="#ffffff"/>
+      <path d="M144 162 Q160 176 176 162" fill="none" stroke="#9a3412" stroke-width="3.6" stroke-linecap="round"/>`
+
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
     <defs>
       <radialGradient id="bg" cx="50%" cy="35%" r="72%">
         <stop offset="0%" stop-color="#ffffff"/>
         <stop offset="68%" stop-color="#f1f5f9"/>
-        <stop offset="100%" stop-color="${accentHex}" stop-opacity="0.24"/>
+        <stop offset="100%" stop-color="${accentHex}" stop-opacity="0.28"/>
       </radialGradient>
       <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#f59e0b"/>
@@ -26,13 +107,10 @@ export function createSampleWinnerAvatar(
       </linearGradient>
     </defs>
     <rect width="320" height="320" fill="url(#bg)"/>
-    <circle cx="160" cy="116" r="56" fill="#e2e8f0"/>
-    <path d="M58 296 C58 220 262 220 262 296 Z" fill="#cbd5e1"/>
-    <circle cx="160" cy="116" r="48" fill="#ffffff" stroke="${accentHex}" stroke-width="5"/>
-    <text x="160" y="133" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="42" fill="#0f172a">${initials}</text>
+    ${avatarArtwork}
     <circle cx="160" cy="160" r="150" fill="none" stroke="url(#ring)" stroke-width="12"/>
-    <rect x="78" y="250" width="164" height="42" rx="21" fill="${accentHex}"/>
-    <text x="160" y="277" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="19" fill="#ffffff">${rankLabel}</text>
+    <rect x="66" y="250" width="188" height="42" rx="21" fill="${accentHex}" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="160" y="277" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="18" fill="#ffffff">${rankLabel}</text>
   </svg>`
   return svgToDataUrl(svg)
 }

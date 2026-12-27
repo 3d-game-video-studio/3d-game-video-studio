@@ -437,7 +437,7 @@ export function createSlidesForDesign(
   const cfg = getDesignThemeById(themeId)
   const winnerName = 'Pooja Amol Patil'
   const winnerAmt = '₹500'
-  const winnerPhoto = createSampleWinnerAvatar('PP', cfg.accentHex, `WINNER ${winnerAmt}`)
+  const winnerPhoto = createSampleWinnerAvatar(winnerName, cfg.accentHex, `WINNER ${winnerAmt}`)
   const proof1 = createSamplePaymentReceipt(winnerAmt, winnerName, 'UPI-48291038', formatTodayPaymentDateTime(2))
 
   const baseSlides: Slide[] = [

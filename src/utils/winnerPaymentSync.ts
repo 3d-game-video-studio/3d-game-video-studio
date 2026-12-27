@@ -271,16 +271,8 @@ export function applyWinnersListToSlides(
   return syncWinnerNamesToPaymentSlides(updatedTextSlides, normalized)
 }
 
-function getInitials(name: string): string {
-  const parts = (name.trim() || 'W').split(/\s+/).filter(Boolean)
-  if (parts.length >= 2) {
-    return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase()
-  }
-  return (parts[0]?.slice(0, 2) ?? 'W').toUpperCase()
-}
-
 /**
- * Syncs winner names, winner portrait initials (if not custom-uploaded), and ₹ amounts into
+ * Syncs winner names, Boy/Girl winner avatar (if not custom-uploaded), and ₹ amounts into
  * Slide 2 (Winner Portrait) + Slide 3 (Payment Proof card(s)), using today's live date & time.
  */
 export function syncWinnerNamesToPaymentSlides(
@@ -311,7 +303,7 @@ export function syncWinnerNamesToPaymentSlides(
         return {
           ...im,
           src: isSampleSvg
-            ? createSampleWinnerAvatar(getInitials(safeName), im.borderColor || '#f59e0b', `WINNER ${safeAmt}`)
+            ? createSampleWinnerAvatar(safeName, im.borderColor || '#f59e0b', `WINNER ${safeAmt}`)
             : im.src,
           label: safeName,
           subLabel: `${safeAmt} WINNER`,
