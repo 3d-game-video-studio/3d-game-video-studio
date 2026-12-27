@@ -39,6 +39,7 @@ export interface DesignThemeConfig {
     headline: string
     question: string
   }
+  commentWord: string
   backgrounds: [BackgroundPresetId, BackgroundPresetId, BackgroundPresetId, BackgroundPresetId, BackgroundPresetId]
   slideAnimations: [SlideAnimationType, SlideAnimationType, SlideAnimationType, SlideAnimationType, SlideAnimationType]
   transitions: [TransitionType, TransitionType, TransitionType, TransitionType, TransitionType]
@@ -98,6 +99,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'कल रात एक खिलाड़ी ने\nजीते ₹500! 🏆',
       question: 'आज किसकी बारी है? 🔥',
     },
+    commentWord: 'GAME',
     backgrounds: ['gold-particle', 'gold-particle', 'gold-particle', 'gold-particle', 'gold-particle'],
     slideAnimations: ['bounce', 'zoom-in', 'scale', 'slide-up', 'zoom-in'],
     transitions: ['zoom', 'push', 'dissolve', 'swipe', 'fade'],
@@ -155,6 +157,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'सिर्फ एक TASK\nपूरा करो! 🎯',
       question: '₹500 का REWARD तुम्हारा हो सकता है!',
     },
+    commentWord: 'PLAY',
     backgrounds: ['gaming-neon', 'gaming-neon', 'abstract-motion', 'gaming-neon', 'abstract-motion'],
     slideAnimations: ['slide-left', 'slide-right', 'zoom-in', 'slide-up', 'slide-down'],
     transitions: ['swipe', 'slide-left', 'push', 'zoom', 'slide-right'],
@@ -212,6 +215,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'आज रात खुलेगा किस्मत नहीं,\nWINNER का नाम! 👀',
       question: 'क्या आप होंगे अगले WINNER?',
     },
+    commentWord: 'MONEY',
     backgrounds: ['purple-cinematic', 'black-luxury', 'purple-cinematic', 'black-luxury', 'purple-cinematic'],
     slideAnimations: ['scale', 'fade-in', 'zoom-out', 'rotate', 'scale'],
     transitions: ['dissolve', 'fade', 'dissolve', 'push', 'zoom'],
@@ -269,6 +273,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'आज रात 9 बजे\nहोने वाला है धमाका! ⚡',
       question: 'तैयार हो ₹500 जीतने के TASK के लिए?',
     },
+    commentWord: 'WIN',
     backgrounds: ['cash-celebration', 'cash-celebration', 'cash-celebration', 'cash-celebration', 'cash-celebration'],
     slideAnimations: ['zoom-in', 'slide-up', 'bounce', 'scale', 'zoom-in'],
     transitions: ['push', 'swipe', 'zoom', 'fade', 'slide-left'],
@@ -326,6 +331,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'एक TASK, एक WINNER और\n₹500 का REWARD! 🏆',
       question: 'अगला नाम आपका भी हो सकता है!',
     },
+    commentWord: 'CASH',
     backgrounds: ['trophy-background', 'trophy-background', 'trophy-background', 'trophy-background', 'trophy-background'],
     slideAnimations: ['rotate', 'bounce', 'slide-right', 'zoom-in', 'rotate'],
     transitions: ['slide-right', 'zoom', 'push', 'dissolve', 'swipe'],
@@ -383,6 +389,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'देखते हैं कितना दम है\nआपमें! 💥',
       question: 'TASK पूरा करो और WINNER बनने का मौका पाओ!',
     },
+    commentWord: 'JOIN',
     backgrounds: ['winner-celebration', 'winner-celebration', 'abstract-motion', 'winner-celebration', 'abstract-motion'],
     slideAnimations: ['zoom-out', 'scale', 'rotate', 'slide-up', 'bounce'],
     transitions: ['zoom', 'dissolve', 'slide-left', 'push', 'fade'],
@@ -814,10 +821,10 @@ export function createSlidesForDesign(
       ],
     },
 
-    // SLIDE 5 – अधिक जानकारी के लिए कमेंट करें – GAME
+    // SLIDE 5 – अधिक जानकारी के लिए कमेंट करें – (GAME / PLAY / MONEY / WIN / CASH / JOIN)
     {
       id: nextId('slide'),
-      title: '5. कमेंट करें GAME',
+      title: `5. कमेंट करें ${cfg.commentWord}`,
       durationSec: 3,
       backgroundPreset: cfg.backgrounds[4],
       customBackgroundUrl: null,
@@ -844,7 +851,7 @@ export function createSlidesForDesign(
       texts: [
         {
           id: nextId('txt'),
-          text: '📢 अधिक जानकारी के लिए\nकमेंट करें – GAME',
+          text: `📢 अधिक जानकारी के लिए\nकमेंट करें – ${cfg.commentWord}`,
           x: 50,
           y: 30,
           fontSize: 58,
