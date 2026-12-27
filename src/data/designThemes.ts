@@ -98,7 +98,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'कल रात एक खिलाड़ी ने\nजीते ₹500! 🏆',
       question: 'आज किसकी बारी है? 🔥',
     },
-    backgrounds: ['gold-particle', 'winner-celebration', 'cash-celebration', 'trophy-background', 'abstract-motion'],
+    backgrounds: ['gold-particle', 'gold-particle', 'gold-particle', 'gold-particle', 'gold-particle'],
     slideAnimations: ['bounce', 'zoom-in', 'scale', 'slide-up', 'zoom-in'],
     transitions: ['zoom', 'push', 'dissolve', 'swipe', 'fade'],
     textAnimations: {
@@ -155,7 +155,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'सिर्फ एक TASK\nपूरा करो! 🎯',
       question: '₹500 का REWARD तुम्हारा हो सकता है!',
     },
-    backgrounds: ['gaming-neon', 'abstract-motion', 'cash-celebration', 'gaming-neon', 'winner-celebration'],
+    backgrounds: ['gaming-neon', 'gaming-neon', 'abstract-motion', 'gaming-neon', 'abstract-motion'],
     slideAnimations: ['slide-left', 'slide-right', 'zoom-in', 'slide-up', 'slide-down'],
     transitions: ['swipe', 'slide-left', 'push', 'zoom', 'slide-right'],
     textAnimations: {
@@ -212,7 +212,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'आज रात खुलेगा किस्मत नहीं,\nWINNER का नाम! 👀',
       question: 'क्या आप होंगे अगले WINNER?',
     },
-    backgrounds: ['purple-cinematic', 'black-luxury', 'purple-cinematic', 'winner-celebration', 'gold-particle'],
+    backgrounds: ['purple-cinematic', 'black-luxury', 'purple-cinematic', 'black-luxury', 'purple-cinematic'],
     slideAnimations: ['scale', 'fade-in', 'zoom-out', 'rotate', 'scale'],
     transitions: ['dissolve', 'fade', 'dissolve', 'push', 'zoom'],
     textAnimations: {
@@ -269,7 +269,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'आज रात 9 बजे\nहोने वाला है धमाका! ⚡',
       question: 'तैयार हो ₹500 जीतने के TASK के लिए?',
     },
-    backgrounds: ['cash-celebration', 'gold-particle', 'cash-celebration', 'trophy-background', 'winner-celebration'],
+    backgrounds: ['cash-celebration', 'cash-celebration', 'cash-celebration', 'cash-celebration', 'cash-celebration'],
     slideAnimations: ['zoom-in', 'slide-up', 'bounce', 'scale', 'zoom-in'],
     transitions: ['push', 'swipe', 'zoom', 'fade', 'slide-left'],
     textAnimations: {
@@ -326,7 +326,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'एक TASK, एक WINNER और\n₹500 का REWARD! 🏆',
       question: 'अगला नाम आपका भी हो सकता है!',
     },
-    backgrounds: ['trophy-background', 'gold-particle', 'black-luxury', 'cash-celebration', 'trophy-background'],
+    backgrounds: ['trophy-background', 'trophy-background', 'trophy-background', 'trophy-background', 'trophy-background'],
     slideAnimations: ['rotate', 'bounce', 'slide-right', 'zoom-in', 'rotate'],
     transitions: ['slide-right', 'zoom', 'push', 'dissolve', 'swipe'],
     textAnimations: {
@@ -383,7 +383,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'देखते हैं कितना दम है\nआपमें! 💥',
       question: 'TASK पूरा करो और WINNER बनने का मौका पाओ!',
     },
-    backgrounds: ['winner-celebration', 'purple-cinematic', 'abstract-motion', 'gold-particle', 'winner-celebration'],
+    backgrounds: ['winner-celebration', 'winner-celebration', 'abstract-motion', 'winner-celebration', 'abstract-motion'],
     slideAnimations: ['zoom-out', 'scale', 'rotate', 'slide-up', 'bounce'],
     transitions: ['zoom', 'dissolve', 'slide-left', 'push', 'fade'],
     textAnimations: {

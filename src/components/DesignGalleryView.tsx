@@ -42,11 +42,16 @@ function DesignThumbnailCanvas({ theme }: { theme: DesignThemeConfig }) {
   }, [previewSlide])
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    renderSingleSlide(ctx, previewSlide, 270, 480, 1.85, null)
+    const start = performance.now()
+    const timer = window.setInterval(() => {
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const elapsed = (performance.now() - start) / 1000
+      renderSingleSlide(ctx, previewSlide, 270, 480, 1.4 + (elapsed % 8), null)
+    }, 85)
+    return () => window.clearInterval(timer)
   }, [previewSlide, tick])
 
   return (
