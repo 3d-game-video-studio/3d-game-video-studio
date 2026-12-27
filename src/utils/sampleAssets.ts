@@ -39,78 +39,188 @@ export function createSampleWinnerAvatar(
   rankLabel: string,
 ): string {
   const gender = inferWinnerGender(winnerName)
+
   const avatarArtwork =
     gender === 'female'
       ? `
-      <!-- Girl Back Long Hair -->
-      <path d="M88 158 C84 96 116 62 160 62 C204 62 236 96 232 158 L244 244 C222 254 198 258 160 258 C122 258 98 254 76 244 Z" fill="#1e1b4b"/>
-      <!-- Girl Shoulders / Kurti Outfit -->
-      <path d="M74 298 C78 228 114 202 160 202 C206 202 242 228 246 298 Z" fill="${accentHex}"/>
-      <path d="M134 206 L160 238 L186 206" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
-      <!-- Neck -->
-      <rect x="144" y="176" width="32" height="34" rx="14" fill="#f1b894"/>
-      <!-- Girl Face -->
-      <ellipse cx="160" cy="142" rx="46" ry="50" fill="#f4c19f"/>
-      <!-- Blush cheeks -->
-      <ellipse cx="131" cy="152" rx="8" ry="4.5" fill="#fb7185" fill-opacity="0.35"/>
-      <ellipse cx="189" cy="152" rx="8" ry="4.5" fill="#fb7185" fill-opacity="0.35"/>
-      <!-- Front Parted Hair + Cute Hairband/Clip -->
-      <path d="M112 132 C112 86 140 74 160 74 C180 74 208 86 208 132 C196 108 178 100 160 104 C142 100 124 108 112 132 Z" fill="#1e1b4b"/>
-      <path d="M114 114 Q160 88 206 114" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
-      <!-- Cute Earrings -->
-      <circle cx="114" cy="156" r="4.5" fill="#fbbf24"/>
-      <circle cx="206" cy="156" r="4.5" fill="#fbbf24"/>
-      <!-- Eyes & Eyebrows & Bindi & Smile -->
-      <path d="M132 128 Q140 123 148 127" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
-      <path d="M172 127 Q180 123 188 128" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="141" cy="139" r="5" fill="#0f172a"/>
-      <circle cx="179" cy="139" r="5" fill="#0f172a"/>
-      <circle cx="142.5" cy="137.5" r="1.6" fill="#ffffff"/>
-      <circle cx="180.5" cy="137.5" r="1.6" fill="#ffffff"/>
-      <circle cx="160" cy="126" r="2.6" fill="#e11d48"/>
-      <path d="M146 162 Q160 175 174 162" fill="none" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>`
+      <!-- Soft Studio Back-Hair Volume with 3D Gradient & Rim Sheen -->
+      <path d="M74 176 C68 92 108 46 160 46 C212 46 252 92 246 176 L262 272 C232 288 196 292 160 292 C124 292 88 288 58 272 Z" fill="url(#hair3d)" filter="url(#softDrop)"/>
+      <path d="M84 168 C82 100 116 58 160 58 C204 58 238 100 236 168" fill="none" stroke="#6d4c7d" stroke-width="5" stroke-opacity="0.32" stroke-linecap="round"/>
+
+      <!-- 3D Shaded Outfit (Top + Collar Trim + Shoulder Depth) -->
+      <path d="M56 320 C62 232 104 206 160 206 C216 206 258 232 264 320 Z" fill="url(#outfitGrad)" filter="url(#softDrop)"/>
+      <path d="M126 208 Q160 250 194 208" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M132 210 Q160 242 188 210" fill="url(#skinShadow)" opacity="0.25"/>
+
+      <!-- Neck + Cast Chin Shadow -->
+      <rect x="142" y="176" width="36" height="42" rx="16" fill="url(#neckGrad)"/>
+      <ellipse cx="160" cy="192" rx="22" ry="9" fill="#9a5b3c" fill-opacity="0.38"/>
+
+      <!-- Ears + Gold Pearl Studs -->
+      <ellipse cx="108" cy="144" rx="8" ry="13" fill="url(#skinShadow)"/>
+      <ellipse cx="212" cy="144" rx="8" ry="13" fill="url(#skinShadow)"/>
+      <circle cx="108" cy="155" r="4.5" fill="url(#goldGrad)"/>
+      <circle cx="212" cy="155" r="4.5" fill="url(#goldGrad)"/>
+
+      <!-- 3D Sculpted Face -->
+      <path d="M110 132 C110 86 132 70 160 70 C188 70 210 86 210 132 C210 166 188 192 160 194 C132 192 110 166 110 132 Z" fill="url(#skin3d)" filter="url(#headGlow)"/>
+
+      <!-- Soft 3D Cheek Blush -->
+      <ellipse cx="129" cy="150" rx="12" ry="7" fill="url(#blushGrad)"/>
+      <ellipse cx="191" cy="150" rx="12" ry="7" fill="url(#blushGrad)"/>
+
+      <!-- Front Parted Voluminous Hair + Highlight Strand -->
+      <path d="M107 136 C106 78 134 56 160 56 C186 56 214 78 213 136 C203 108 184 94 164 98 C144 92 120 108 107 136 Z" fill="url(#hair3d)"/>
+      <path d="M116 98 Q144 74 176 82" fill="none" stroke="#9d7bb0" stroke-width="4" stroke-opacity="0.45" stroke-linecap="round"/>
+
+      <!-- Expressive Eyebrows & Upper Eyelashes -->
+      <path d="M126 121 Q138 114 150 120" fill="none" stroke="#24192c" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M170 120 Q182 114 194 121" fill="none" stroke="#24192c" stroke-width="3.2" stroke-linecap="round"/>
+
+      <!-- Realistic Glossy 3D Eyes (Sclera + Brown Iris + Pupil + Specular Glint) -->
+      <ellipse cx="139" cy="134" rx="10" ry="7.5" fill="#ffffff"/>
+      <ellipse cx="181" cy="134" rx="10" ry="7.5" fill="#ffffff"/>
+      <circle cx="139" cy="134" r="6" fill="url(#irisGrad)"/>
+      <circle cx="181" cy="134" r="6" fill="url(#irisGrad)"/>
+      <circle cx="139" cy="134" r="3.1" fill="#09090b"/>
+      <circle cx="181" cy="134" r="3.1" fill="#09090b"/>
+      <circle cx="141.3" cy="131.6" r="2.1" fill="#ffffff"/>
+      <circle cx="183.3" cy="131.6" r="2.1" fill="#ffffff"/>
+      <circle cx="137" cy="136" r="0.9" fill="#ffffff" fill-opacity="0.8"/>
+      <circle cx="179" cy="136" r="0.9" fill="#ffffff" fill-opacity="0.8"/>
+      <path d="M128 131 Q139 124 150 132" fill="none" stroke="#1a1426" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M170 132 Q181 124 192 131" fill="none" stroke="#1a1426" stroke-width="2.6" stroke-linecap="round"/>
+
+      <!-- Subtle Bindi + Soft 3D Nose Shading -->
+      <circle cx="160" cy="121" r="2.5" fill="#e11d48"/>
+      <path d="M160 132 L158 148 Q160 151 164 148" fill="none" stroke="#c88562" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="160" cy="147" rx="4" ry="2.2" fill="#ffe2cc" fill-opacity="0.65"/>
+
+      <!-- Warm 3D Smile with Subtle Lip & Teeth Highlight -->
+      <path d="M145 162 Q160 176 175 162 Q160 165 145 162 Z" fill="#ffffff"/>
+      <path d="M143 161 Q160 156 177 161" fill="none" stroke="#be123c" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M144 162 Q160 178 176 162" fill="none" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>`
       : `
-      <!-- Boy Shoulders / Sporty Jacket -->
-      <path d="M70 298 C74 226 112 200 160 200 C208 200 246 226 250 298 Z" fill="${accentHex}"/>
-      <path d="M130 202 L160 246 L190 202 Z" fill="#ffffff" fill-opacity="0.92"/>
-      <path d="M142 204 L160 232 L178 204" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linejoin="round"/>
-      <!-- Neck -->
-      <rect x="142" y="176" width="36" height="34" rx="14" fill="#e8ae86"/>
-      <!-- Ears -->
-      <ellipse cx="111" cy="144" rx="7" ry="12" fill="#e8ae86"/>
-      <ellipse cx="209" cy="144" rx="7" ry="12" fill="#e8ae86"/>
-      <!-- Boy Face -->
-      <ellipse cx="160" cy="140" rx="46" ry="51" fill="#f0ba94"/>
-      <!-- Stylish Short Quiff Hair -->
-      <path d="M111 136 C108 86 134 62 166 64 C196 66 212 88 209 136 C204 114 190 100 170 98 C144 96 122 108 111 136 Z" fill="#0f172a"/>
-      <path d="M132 76 Q166 56 196 82" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
-      <!-- Eyes, Eyebrows & Confident Smile -->
-      <path d="M130 126 Q140 121 150 125" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M170 125 Q180 121 190 126" fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"/>
-      <circle cx="141" cy="138" r="5" fill="#0f172a"/>
-      <circle cx="179" cy="138" r="5" fill="#0f172a"/>
-      <circle cx="142.5" cy="136.5" r="1.6" fill="#ffffff"/>
-      <circle cx="180.5" cy="136.5" r="1.6" fill="#ffffff"/>
-      <path d="M144 162 Q160 176 176 162" fill="none" stroke="#9a3412" stroke-width="3.6" stroke-linecap="round"/>`
+      <!-- 3D Shaded Hoodie / Layered Casual Jacket -->
+      <path d="M54 320 C60 228 104 202 160 202 C216 202 260 228 266 320 Z" fill="url(#outfitGrad)" filter="url(#softDrop)"/>
+      <path d="M120 204 L160 258 L200 204 Z" fill="#f8fafc"/>
+      <path d="M112 204 Q160 248 208 204" fill="none" stroke="#0f172a" stroke-opacity="0.16" stroke-width="5"/>
+      <path d="M146 218 L146 266 M174 218 L174 266" stroke="#cbd5e1" stroke-width="2.8" stroke-linecap="round"/>
+
+      <!-- Neck + Cast Chin Shadow -->
+      <rect x="140" y="176" width="40" height="42" rx="16" fill="url(#neckGrad)"/>
+      <ellipse cx="160" cy="193" rx="24" ry="10" fill="#8f5133" fill-opacity="0.42"/>
+
+      <!-- 3D Ears -->
+      <ellipse cx="106" cy="142" rx="8.5" ry="14" fill="url(#skinShadow)"/>
+      <ellipse cx="214" cy="142" rx="8.5" ry="14" fill="url(#skinShadow)"/>
+      <path d="M106 136 Q103 142 106 149" fill="none" stroke="#b97553" stroke-width="2"/>
+      <path d="M214 136 Q217 142 214 149" fill="none" stroke="#b97553" stroke-width="2"/>
+
+      <!-- 3D Sculpted Male Face -->
+      <path d="M108 130 C108 82 132 66 160 66 C188 66 212 82 212 130 C212 168 188 194 160 196 C132 194 108 168 108 130 Z" fill="url(#skin3d)" filter="url(#headGlow)"/>
+
+      <!-- Subtle Jaw / Cheekbone Shading -->
+      <ellipse cx="127" cy="152" rx="11" ry="6.5" fill="url(#blushGrad)" opacity="0.55"/>
+      <ellipse cx="193" cy="152" rx="11" ry="6.5" fill="url(#blushGrad)" opacity="0.55"/>
+
+      <!-- 3D Textured Modern Quiff Hair with Volume & Sheen -->
+      <path d="M106 134 C102 74 130 44 168 46 C202 48 218 76 214 134 C208 106 194 92 172 90 C146 88 122 100 106 134 Z" fill="url(#hair3d)" filter="url(#softDrop)"/>
+      <path d="M126 68 Q166 44 198 76" fill="none" stroke="#64748b" stroke-width="5" stroke-opacity="0.4" stroke-linecap="round"/>
+      <path d="M138 78 Q166 64 192 84" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-opacity="0.32" stroke-linecap="round"/>
+
+      <!-- Confident Expressive Eyebrows -->
+      <path d="M124 119 Q138 112 151 118" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+      <path d="M169 118 Q182 112 196 119" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Realistic Glossy 3D Eyes -->
+      <ellipse cx="139" cy="133" rx="10" ry="7.4" fill="#ffffff"/>
+      <ellipse cx="181" cy="133" rx="10" ry="7.4" fill="#ffffff"/>
+      <circle cx="139" cy="133" r="5.9" fill="url(#irisGrad)"/>
+      <circle cx="181" cy="133" r="5.9" fill="url(#irisGrad)"/>
+      <circle cx="139" cy="133" r="3" fill="#09090b"/>
+      <circle cx="181" cy="133" r="3" fill="#09090b"/>
+      <circle cx="141.4" cy="130.6" r="2.1" fill="#ffffff"/>
+      <circle cx="183.4" cy="130.6" r="2.1" fill="#ffffff"/>
+      <circle cx="137" cy="135" r="0.9" fill="#ffffff" fill-opacity="0.75"/>
+      <circle cx="179" cy="135" r="0.9" fill="#ffffff" fill-opacity="0.75"/>
+      <path d="M128 130 Q139 124 150 130" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M170 130 Q181 124 192 130" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- Soft 3D Nose Bridge & Tip -->
+      <path d="M160 128 L158 147 Q160 151 165 147" fill="none" stroke="#bd7a56" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="160" cy="146" rx="4.5" ry="2.4" fill="#ffe2cc" fill-opacity="0.6"/>
+
+      <!-- Warm Confident Smile with Teeth Highlight -->
+      <path d="M143 162 Q160 177 177 162 Q160 165 143 162 Z" fill="#ffffff"/>
+      <path d="M142 162 Q160 158 178 162" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M143 162 Q160 179 177 162" fill="none" stroke="#9a3412" stroke-width="2.8" stroke-linecap="round"/>`
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
     <defs>
-      <radialGradient id="bg" cx="50%" cy="35%" r="72%">
+      <radialGradient id="bg" cx="50%" cy="34%" r="74%">
         <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="68%" stop-color="#f1f5f9"/>
-        <stop offset="100%" stop-color="${accentHex}" stop-opacity="0.28"/>
+        <stop offset="52%" stop-color="#e0f2fe"/>
+        <stop offset="100%" stop-color="${accentHex}" stop-opacity="0.42"/>
       </radialGradient>
       <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#f59e0b"/>
         <stop offset="50%" stop-color="${accentHex}"/>
         <stop offset="100%" stop-color="#0ea5e9"/>
       </linearGradient>
+      <radialGradient id="skin3d" cx="42%" cy="32%" r="68%">
+        <stop offset="0%" stop-color="#ffe1c9"/>
+        <stop offset="52%" stop-color="#f3bc96"/>
+        <stop offset="100%" stop-color="#cf875e"/>
+      </radialGradient>
+      <linearGradient id="skinShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ebad84"/>
+        <stop offset="100%" stop-color="#c47b52"/>
+      </linearGradient>
+      <linearGradient id="neckGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#d58e66"/>
+        <stop offset="100%" stop-color="#ecae85"/>
+      </linearGradient>
+      <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fb7185" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="irisGrad" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#6b3f24"/>
+        <stop offset="100%" stop-color="#1e1108"/>
+      </radialGradient>
+      <linearGradient id="hair3d" x1="20%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#33263e"/>
+        <stop offset="55%" stop-color="#191321"/>
+        <stop offset="100%" stop-color="#0b0810"/>
+      </linearGradient>
+      <linearGradient id="outfitGrad" x1="25%" y1="0%" x2="75%" y2="100%">
+        <stop offset="0%" stop-color="${accentHex}"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="100%" stop-color="#d97706"/>
+      </linearGradient>
+      <filter id="softDrop" x="-12%" y="-12%" width="124%" height="124%">
+        <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.22"/>
+      </filter>
+      <filter id="headGlow" x="-10%" y="-10%" width="120%" height="120%">
+        <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#7c2d12" flood-opacity="0.18"/>
+      </filter>
     </defs>
+
+    <!-- Soft Studio Bokeh Circular Backdrop -->
     <rect width="320" height="320" fill="url(#bg)"/>
+    <circle cx="72" cy="78" r="34" fill="#ffffff" fill-opacity="0.45"/>
+    <circle cx="252" cy="96" r="24" fill="#ffffff" fill-opacity="0.38"/>
+    <circle cx="236" cy="212" r="28" fill="#fef08a" fill-opacity="0.26"/>
+
     ${avatarArtwork}
+
     <circle cx="160" cy="160" r="150" fill="none" stroke="url(#ring)" stroke-width="12"/>
-    <rect x="66" y="250" width="188" height="42" rx="21" fill="${accentHex}" stroke="#ffffff" stroke-width="2.5"/>
-    <text x="160" y="277" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="18" fill="#ffffff">${rankLabel}</text>
+    <rect x="64" y="256" width="192" height="40" rx="20" fill="${accentHex}" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="160" y="282" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="17" fill="#ffffff">${rankLabel}</text>
   </svg>`
   return svgToDataUrl(svg)
 }
