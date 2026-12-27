@@ -29,6 +29,12 @@ export interface DesignThemeConfig {
   previewGradient: string
   accentHex: string
   paletteDots: [string, string, string]
+  hook: {
+    title: string
+    badge: string
+    headline: string
+    question: string
+  }
   backgrounds: [BackgroundPresetId, BackgroundPresetId, BackgroundPresetId, BackgroundPresetId]
   slideAnimations: [SlideAnimationType, SlideAnimationType, SlideAnimationType, SlideAnimationType]
   transitions: [TransitionType, TransitionType, TransitionType, TransitionType]
@@ -82,6 +88,12 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
     previewGradient: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%)',
     accentHex: '#d97706',
     paletteDots: ['#f59e0b', '#1e1b4b', '#7c3aed'],
+    hook: {
+      title: 'Hook: Curiosity 🔥',
+      badge: 'HOOK 1 – CURIOSITY 🔥',
+      headline: '😱 कल रात एक खिलाड़ी ने\nजीते ₹500!',
+      question: 'आज किसकी बारी है?',
+    },
     backgrounds: ['gold-particle', 'trophy-background', 'winner-celebration', 'abstract-motion'],
     slideAnimations: ['bounce', 'zoom-in', 'scale', 'zoom-in'],
     transitions: ['zoom', 'push', 'dissolve', 'fade'],
@@ -133,6 +145,12 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
     previewGradient: 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%)',
     accentHex: '#0284c7',
     paletteDots: ['#0284c7', '#06b6d4', '#0f172a'],
+    hook: {
+      title: 'Hook: Challenge 🎯',
+      badge: 'HOOK 2 – CHALLENGE 🎯',
+      headline: 'सिर्फ एक TASK\nपूरा करो!',
+      question: '₹500 का REWARD तुम्हारा हो सकता है!',
+    },
     backgrounds: ['gaming-neon', 'abstract-motion', 'gaming-neon', 'winner-celebration'],
     slideAnimations: ['slide-left', 'slide-right', 'slide-up', 'slide-down'],
     transitions: ['swipe', 'slide-left', 'push', 'slide-right'],
@@ -184,6 +202,12 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
     previewGradient: 'linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 55%, #fbcfe8 100%)',
     accentHex: '#7c3aed',
     paletteDots: ['#6d28d9', '#db2777', '#f59e0b'],
+    hook: {
+      title: 'Hook: Suspense 👀',
+      badge: 'HOOK 3 – SUSPENSE 👀',
+      headline: 'आज रात खुलेगा किस्मत नहीं,\nWINNER का नाम!',
+      question: 'क्या आप होंगे अगले WINNER?',
+    },
     backgrounds: ['purple-cinematic', 'black-luxury', 'purple-cinematic', 'gold-particle'],
     slideAnimations: ['scale', 'fade-in', 'zoom-out', 'scale'],
     transitions: ['dissolve', 'fade', 'dissolve', 'zoom'],
@@ -235,6 +259,12 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
     previewGradient: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 55%, #fde68a 100%)',
     accentHex: '#059669',
     paletteDots: ['#047857', '#10b981', '#fbbf24'],
+    hook: {
+      title: 'Hook: Urgency ⚡',
+      badge: 'HOOK 4 – URGENCY ⚡',
+      headline: 'आज रात 9 बजे\nहोने वाला है धमाका!',
+      question: 'तैयार हो ₹500 जीतने के TASK के लिए?',
+    },
     backgrounds: ['cash-celebration', 'gold-particle', 'cash-celebration', 'winner-celebration'],
     slideAnimations: ['zoom-in', 'slide-up', 'bounce', 'zoom-in'],
     transitions: ['push', 'swipe', 'zoom', 'slide-left'],
@@ -286,6 +316,12 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
     previewGradient: 'linear-gradient(135deg, #ffedd5 0%, #fed7aa 50%, #fecaca 100%)',
     accentHex: '#ea580c',
     paletteDots: ['#ea580c', '#dc2626', '#f59e0b'],
+    hook: {
+      title: 'Hook: Social Proof 🏆',
+      badge: 'HOOK 5 – SOCIAL PROOF 🏆',
+      headline: 'एक TASK, एक WINNER और\n₹500 का REWARD!',
+      question: 'अगला नाम आपका भी हो सकता है!',
+    },
     backgrounds: ['trophy-background', 'gold-particle', 'black-luxury', 'trophy-background'],
     slideAnimations: ['rotate', 'bounce', 'slide-right', 'rotate'],
     transitions: ['slide-right', 'zoom', 'push', 'swipe'],
@@ -337,6 +373,12 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
     previewGradient: 'linear-gradient(135deg, #fae8ff 0%, #f5d0fe 45%, #bae6fd 100%)',
     accentHex: '#db2777',
     paletteDots: ['#db2777', '#4338ca', '#0d9488'],
+    hook: {
+      title: 'Hook: Direct Challenge 💥',
+      badge: 'HOOK 6 – DIRECT CHALLENGE 💥',
+      headline: 'देखते हैं कितना दम है\nआपमें!',
+      question: 'TASK पूरा करो और WINNER बनने का मौका पाओ!',
+    },
     backgrounds: ['winner-celebration', 'purple-cinematic', 'abstract-motion', 'winner-celebration'],
     slideAnimations: ['zoom-out', 'scale', 'rotate', 'bounce'],
     transitions: ['zoom', 'dissolve', 'slide-left', 'fade'],
@@ -396,18 +438,100 @@ export function createSlidesForDesign(
   const proof5 = createSamplePaymentReceipt('₹500', 'Priya Mahesh Deshmukh', 'UPI-48291065', formatTodayPaymentDateTime(0))
 
   const baseSlides: Slide[] = [
-    // SLIDE 1 – TODAY’S PAYMENT PROOF (with stacked Sent Successfully cards)
+    // SLIDE 1 – UNIQUE HOOK PER DESIGN (HOOK 1..6)
     {
       id: nextId('slide'),
-      title: '1. Today’s Payment Proof',
-      durationSec: 6,
+      title: `1. ${cfg.hook.title}`,
+      durationSec: 3,
       backgroundPreset: cfg.backgrounds[0],
       customBackgroundUrl: null,
       backgroundOverlayOpacity: 0,
       slideAnimation: cfg.slideAnimations[0],
-      slideAnimDuration: 0.65,
+      slideAnimDuration: 0.6,
       slideAnimDelay: 0,
       transition: cfg.transitions[0],
+      transitionDuration: 0.45,
+      decors: [
+        { id: nextId('dec'), kind: cfg.decors.s1Left, x: 18, y: 15, size: 96, rotation: -10, opacity: 0.95, color: cfg.colors.headlineBorder },
+        { id: nextId('dec'), kind: cfg.decors.s1Right, x: 16, y: 85, size: 84, rotation: -8, opacity: 0.92, color: '#10b981' },
+        { id: nextId('dec'), kind: cfg.decors.s2Side, x: 84, y: 85, size: 84, rotation: 10, opacity: 0.92, color: cfg.accentHex },
+      ],
+      images: [
+        {
+          ...createCornerPromoLogo(),
+          x: 82,
+          y: 10,
+          width: 15,
+          height: 8.5,
+        },
+      ],
+      texts: [
+        {
+          id: nextId('txt'),
+          text: cfg.hook.badge,
+          x: 50,
+          y: 25,
+          fontSize: 34,
+          color: cfg.colors.calloutText,
+          fontWeight: 900,
+          fontFamily: cfg.fonts.badge,
+          align: 'center',
+          bgColor: cfg.colors.calloutBg,
+          borderColor: cfg.colors.calloutBorder,
+          glow: false,
+          animation: cfg.textAnimations.cta,
+          animDuration: 0.4,
+          animDelay: 0.05,
+        },
+        {
+          id: nextId('txt'),
+          text: cfg.hook.headline,
+          x: 50,
+          y: 47,
+          fontSize: 54,
+          color: cfg.colors.headlineText,
+          fontWeight: 900,
+          fontFamily: cfg.fonts.display,
+          align: 'center',
+          bgColor: cfg.colors.headlineBg,
+          borderColor: cfg.colors.headlineBorder,
+          glow: false,
+          animation: cfg.textAnimations.headline,
+          animDuration: 0.5,
+          animDelay: 0.25,
+        },
+        {
+          id: nextId('txt'),
+          text: cfg.hook.question,
+          x: 50,
+          y: 71,
+          fontSize: 42,
+          color: cfg.colors.bodyText,
+          fontWeight: 900,
+          fontFamily: cfg.fonts.accent,
+          align: 'center',
+          bgColor: cfg.colors.bodyBg,
+          borderColor: cfg.colors.bodyBorder,
+          glow: false,
+          animation: cfg.textAnimations.sub,
+          animDuration: 0.5,
+          animDelay: 0.6,
+        },
+      ],
+    },
+
+    // SLIDE 2 – TODAY’S PAYMENT PROOF (with stacked Sent Successfully cards)
+    {
+      id: nextId('slide'),
+      title: '2. Today’s Payment Proof',
+      durationSec: 5,
+      backgroundPreset: cfg.backgrounds[1],
+      customBackgroundUrl: null,
+      backgroundOverlayOpacity: 0,
+      slideAnimation: cfg.slideAnimations[1],
+      slideAnimDuration: 0.6,
+      slideAnimDelay: 0,
+      transition: cfg.transitions[1],
       transitionDuration: 0.45,
       decors: [
         { id: nextId('dec'), kind: cfg.decors.s1Left, x: 14, y: 11, size: 78, rotation: -10, opacity: 0.95, color: cfg.colors.headlineBorder },
@@ -433,7 +557,7 @@ export function createSlidesForDesign(
           height: 38,
           borderRadius: 'rounded',
           borderColor: cfg.colors.rowBorders[0],
-          animDelay: 0.35,
+          animDelay: 0.3,
           rotationDeg: -3.0,
         },
         {
@@ -448,7 +572,7 @@ export function createSlidesForDesign(
           height: 38,
           borderRadius: 'rounded',
           borderColor: cfg.colors.rowBorders[1],
-          animDelay: 1.3,
+          animDelay: 1.05,
           rotationDeg: 2.6,
         },
         {
@@ -463,7 +587,7 @@ export function createSlidesForDesign(
           height: 38,
           borderRadius: 'rounded',
           borderColor: cfg.colors.rowBorders[2],
-          animDelay: 2.25,
+          animDelay: 1.8,
           rotationDeg: -1.8,
         },
         {
@@ -478,7 +602,7 @@ export function createSlidesForDesign(
           height: 38,
           borderRadius: 'rounded',
           borderColor: cfg.colors.rowBorders[3],
-          animDelay: 3.2,
+          animDelay: 2.55,
           rotationDeg: 1.6,
         },
         {
@@ -493,7 +617,7 @@ export function createSlidesForDesign(
           height: 38,
           borderRadius: 'rounded',
           borderColor: cfg.colors.rowBorders[4],
-          animDelay: 4.15,
+          animDelay: 3.3,
           rotationDeg: -1.2,
         },
       ],
@@ -552,11 +676,11 @@ export function createSlidesForDesign(
       ],
     },
 
-    // SLIDE 2 – CONGRATULATIONS WINNERS
+    // SLIDE 3 – CONGRATULATIONS WINNERS
     {
       id: nextId('slide'),
-      title: '2. Congratulations Winners',
-      durationSec: 4,
+      title: '3. Congratulations Winners',
+      durationSec: 3,
       backgroundPreset: cfg.backgrounds[1],
       customBackgroundUrl: null,
       backgroundOverlayOpacity: 0,
@@ -626,11 +750,11 @@ export function createSlidesForDesign(
       ],
     },
 
-    // SLIDE 3 – YOUR CHANCE TO WIN
+    // SLIDE 4 – YOUR CHANCE TO WIN
     {
       id: nextId('slide'),
-      title: '3. Your Chance to Win',
-      durationSec: 4,
+      title: '4. Your Chance to Win',
+      durationSec: 3,
       backgroundPreset: cfg.backgrounds[2],
       customBackgroundUrl: null,
       backgroundOverlayOpacity: 0,
@@ -700,10 +824,10 @@ export function createSlidesForDesign(
       ],
     },
 
-    // SLIDE 4 – JOIN TASKWINNERS
+    // SLIDE 5 – JOIN TASKWINNERS
     {
       id: nextId('slide'),
-      title: '4. Join TaskWinners',
+      title: '5. Join TaskWinners',
       durationSec: 4,
       backgroundPreset: cfg.backgrounds[3],
       customBackgroundUrl: null,

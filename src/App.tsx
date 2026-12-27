@@ -446,7 +446,7 @@ export function App() {
             <button
               type="button"
               onClick={handleResetTemplate}
-              title={`Reset ${activeTheme.name} 4-slide design`}
+              title={`Reset ${activeTheme.name} design`}
               className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
