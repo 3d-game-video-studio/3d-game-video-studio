@@ -648,10 +648,10 @@ function drawTextLayer(
 
   // Measure lines for pill or circle badge background & selection box
   const maxWidth = lines.reduce((m, ln) => Math.max(m, ctx.measureText(ln || ' ').width), 0)
-  const padX = 34 * s
-  const padY = 20 * s
-  const circleR = Math.min(w * 0.24, Math.max(maxWidth / 2, (lines.length * lineH) / 2) + 26 * s)
-  const boxW = isCircle ? circleR * 2 : Math.min(w * 0.92, maxWidth + padX * 2)
+  const padX = 40 * s
+  const padY = 24 * s
+  const circleR = Math.min(w * 0.24, Math.max(maxWidth / 2, (lines.length * lineH) / 2) + 28 * s)
+  const boxW = isCircle ? circleR * 2 : Math.min(w * 0.94, maxWidth + padX * 2)
   const boxH = isCircle ? circleR * 2 : lines.length * lineH + padY * 2
   const boxX = isCircle
     ? -circleR
@@ -688,12 +688,18 @@ function drawTextLayer(
         ctx.stroke()
       }
     } else {
-      drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 24 * s)
+      ctx.save()
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.16)'
+      ctx.shadowBlur = 18 * s
+      ctx.shadowOffsetY = 6 * s
+      drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 26 * s)
       ctx.fillStyle = el.bgColor
       ctx.fill()
+      ctx.restore()
       if (el.borderColor && el.borderColor !== 'transparent') {
+        drawRoundedRectPath(ctx, boxX, boxY, boxW, boxH, 26 * s)
         ctx.strokeStyle = el.borderColor
-        ctx.lineWidth = 3.5 * s
+        ctx.lineWidth = 4.5 * s
         ctx.stroke()
       }
     }

@@ -304,8 +304,8 @@ export function SlidePreviewCanvas({
         </span>
       </div>
 
-      <div className="relative flex w-full items-center justify-center">
-        <div className="relative aspect-[9/16] max-h-[54vh] w-auto overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-[0_14px_38px_rgba(15,23,42,0.12)] sm:max-h-[58vh]">
+      <div className="relative flex w-full flex-col items-center justify-center">
+        <div className="relative aspect-[9/16] max-h-[58vh] w-auto overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-[0_14px_38px_rgba(15,23,42,0.12)] sm:max-h-[62vh]">
           <canvas
             ref={canvasRef}
             width={previewW}
@@ -315,12 +315,12 @@ export function SlidePreviewCanvas({
             onPointerUp={handlePointerUp}
             className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
           />
-          {!isPlaying && (
-            <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-slate-200 bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 shadow-xs backdrop-blur-sm">
-              Drag elements on canvas to reposition
-            </div>
-          )}
         </div>
+        {!isPlaying && (
+          <p className="mt-1.5 text-center text-[10px] font-semibold text-slate-500">
+            Drag elements on canvas to reposition
+          </p>
+        )}
       </div>
 
       <div className="mt-3 flex w-full flex-wrap items-center justify-center gap-2">
