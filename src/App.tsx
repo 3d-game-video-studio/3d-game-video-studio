@@ -137,6 +137,20 @@ export function App() {
     })
   }
 
+  const handleUploadWinnerPhoto = (_idx: number, file: File) => {
+    const src = URL.createObjectURL(file)
+    setSlides((prev) =>
+      prev.map((slide) => {
+        const hasWinnerPhoto = slide.images.some((im) => im.kind === 'winner')
+        if (!hasWinnerPhoto) return slide
+        return {
+          ...slide,
+          images: slide.images.map((im) => (im.kind === 'winner' ? { ...im, src } : im)),
+        }
+      }),
+    )
+  }
+
   useEffect(() => {
     void preloadSlideImages(slides)
   }, [slides])
@@ -661,6 +675,7 @@ export function App() {
           timelineZoom={timelineZoom}
           winners={winners}
           onUpdateWinner={handleUpdateWinner}
+          onUploadWinnerPhoto={handleUploadWinnerPhoto}
           onAddWinner={() => handleAddWinnerWithValues('Rahul Mahendra Tiwari', '500')}
           onRemoveWinner={handleRemoveWinner}
           onAutoFillIndianWinners={handleAutoFillIndianWinners}

@@ -1,6 +1,10 @@
 import type { ImageElement, Slide, TextElement } from '../types/editor'
 import { nextId } from '../data/defaultTemplate'
-import { createSamplePaymentReceipt, formatTodayPaymentDateTime } from './sampleAssets'
+import {
+  createSamplePaymentReceipt,
+  createSampleWinnerAvatar,
+  formatTodayPaymentDateTime,
+} from './sampleAssets'
 
 export interface ParsedWinnerEntry {
   name: string
@@ -238,7 +242,7 @@ export function applyWinnersListToSlides(
   })
 
   const updatedTextSlides = slides.map((slide) => {
-    const isWinnerAnnounce = /winners?\s*(list|announcement)/i.test(slide.title)
+    const isWinnerAnnounce = /winners?\s*(list|announcement)|कल के विनर/i.test(slide.title)
     const isWinningTeam = /winning\s*team/i.test(slide.title)
     if (!isWinnerAnnounce && !isWinningTeam) return slide
 
@@ -246,31 +250,38 @@ export function applyWinnersListToSlides(
     const existingWinnerTexts = slide.texts.filter((t) => WINNER_LINE_RE.test(t.text))
 
     const targetList = isWinningTeam ? normalized.slice(0, 2) : normalized
+    const isSinglePhotoSlide = /कल के विनर/i.test(slide.title)
     const nextWinnerRows = targetList.map((w, idx) =>
       buildSyncedWinnerRow(
         idx,
         w,
         targetList.length,
         existingWinnerTexts[idx],
-        isWinningTeam ? 46 : 34,
+        isWinningTeam ? 46 : isSinglePhotoSlide ? 78 : 34,
       ),
     )
 
-    // Keep heading first, winner rows in middle, footer CTA last
-    const heading = nonWinnerTexts[0] ? [nonWinnerTexts[0]] : []
-    const tail = nonWinnerTexts.slice(1)
+    // Keep heading/labels first, winner rows at bottom cleanly
     return {
       ...slide,
-      texts: [...heading, ...nextWinnerRows, ...tail],
+      texts: [...nonWinnerTexts, ...nextWinnerRows],
     }
   })
 
   return syncWinnerNamesToPaymentSlides(updatedTextSlides, normalized)
 }
 
+function getInitials(name: string): string {
+  const parts = (name.trim() || 'W').split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase()
+  }
+  return (parts[0]?.slice(0, 2) ?? 'W').toUpperCase()
+}
+
 /**
- * Syncs winner names & ₹ amounts into zoomed-in sequential
- * Payment Proof cards (one after another at center), using today's live date & time.
+ * Syncs winner names, winner portrait initials (if not custom-uploaded), and ₹ amounts into
+ * Slide 2 (Winner Portrait) + Slide 3 (Payment Proof card(s)), using today's live date & time.
  */
 export function syncWinnerNamesToPaymentSlides(
   slides: Slide[],
@@ -283,71 +294,95 @@ export function syncWinnerNamesToPaymentSlides(
   const borderPalette = ['#10b981', '#f59e0b', '#7c3aed', '#0ea5e9', '#ec4899']
 
   return slides.map((slide) => {
+    const isWinnerSlide = /कल के विनर|winners?\s*(list|announcement)/i.test(slide.title)
     const isPaymentSlide =
-      /payment/i.test(slide.title) || slide.images.some((im) => im.kind === 'payment')
-    if (!isPaymentSlide) return slide
+      /payment|पेमेंट/i.test(slide.title) || slide.images.some((im) => im.kind === 'payment')
 
-    const nonPaymentImages = slide.images.filter((im) => im.kind !== 'payment')
-    const existingPayments = slide.images.filter((im) => im.kind === 'payment')
+    let nextImages = slide.images
+    let nextTexts = slide.texts
 
-    const firstPay = existingPayments[0]
-    const cardW = firstPay?.width ?? 48
-    const cardH = firstPay?.height ?? 34
-    const baseY = firstPay ? Math.max(54, Math.min(68, Math.round(firstPay.y))) : 64
-
-    const slideDur = Math.max(2, slide.durationSec)
-    const startOffset = 0.25
-    const step = Math.max(0.42, (slideDur - 0.85) / winners.length)
-    const stackOffsets = [
-      { dx: -2, dy: -1, rot: -3.0 },
-      { dx: 2, dy: 0, rot: 2.6 },
-      { dx: -1, dy: 1, rot: -1.8 },
-      { dx: 1, dy: 1.5, rot: 1.6 },
-      { dx: 0, dy: 2, rot: -1.2 },
-    ]
-
-    const nextPayments: ImageElement[] = winners.map((w, idx) => {
-      const prev = existingPayments[idx]
-      const upiRef = `UPI-${48291030 + idx * 7}`
-      const dateStr = formatTodayPaymentDateTime((winners.length - idx) * 2)
-      const isUserUploadedPhoto = Boolean(prev && !prev.src.startsWith('data:image/svg+xml'))
-      const animDelay = Number((startOffset + idx * step).toFixed(2))
-      const pose = stackOffsets[idx % stackOffsets.length]
-
-      const safeName = w.name.trim() || 'Winner'
-      const safeAmt = w.amountText === '₹' ? '₹0' : w.amountText
-      return {
-        id: prev?.id ?? `pay-sync-${idx + 1}-${Date.now()}`,
-        kind: 'payment',
-        src: isUserUploadedPhoto
-          ? prev!.src
-          : createSamplePaymentReceipt(safeAmt, safeName, upiRef, dateStr),
-        label: safeName,
-        subLabel: `${safeAmt} • Paytm UPI ✓`,
-        x: 50 + pose.dx,
-        y: baseY + pose.dy,
-        width: cardW,
-        height: cardH,
-        borderRadius: 'rounded',
-        borderColor: prev?.borderColor ?? borderPalette[idx % borderPalette.length],
-        animDelay,
-        rotationDeg: pose.rot,
-      }
-    })
-
-    const nextTexts = slide.texts.map((t) => {
-      if (/TOTAL PAID|कुल पेमेंट/i.test(t.text) && totalPaid > 0) {
+    if (isWinnerSlide) {
+      const firstWinner = winners[0]
+      const safeName = firstWinner.name.trim() || 'Winner'
+      const safeAmt = firstWinner.amountText === '₹' ? '₹500' : firstWinner.amountText
+      nextImages = slide.images.map((im) => {
+        if (im.kind !== 'winner') return im
+        const isSampleSvg = im.src.startsWith('data:image/svg+xml')
         return {
-          ...t,
-          text: `आज कुल पेमेंट: ₹${totalPaid.toLocaleString('en-IN')}+`,
+          ...im,
+          src: isSampleSvg
+            ? createSampleWinnerAvatar(getInitials(safeName), im.borderColor || '#f59e0b', `WINNER ${safeAmt}`)
+            : im.src,
+          label: safeName,
+          subLabel: `${safeAmt} WINNER`,
         }
-      }
-      return t
-    })
+      })
+    }
+
+    if (isPaymentSlide) {
+      const nonPaymentImages = nextImages.filter((im) => im.kind !== 'payment')
+      const existingPayments = nextImages.filter((im) => im.kind === 'payment')
+
+      const firstPay = existingPayments[0]
+      const cardW = firstPay?.width ?? 54
+      const cardH = firstPay?.height ?? 40
+      const baseY = firstPay ? Math.max(54, Math.min(68, Math.round(firstPay.y))) : 63
+
+      const slideDur = Math.max(2, slide.durationSec)
+      const startOffset = 0.25
+      const step = Math.max(0.42, (slideDur - 0.85) / winners.length)
+      const stackOffsets = [
+        { dx: -2, dy: -1, rot: -3.0 },
+        { dx: 2, dy: 0, rot: 2.6 },
+        { dx: -1, dy: 1, rot: -1.8 },
+        { dx: 1, dy: 1.5, rot: 1.6 },
+        { dx: 0, dy: 2, rot: -1.2 },
+      ]
+
+      const nextPayments: ImageElement[] = winners.map((w, idx) => {
+        const prev = existingPayments[idx]
+        const upiRef = `UPI-${48291030 + idx * 7}`
+        const dateStr = formatTodayPaymentDateTime((winners.length - idx) * 2)
+        const isUserUploadedPhoto = Boolean(prev && !prev.src.startsWith('data:image/svg+xml'))
+        const animDelay = winners.length === 1 ? 0.25 : Number((startOffset + idx * step).toFixed(2))
+        const pose = winners.length === 1 ? { dx: 0, dy: 0, rot: 0 } : stackOffsets[idx % stackOffsets.length]
+
+        const safeName = w.name.trim() || 'Winner'
+        const safeAmt = w.amountText === '₹' ? '₹0' : w.amountText
+        return {
+          id: prev?.id ?? `pay-sync-${idx + 1}-${Date.now()}`,
+          kind: 'payment',
+          src: isUserUploadedPhoto
+            ? prev!.src
+            : createSamplePaymentReceipt(safeAmt, safeName, upiRef, dateStr),
+          label: safeName,
+          subLabel: `${safeAmt} • Paytm UPI ✓`,
+          x: 50 + pose.dx,
+          y: baseY + pose.dy,
+          width: cardW,
+          height: cardH,
+          borderRadius: 'rounded',
+          borderColor: prev?.borderColor ?? borderPalette[idx % borderPalette.length],
+          animDelay,
+          rotationDeg: pose.rot,
+        }
+      })
+
+      nextImages = [...nonPaymentImages, ...nextPayments]
+      nextTexts = nextTexts.map((t) => {
+        if (/TOTAL PAID|कुल पेमेंट/i.test(t.text) && totalPaid > 0) {
+          return {
+            ...t,
+            text: `आज कुल पेमेंट: ₹${totalPaid.toLocaleString('en-IN')}+`,
+          }
+        }
+        return t
+      })
+    }
 
     return {
       ...slide,
-      images: [...nonPaymentImages, ...nextPayments],
+      images: nextImages,
       texts: nextTexts,
     }
   })

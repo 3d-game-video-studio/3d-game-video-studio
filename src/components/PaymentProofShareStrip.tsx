@@ -198,7 +198,13 @@ export function PaymentProofShareStrip({ slides, winners }: PaymentProofShareStr
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      <div
+        className={`grid gap-3 ${
+          cards.length === 1
+            ? 'max-w-xs grid-cols-1'
+            : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
+        }`}
+      >
         {cards.map((card) => {
           const note = statusMap[card.idx]
           const isBusy = busyIdx === card.idx

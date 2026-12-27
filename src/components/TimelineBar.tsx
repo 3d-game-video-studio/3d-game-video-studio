@@ -1,4 +1,4 @@
-import { Check, GripVertical, Image, Music, Plus, RefreshCw, Trash2, Trophy, Type, ZoomIn, ZoomOut, ArrowLeftRight } from 'lucide-react'
+import { Check, GripVertical, Image, Music, Plus, RefreshCw, Trash2, Trophy, Type, Upload, ZoomIn, ZoomOut, ArrowLeftRight } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { BACKGROUND_PRESETS } from '../data/defaultTemplate'
 import type { MusicTrack, SelectedElementRef, Slide } from '../types/editor'
@@ -16,6 +16,7 @@ interface TimelineBarProps {
   timelineZoom: number
   winners: ParsedWinnerEntry[]
   onUpdateWinner: (idx: number, patch: { name?: string; amount?: string }) => void
+  onUploadWinnerPhoto: (idx: number, file: File) => void
   onAddWinner: () => void
   onRemoveWinner: (idx: number) => void
   onAutoFillIndianWinners: () => void
@@ -40,6 +41,7 @@ export function TimelineBar({
   timelineZoom,
   winners,
   onUpdateWinner,
+  onUploadWinnerPhoto,
   onAddWinner,
   onRemoveWinner,
   onAutoFillIndianWinners,
@@ -499,7 +501,13 @@ export function TimelineBar({
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div
+            className={`grid gap-2 ${
+              winners.length === 1
+                ? 'max-w-md grid-cols-1'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
+            }`}
+          >
             {winners.map((w, idx) => (
               <div
                 key={`tl-winner-${idx}`}
@@ -527,6 +535,22 @@ export function TimelineBar({
                     className="w-12 bg-transparent py-1 pl-0.5 text-xs font-bold text-emerald-800 outline-none"
                   />
                 </div>
+                <label
+                  title="विजेत्याचा फोटो अपलोड करा (Slide 2)"
+                  className="cursor-pointer rounded border border-sky-200 bg-sky-50 p-1 text-sky-700 hover:bg-sky-100"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    aria-label={`Upload Winner ${idx + 1} Photo`}
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) onUploadWinnerPhoto(idx, f)
+                    }}
+                  />
+                </label>
                 <button
                   type="button"
                   disabled={winners.length <= 1}
