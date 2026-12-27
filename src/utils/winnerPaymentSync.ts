@@ -299,14 +299,15 @@ export function syncWinnerNamesToPaymentSlides(
       const safeAmt = firstWinner.amountText === '₹' ? '₹500' : firstWinner.amountText
       nextImages = slide.images.map((im) => {
         if (im.kind !== 'winner') return im
-        const isSampleSvg = im.src.startsWith('data:image/svg+xml')
+        const isBuiltInWinner =
+          im.src.startsWith('data:image/svg+xml') || /^\.\/winner-(?:boy|girl)-\d+\.jpg$/.test(im.src)
         return {
           ...im,
-          src: isSampleSvg
+          src: isBuiltInWinner
             ? createSampleWinnerAvatar(safeName, im.borderColor || '#f59e0b', `WINNER ${safeAmt}`)
             : im.src,
-          label: safeName,
-          subLabel: `${safeAmt} WINNER`,
+          label: '',
+          subLabel: '',
         }
       })
     }

@@ -331,7 +331,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'एक TASK, एक WINNER और\n₹500 का REWARD! 🏆',
       question: 'अगला नाम आपका भी हो सकता है!',
     },
-    commentWord: 'CASH',
+    commentWord: 'TASK',
     backgrounds: ['trophy-background', 'trophy-background', 'trophy-background', 'trophy-background', 'trophy-background'],
     slideAnimations: ['rotate', 'bounce', 'slide-right', 'zoom-in', 'rotate'],
     transitions: ['slide-right', 'zoom', 'push', 'dissolve', 'swipe'],
@@ -389,7 +389,7 @@ export const DESIGN_THEMES: DesignThemeConfig[] = [
       headline: 'देखते हैं कितना दम है\nआपमें! 💥',
       question: 'TASK पूरा करो और WINNER बनने का मौका पाओ!',
     },
-    commentWord: 'JOIN',
+    commentWord: 'REWARD',
     backgrounds: ['winner-celebration', 'winner-celebration', 'abstract-motion', 'winner-celebration', 'abstract-motion'],
     slideAnimations: ['zoom-out', 'scale', 'rotate', 'slide-up', 'bounce'],
     transitions: ['zoom', 'dissolve', 'slide-left', 'push', 'fade'],
@@ -543,12 +543,12 @@ export function createSlidesForDesign(
           id: nextId('img'),
           kind: 'winner',
           src: winnerPhoto,
-          label: winnerName,
-          subLabel: `${winnerAmt} WINNER`,
+          label: '',
+          subLabel: '',
           x: 50,
           y: 44,
-          width: 35,
-          height: 19.7,
+          width: 38,
+          height: 21.4,
           borderRadius: 'circle',
           borderColor: cfg.colors.headlineBorder,
           animDelay: 0.15,
@@ -821,7 +821,7 @@ export function createSlidesForDesign(
       ],
     },
 
-    // SLIDE 5 – अधिक जानकारी के लिए कमेंट करें – (GAME / PLAY / MONEY / WIN / CASH / JOIN)
+    // SLIDE 5 – अधिक जानकारी के लिए कमेंट करें – ${cfg.commentWord}
     {
       id: nextId('slide'),
       title: `5. कमेंट करें ${cfg.commentWord}`,
@@ -868,7 +868,7 @@ export function createSlidesForDesign(
         },
         {
           id: nextId('txt'),
-          text: 'आपको गेम की पूरी जानकारी\nदे दी जाएगी।',
+          text: 'आपको पूरी जानकारी\nदे दी जाएगी।',
           x: 50,
           y: 55,
           fontSize: 44,

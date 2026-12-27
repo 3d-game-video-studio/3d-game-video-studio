@@ -39,7 +39,13 @@ export function loadCachedImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 export async function preloadSlideImages(slides: Slide[]): Promise<void> {
-  const urls = new Set<string>(['./promo-logo.jpg'])
+  const urls = new Set<string>([
+    './promo-logo.jpg',
+    './winner-girl-1.jpg',
+    './winner-girl-2.jpg',
+    './winner-boy-1.jpg',
+    './winner-boy-2.jpg',
+  ])
   for (const s of slides) {
     if (s.customBackgroundUrl) urls.add(s.customBackgroundUrl)
     for (const img of s.images) {

@@ -219,6 +219,9 @@ export function DesignGalleryView({
                     <span className="inline-block rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
                       {theme.animStyleBadge}
                     </span>
+                    <span className="inline-block rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                      Comment: {theme.commentWord}
+                    </span>
                   </div>
                   <p className="mt-1 line-clamp-2 text-[11px] text-slate-500">
                     {theme.description}
