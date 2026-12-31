@@ -776,23 +776,24 @@ function drawBottomDisclaimer(ctx: CanvasRenderingContext2D, w: number, h: numbe
   const s = w / 1080
   const fontPx = Math.max(4, Math.round(16 * s))
   const lineH = fontPx * 1.32
-  const maxTextW = w - 48 * s
+  const marginX = 24 * s
+  const boxW = w - marginX * 2
+  const maxTextW = boxW - 36 * s
 
   ctx.save()
   ctx.font = `600 ${fontPx}px "Poppins", "Noto Sans Devanagari", system-ui, sans-serif`
   const lines = wrapDisclaimerLines(ctx, VIDEO_BOTTOM_DISCLAIMER, maxTextW)
   const padY = 10 * s
   const stripH = lines.length * lineH + padY * 2
-  const topY = h - stripH
+  const bottomOffset = 68 * s
+  const topY = h - stripH - bottomOffset
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.90)'
-  ctx.fillRect(0, topY, w, stripH)
+  drawRoundedRectPath(ctx, marginX, topY, boxW, stripH, 14 * s)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
+  ctx.fill()
 
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)'
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)'
   ctx.lineWidth = Math.max(1, 1.5 * s)
-  ctx.beginPath()
-  ctx.moveTo(0, topY)
-  ctx.lineTo(w, topY)
   ctx.stroke()
 
   ctx.fillStyle = '#0f172a'

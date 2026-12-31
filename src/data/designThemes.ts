@@ -617,9 +617,9 @@ export function createSlidesForDesign(
           label: winnerName,
           subLabel: `${winnerAmt} • Paytm UPI ✓`,
           x: 50,
-          y: 57,
+          y: 55.5,
           width: 54,
-          height: 38,
+          height: 36,
           borderRadius: 'rounded',
           borderColor: cfg.colors.rowBorders[0],
           animDelay: 0.25,
@@ -665,7 +665,7 @@ export function createSlidesForDesign(
           id: nextId('txt'),
           text: `आज कुल पेमेंट: ${winnerAmt}+`,
           x: 50,
-          y: 88,
+          y: 86,
           fontSize: 40,
           color: cfg.colors.ctaText,
           fontWeight: 900,
@@ -696,8 +696,8 @@ export function createSlidesForDesign(
       transitionDuration: 0.45,
       decors: [
         { id: nextId('dec'), kind: cfg.decors.s3Top, x: 14, y: 12, size: 78, rotation: -10, opacity: 0.94, color: cfg.accentHex },
-        { id: nextId('dec'), kind: cfg.decors.s3Side, x: 14, y: 89, size: 72, rotation: -12, opacity: 0.9, color: cfg.colors.headlineBorder },
-        { id: nextId('dec'), kind: cfg.decors.s3Side, x: 86, y: 89, size: 72, rotation: 12, opacity: 0.9, color: cfg.colors.ctaBg },
+        { id: nextId('dec'), kind: cfg.decors.s3Side, x: 14, y: 84, size: 70, rotation: -12, opacity: 0.9, color: cfg.colors.headlineBorder },
+        { id: nextId('dec'), kind: cfg.decors.s3Side, x: 86, y: 84, size: 70, rotation: 12, opacity: 0.9, color: cfg.colors.ctaBg },
       ],
       images: [
         {
@@ -812,8 +812,8 @@ export function createSlidesForDesign(
       transitionDuration: 0.4,
       decors: [
         { id: nextId('dec'), kind: cfg.decors.s4Top, x: 20, y: 15, size: 112, rotation: -8, opacity: 0.95, color: cfg.colors.headlineBorder },
-        { id: nextId('dec'), kind: cfg.decors.s4Left, x: 16, y: 85, size: 88, rotation: -12, opacity: 0.9, color: cfg.accentHex },
-        { id: nextId('dec'), kind: cfg.decors.s4Right, x: 84, y: 85, size: 84, rotation: 8, opacity: 0.92, color: '#10b981' },
+        { id: nextId('dec'), kind: cfg.decors.s4Left, x: 16, y: 82, size: 84, rotation: -12, opacity: 0.9, color: cfg.accentHex },
+        { id: nextId('dec'), kind: cfg.decors.s4Right, x: 84, y: 82, size: 80, rotation: 8, opacity: 0.92, color: '#10b981' },
       ],
       images: [
         {
