@@ -133,7 +133,7 @@ export function App() {
         name: freshNames[idx] ?? w.name,
         amount: w.amount,
       }))
-      return applyWinnersListToSlides(prev, updated)
+      return applyWinnersListToSlides(prev, updated, { forceFreshFaces: true })
     })
   }
 
@@ -257,7 +257,7 @@ export function App() {
     musicCtrlRef.current?.stop()
     setIsAudioSoloPlaying(false)
     setSelectedDesignId(designId)
-    setSlides(createSlidesForDesign(designId, galleryDurationSec))
+    setSlides(createSlidesForDesign(designId, galleryDurationSec, { freshWinner: true }))
     setSelectedSlideIndex(0)
     setSelectedElement(null)
     setCurrentTimeSec(0)
@@ -345,7 +345,7 @@ export function App() {
     musicCtrlRef.current?.stop()
     setIsAudioSoloPlaying(false)
     const activeId = selectedDesignId ?? 'golden-crown'
-    setSlides(createSlidesForDesign(activeId, galleryDurationSec))
+    setSlides(createSlidesForDesign(activeId, galleryDurationSec, { freshWinner: true }))
     setSelectedSlideIndex(0)
     setSelectedElement(null)
     setCurrentTimeSec(0)

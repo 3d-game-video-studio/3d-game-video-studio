@@ -12,7 +12,7 @@ export interface ParsedWinnerEntry {
   numericAmount: number
 }
 
-const INDIAN_WINNER_NAMES: string[] = [
+const CURATED_INDIAN_WINNER_NAMES: string[] = [
   'Pooja Amol Patil',
   'Kiran Raju Ganjave',
   'Sneha Pravin Kulkarni',
@@ -117,8 +117,109 @@ const INDIAN_WINNER_NAMES: string[] = [
   'Vikram Anil Joshi',
 ]
 
-// Strictly in-memory set tracking every name already used in this session (never repeats until pool finishes)
+// Expand pool to 350+ realistic 3-word Indian full names (First + Father + Surname)
+const EXTRA_FEMALE_FIRST = [
+  'Aarti', 'Aditi', 'Akanksha', 'Amruta', 'Ananya', 'Anjali', 'Archana', 'Asha', 'Ashwini', 'Avani',
+  'Bhavna', 'Deepali', 'Divya', 'Gauri', 'Gayatri', 'Harshada', 'Ishita', 'Janvi', 'Jyoti', 'Kajal',
+  'Kavita', 'Kavya', 'Khushi', 'Kirti', 'Komal', 'Kriti', 'Madhuri', 'Manisha', 'Mansi', 'Mayuri',
+  'Meera', 'Monika', 'Muskan', 'Nandini', 'Navya', 'Neha', 'Nidhi', 'Nikita', 'Pallavi', 'Payal',
+  'Pooja', 'Prajakta', 'Pranjal', 'Pratiksha', 'Priya', 'Priyanka', 'Radha', 'Rani', 'Rasika', 'Reena',
+  'Rhea', 'Ritika', 'Riya', 'Rohini', 'Roshni', 'Rupali', 'Rutuja', 'Sakshi', 'Samiksha', 'Sanika',
+  'Sayali', 'Seema', 'Sheetal', 'Shilpa', 'Shivani', 'Shraddha', 'Shravani', 'Shreya', 'Shruti', 'Shweta',
+  'Simran', 'Smita', 'Sneha', 'Snehal', 'Sonal', 'Sonali', 'Suhani', 'Sujata', 'Sunita', 'Supriya',
+  'Swati', 'Tanvi', 'Tejaswini', 'Trupti', 'Vaidehi', 'Vaishali', 'Vandana', 'Varsha', 'Vidhi', 'Yogita',
+]
+const EXTRA_MALE_FIRST = [
+  'Aarav', 'Abhishek', 'Aditya', 'Ajinkya', 'Akash', 'Amit', 'Amol', 'Aniket', 'Ankur', 'Arjun',
+  'Ashish', 'Atharva', 'Bhavesh', 'Chaitanya', 'Chetan', 'Darshan', 'Deepak', 'Devendra', 'Dhananjay', 'Dinesh',
+  'Ganesh', 'Gaurav', 'Girish', 'Harsh', 'Harshad', 'Hemant', 'Hrishikesh', 'Jatin', 'Karan', 'Karthik',
+  'Kaustubh', 'Ketan', 'Kiran', 'Kishor', 'Kunal', 'Mahesh', 'Mandar', 'Manish', 'Mayur', 'Milind',
+  'Mohit', 'Nikhil', 'Nilesh', 'Nitin', 'Omkar', 'Onkar', 'Pankaj', 'Parag', 'Pradeep', 'Pramod',
+  'Pranav', 'Prasad', 'Prashant', 'Pratik', 'Pravin', 'Rahul', 'Rajesh', 'Rakesh', 'Ramesh', 'Rishabh',
+  'Ritesh', 'Rohan', 'Rohit', 'Rushikesh', 'Rutvik', 'Sachin', 'Sagar', 'Sameer', 'Sandeep', 'Sanket',
+  'Santosh', 'Sarvesh', 'Saurabh', 'Shantanu', 'Shubham', 'Siddharth', 'Soham', 'Sumit', 'Sunil', 'Suraj',
+  'Suresh', 'Swapnil', 'Tanmay', 'Tarun', 'Tejas', 'Tushar', 'Umesh', 'Vaibhav', 'Varun', 'Vijay',
+  'Vikram', 'Vinayak', 'Vishal', 'Vivek', 'Yash', 'Yogesh',
+]
+const EXTRA_FATHER_NAMES = [
+  'Anil', 'Arvind', 'Ashok', 'Babasaheb', 'Balasaheb', 'Chandrakant', 'Dattatray', 'Deepak', 'Dilip', 'Dinesh',
+  'Eknath', 'Ganesh', 'Govind', 'Hemant', 'Jagdish', 'Jayant', 'Kailas', 'Kiran', 'Kishor', 'Laxman',
+  'Madhukar', 'Mahendra', 'Mahesh', 'Manohar', 'Mohan', 'Narayan', 'Nitin', 'Pandurang', 'Prabhakar', 'Pradeep',
+  'Prakash', 'Pramod', 'Pravin', 'Rajendra', 'Rajesh', 'Rakesh', 'Ramakant', 'Ramesh', 'Ravindra', 'Sadanand',
+  'Sanjay', 'Santosh', 'Satish', 'Sharad', 'Shivaji', 'Shrikant', 'Subhash', 'Sudhir', 'Suhas', 'Sunil',
+  'Suresh', 'Tukaram', 'Uday', 'Vasant', 'Vijay', 'Vikram', 'Vinod', 'Vishnu', 'Vitthal', 'Yogesh',
+]
+const EXTRA_SURNAMES = [
+  'Patil', 'Kulkarni', 'Deshmukh', 'Joshi', 'Shinde', 'Pawar', 'Jadhav', 'More', 'Kadam', 'Sawant',
+  'Bhosale', 'Kale', 'Gokhale', 'Chavan', 'Salunkhe', 'Jagtap', 'Thorat', 'Kumbhar', 'Shelke', 'Rane',
+  'Suryawanshi', 'Marathe', 'Gadgil', 'Mundhe', 'Raut', 'Patankar', 'Khot', 'Patwardhan', 'Bansode', 'Naik',
+  'Mane', 'Phadke', 'Ganjave', 'Deshpande', 'Apte', 'Bhave', 'Chaudhari', 'Gaikwad', 'Ghodke', 'Ingale',
+  'Kamble', 'Kshirsagar', 'Lokhande', 'Mahajan', 'Mali', 'Narkhede', 'Nikam', 'Panchal', 'Pardeshi', 'Sonawane',
+  'Tambe', 'Thakur', 'Waghmare', 'Zambre', 'Sharma', 'Verma', 'Gupta', 'Tiwari', 'Mishra', 'Nair',
+]
+
+function buildExpandedIndianWinnerPool(): string[] {
+  const seen = new Set<string>(CURATED_INDIAN_WINNER_NAMES.map((n) => n.toLowerCase()))
+  const list = [...CURATED_INDIAN_WINNER_NAMES]
+  const totalGenerated = 260
+  for (let i = 0; i < totalGenerated; i += 1) {
+    const isFemale = i % 2 === 0
+    const first = isFemale
+      ? EXTRA_FEMALE_FIRST[(i * 7 + 3) % EXTRA_FEMALE_FIRST.length]
+      : EXTRA_MALE_FIRST[(i * 11 + 5) % EXTRA_MALE_FIRST.length]
+    const father = EXTRA_FATHER_NAMES[(i * 13 + 7) % EXTRA_FATHER_NAMES.length]
+    const surname = EXTRA_SURNAMES[(i * 17 + 9) % EXTRA_SURNAMES.length]
+    if (first.toLowerCase() === father.toLowerCase()) continue
+    const fullName = `${first} ${father} ${surname}`
+    const key = fullName.toLowerCase()
+    if (!seen.has(key)) {
+      seen.add(key)
+      list.push(fullName)
+    }
+  }
+  return list
+}
+
+const INDIAN_WINNER_NAMES: string[] = buildExpandedIndianWinnerPool()
+
+// Persistent browser history of already-shown winner names so daily videos never repeat a name until pool finishes
+const USED_NAMES_STORAGE_KEY = 'svs_used_winner_names_v1'
 const usedIndianNames = new Set<string>()
+let usedNamesLoaded = false
+
+function loadUsedNamesSet(): Set<string> {
+  if (!usedNamesLoaded) {
+    usedNamesLoaded = true
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(USED_NAMES_STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          if (Array.isArray(parsed)) {
+            for (const item of parsed) {
+              if (typeof item === 'string' && item.trim()) {
+                usedIndianNames.add(item.trim().toLowerCase())
+              }
+            }
+          }
+        }
+      }
+    } catch {
+      // Ignore storage read errors in restricted contexts
+    }
+  }
+  return usedIndianNames
+}
+
+function saveUsedNamesSet(set: Set<string>): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(USED_NAMES_STORAGE_KEY, JSON.stringify(Array.from(set)))
+    }
+  } catch {
+    // Ignore storage write errors in restricted contexts
+  }
+}
 
 function shuffleCopy<T>(items: T[]): T[] {
   const arr = [...items]
@@ -129,31 +230,37 @@ function shuffleCopy<T>(items: T[]): T[] {
   return arr
 }
 
-export function pickNextUniqueIndianNames(count: number, currentNames: string[]): string[] {
+export function pickNextUniqueIndianNames(count: number, currentNames: string[] = []): string[] {
+  const used = loadUsedNamesSet()
   const currentSet = new Set(currentNames.map((n) => n.trim().toLowerCase()).filter(Boolean))
   for (const name of currentNames) {
-    const trimmed = name.trim()
-    if (trimmed) usedIndianNames.add(trimmed)
+    const trimmed = name.trim().toLowerCase()
+    if (trimmed) used.add(trimmed)
   }
 
   let available = INDIAN_WINNER_NAMES.filter(
-    (name) => !usedIndianNames.has(name) && !currentSet.has(name.toLowerCase()),
+    (name) => !used.has(name.toLowerCase()) && !currentSet.has(name.toLowerCase()),
   )
 
   if (available.length < count) {
-    usedIndianNames.clear()
+    used.clear()
     for (const name of currentNames) {
-      const trimmed = name.trim()
-      if (trimmed) usedIndianNames.add(trimmed)
+      const trimmed = name.trim().toLowerCase()
+      if (trimmed) used.add(trimmed)
     }
     available = INDIAN_WINNER_NAMES.filter((name) => !currentSet.has(name.toLowerCase()))
   }
 
   const chosen = shuffleCopy(available).slice(0, count)
   for (const name of chosen) {
-    usedIndianNames.add(name)
+    used.add(name.toLowerCase())
   }
+  saveUsedNamesSet(used)
   return chosen
+}
+
+export function pickFreshWinnerForNewVideo(): string {
+  return pickNextUniqueIndianNames(1)[0] ?? 'Pooja Amol Patil'
 }
 
 const WINNER_LINE_RE = /^\s*(?:\d+[.)]\s*)?(.*?)\s*[—–-]+\s*₹\s*([\d,]*)\s*$/
@@ -232,6 +339,7 @@ function buildSyncedWinnerRow(
 export function applyWinnersListToSlides(
   slides: Slide[],
   winners: Array<{ name: string; amount: string }>,
+  options?: { forceFreshFaces?: boolean },
 ): Slide[] {
   const normalized: ParsedWinnerEntry[] = winners.map((w) => {
     const cleanName = w.name
@@ -268,7 +376,7 @@ export function applyWinnersListToSlides(
     }
   })
 
-  return syncWinnerNamesToPaymentSlides(updatedTextSlides, normalized)
+  return syncWinnerNamesToPaymentSlides(updatedTextSlides, normalized, options)
 }
 
 /**
@@ -278,6 +386,7 @@ export function applyWinnersListToSlides(
 export function syncWinnerNamesToPaymentSlides(
   slides: Slide[],
   explicitWinners?: ParsedWinnerEntry[],
+  options?: { forceFreshFaces?: boolean },
 ): Slide[] {
   const winners = explicitWinners && explicitWinners.length > 0 ? explicitWinners : parseWinnersFromSlides(slides)
   if (winners.length === 0) return slides
@@ -304,7 +413,10 @@ export function syncWinnerNamesToPaymentSlides(
         return {
           ...im,
           src: isBuiltInWinner
-            ? createSampleWinnerAvatar(safeName, im.borderColor || '#f59e0b', `WINNER ${safeAmt}`)
+            ? createSampleWinnerAvatar(safeName, im.borderColor || '#f59e0b', `WINNER ${safeAmt}`, {
+                currentSrc: im.src,
+                forceFreshFace: options?.forceFreshFaces,
+              })
             : im.src,
           label: '',
           subLabel: '',

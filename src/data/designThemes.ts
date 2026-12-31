@@ -13,7 +13,7 @@ import {
   createSampleWinnerAvatar,
   formatTodayPaymentDateTime,
 } from '../utils/sampleAssets'
-import { syncWinnerNamesToPaymentSlides } from '../utils/winnerPaymentSync'
+import { syncWinnerNamesToPaymentSlides, pickFreshWinnerForNewVideo } from '../utils/winnerPaymentSync'
 
 export type DesignThemeId =
   | 'golden-crown'
@@ -433,11 +433,16 @@ export function getDesignThemeById(id: DesignThemeId): DesignThemeConfig {
 export function createSlidesForDesign(
   themeId: DesignThemeId,
   targetDurationSec = 18,
+  options?: { freshWinner?: boolean },
 ): Slide[] {
   const cfg = getDesignThemeById(themeId)
-  const winnerName = 'Pooja Amol Patil'
+  const useFresh = Boolean(options?.freshWinner)
+  const winnerName = useFresh ? pickFreshWinnerForNewVideo() : 'Pooja Amol Patil'
   const winnerAmt = '₹500'
-  const winnerPhoto = createSampleWinnerAvatar(winnerName, cfg.accentHex, `WINNER ${winnerAmt}`)
+  const winnerPhoto = createSampleWinnerAvatar(winnerName, cfg.accentHex, `WINNER ${winnerAmt}`, {
+    forceFreshFace: useFresh,
+    previewOnly: !useFresh,
+  })
   const proof1 = createSamplePaymentReceipt(winnerAmt, winnerName, 'UPI-48291038', formatTodayPaymentDateTime(2))
 
   const baseSlides: Slide[] = [

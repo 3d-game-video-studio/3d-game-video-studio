@@ -1,4 +1,5 @@
 import type { Slide } from '../types/editor'
+import { BOY_AVATAR_URLS, GIRL_AVATAR_URLS } from './sampleAssets'
 
 const imageMap = new Map<string, HTMLImageElement>()
 const pendingMap = new Map<string, Promise<HTMLImageElement | null>>()
@@ -39,13 +40,7 @@ export function loadCachedImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 export async function preloadSlideImages(slides: Slide[]): Promise<void> {
-  const urls = new Set<string>([
-    './promo-logo.jpg',
-    './winner-girl-1.jpg',
-    './winner-girl-2.jpg',
-    './winner-boy-1.jpg',
-    './winner-boy-2.jpg',
-  ])
+  const urls = new Set<string>(['./promo-logo.jpg'])
   for (const s of slides) {
     if (s.customBackgroundUrl) urls.add(s.customBackgroundUrl)
     for (const img of s.images) {
@@ -53,4 +48,7 @@ export async function preloadSlideImages(slides: Slide[]): Promise<void> {
     }
   }
   await Promise.all(Array.from(urls).map((u) => loadCachedImage(u)))
+  for (const url of [...GIRL_AVATAR_URLS, ...BOY_AVATAR_URLS]) {
+    if (!imageMap.has(url)) void loadCachedImage(url)
+  }
 }

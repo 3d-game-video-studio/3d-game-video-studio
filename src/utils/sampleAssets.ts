@@ -33,19 +33,115 @@ export function inferWinnerGender(winnerName: string): 'female' | 'male' {
   return 'male'
 }
 
+export const GIRL_AVATAR_URLS = [
+  './winner-girl-1.jpg',
+  './winner-girl-2.jpg',
+  './winner-girl-3.jpg',
+  './winner-girl-4.jpg',
+  './winner-girl-5.jpg',
+  './winner-girl-6.jpg',
+  './winner-girl-7.jpg',
+  './winner-girl-8.jpg',
+] as const
+
+export const BOY_AVATAR_URLS = [
+  './winner-boy-1.jpg',
+  './winner-boy-2.jpg',
+  './winner-boy-3.jpg',
+  './winner-boy-4.jpg',
+  './winner-boy-5.jpg',
+  './winner-boy-6.jpg',
+  './winner-boy-7.jpg',
+  './winner-boy-8.jpg',
+] as const
+
+const USED_FACES_STORAGE_KEY = 'svs_used_winner_faces_v1'
+const usedFacesMemory = new Set<string>()
+let usedFacesLoaded = false
+
+function loadUsedFacesSet(): Set<string> {
+  if (!usedFacesLoaded) {
+    usedFacesLoaded = true
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(USED_FACES_STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          if (Array.isArray(parsed)) {
+            for (const item of parsed) {
+              if (typeof item === 'string' && item) usedFacesMemory.add(item)
+            }
+          }
+        }
+      }
+    } catch {
+      // Ignore storage read errors in restricted contexts
+    }
+  }
+  return usedFacesMemory
+}
+
+function saveUsedFacesSet(set: Set<string>): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(USED_FACES_STORAGE_KEY, JSON.stringify(Array.from(set)))
+    }
+  } catch {
+    // Ignore storage write errors in restricted contexts
+  }
+}
+
+function inferGenderFromAvatarUrl(url?: string): 'female' | 'male' | null {
+  if (!url) return null
+  if (url.includes('winner-girl-')) return 'female'
+  if (url.includes('winner-boy-')) return 'male'
+  return null
+}
+
+export function pickNextUniqueAvatarForGender(
+  gender: 'female' | 'male',
+  excludeSrc?: string,
+): string {
+  const pool: readonly string[] = gender === 'female' ? GIRL_AVATAR_URLS : BOY_AVATAR_URLS
+  const used = loadUsedFacesSet()
+
+  let available = pool.filter((u) => !used.has(u) && u !== excludeSrc)
+  if (available.length === 0) {
+    // All 8 portraits of this gender have been shown — reset only this gender's used list
+    for (const u of pool) used.delete(u)
+    available = pool.filter((u) => u !== excludeSrc)
+  }
+
+  const picked = available[Math.floor(Math.random() * available.length)] ?? pool[0]
+  used.add(picked)
+  saveUsedFacesSet(used)
+  return picked
+}
+
+export interface WinnerAvatarOptions {
+  currentSrc?: string
+  forceFreshFace?: boolean
+  previewOnly?: boolean
+}
+
 export function createSampleWinnerAvatar(
   winnerName: string,
   _accentHex: string,
   _rankLabel: string,
+  options?: WinnerAvatarOptions,
 ): string {
   const gender = inferWinnerGender(winnerName)
-  const cleanName = winnerName.trim()
-  let hash = 0
-  for (let i = 0; i < cleanName.length; i += 1) {
-    hash += cleanName.charCodeAt(i)
+  if (options?.previewOnly) {
+    return gender === 'female' ? GIRL_AVATAR_URLS[0] : BOY_AVATAR_URLS[0]
   }
-  const variant = (hash % 2) + 1
-  return gender === 'female' ? `./winner-girl-${variant}.jpg` : `./winner-boy-${variant}.jpg`
+
+  const currentSrc = options?.currentSrc
+  const currentGender = inferGenderFromAvatarUrl(currentSrc)
+  if (!options?.forceFreshFace && currentSrc && currentGender === gender) {
+    return currentSrc
+  }
+
+  return pickNextUniqueAvatarForGender(gender, currentSrc)
 }
 
 export function formatTodayPaymentDateTime(offsetMinutes = 0): string {
