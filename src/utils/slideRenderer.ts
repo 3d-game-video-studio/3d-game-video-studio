@@ -752,6 +752,59 @@ function drawCircularWatermark(
   ctx.restore()
 }
 
+const VIDEO_BOTTOM_DISCLAIMER =
+  '⚠️ DISCLAIMER: This content is created solely for entertainment, skill-based task participation, and transparency purposes. All rewards and activities are conducted transparently. No fraud, misleading claims, or gambling activity is intended. Rewards are subject to the announced task rules and eligibility.'
+
+function wrapDisclaimerLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const words = text.split(' ')
+  const lines: string[] = []
+  let current = ''
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate
+    } else {
+      if (current) lines.push(current)
+      current = word
+    }
+  }
+  if (current) lines.push(current)
+  return lines
+}
+
+function drawBottomDisclaimer(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  const s = w / 1080
+  const fontPx = Math.max(4, Math.round(16 * s))
+  const lineH = fontPx * 1.32
+  const maxTextW = w - 48 * s
+
+  ctx.save()
+  ctx.font = `600 ${fontPx}px "Poppins", "Noto Sans Devanagari", system-ui, sans-serif`
+  const lines = wrapDisclaimerLines(ctx, VIDEO_BOTTOM_DISCLAIMER, maxTextW)
+  const padY = 10 * s
+  const stripH = lines.length * lineH + padY * 2
+  const topY = h - stripH
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.90)'
+  ctx.fillRect(0, topY, w, stripH)
+
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)'
+  ctx.lineWidth = Math.max(1, 1.5 * s)
+  ctx.beginPath()
+  ctx.moveTo(0, topY)
+  ctx.lineTo(w, topY)
+  ctx.stroke()
+
+  ctx.fillStyle = '#0f172a'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  lines.forEach((line, idx) => {
+    const y = topY + padY + lineH * (idx + 0.5)
+    ctx.fillText(line, w / 2, y, maxTextW)
+  })
+  ctx.restore()
+}
+
 export function renderSingleSlide(
   ctx: CanvasRenderingContext2D,
   slide: Slide,
@@ -826,6 +879,9 @@ export function renderSingleSlide(
   }
 
   ctx.restore()
+
+  // Fixed bottom legal/transparency disclaimer across the entire video
+  drawBottomDisclaimer(ctx, w, h)
 }
 
 // Reusable scratch offscreen canvases for slide transitions
